@@ -303,7 +303,7 @@ export const FRAME_CHECK_MODEL = "Qwen2.5-VL-7B-Instruct";
 /** Reads an answer strictly: true only when it starts with the expected word and nothing hedges it. */
 export function parseYesNo(raw: string, expected: "YES" | "NO"): boolean {
   const text = raw.trim().toUpperCase();
-  const word = text.match(/^(YES|NO)\b/)?.[1];
+  const word = /^(YES|NO)\b/.exec(text)?.[1];
   if (word !== expected) return false;
   return !/\bBUT\b|\bHOWEVER\b|\bPARTLY\b/.test(text);
 }

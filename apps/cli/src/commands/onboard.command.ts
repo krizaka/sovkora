@@ -41,7 +41,7 @@ interface PrerequisiteResult {
 function checkPrerequisite(prereq: (typeof PREREQUISITES)[number]): PrerequisiteResult {
   try {
     const output = execSync(prereq.command, { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] });
-    const match = output.match(prereq.regex);
+    const match = prereq.regex.exec(output);
     const version = match ? match[1] : "unknown";
     const major = Number.parseInt(version, 10);
     const ok = !Number.isNaN(major) && major >= prereq.minMajor;

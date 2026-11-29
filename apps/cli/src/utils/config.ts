@@ -18,7 +18,7 @@ import { resolveWorkspaceRootSmart, parseEnvFile } from "./platform";
 // hard-crashes with MODULE_NOT_FOUND if an external dep is mid-install/hoist.
 // Existing process.env values win (matching dotenv's non-override semantics).
 for (const [key, value] of Object.entries(parseEnvFile(path.join(resolveWorkspaceRootSmart(), ".env")))) {
-  if (process.env[key] === undefined) process.env[key] = value;
+  process.env[key] ??= value;
 }
 
 /** Reads an integer env var, falling back through alternative keys then a default. */

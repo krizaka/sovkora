@@ -208,7 +208,7 @@ export interface DevOptions {
   skipEdge?: boolean;
   skipRouter?: boolean;
   skipIdentity?: boolean;
-  /** @deprecated alias for `skipRouter` */
+  /** Legacy spelling of `skipRouter`, kept working (see the `--skip-core` option). */
   skipCore?: boolean;
   skipAutomation?: boolean;
   skipKnowledge?: boolean;
@@ -216,7 +216,7 @@ export interface DevOptions {
   skipBilling?: boolean;
   skipStudio?: boolean;
   skipNotifications?: boolean;
-  /** @deprecated no-op: the operator console is served by the web client. */
+  /** No-op: the operator console is served by the web client (see the `--skip-admin` option). */
   skipAdmin?: boolean;
   skipMobile?: boolean;
   skipWeb?: boolean;
