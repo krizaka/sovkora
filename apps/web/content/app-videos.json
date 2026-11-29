@@ -5,23 +5,23 @@
     {
       "platform": "web",
       "flow": "chat",
-      "seconds": 13.5,
-      "capturedAt": "2026-11-28T14:22:48.810Z",
+      "seconds": 12.8,
+      "capturedAt": "2026-11-29T14:25:31.678Z",
       "files": {
-        "webm": "sites/orazaka/download/web-chat.77fe142aa0.webm",
-        "mp4": "sites/orazaka/download/web-chat.fcbd2f43f9.mp4",
-        "poster": "sites/orazaka/download/web-chat.101faaa7a7.jpg"
+        "webm": "sites/orazaka/download/web-chat.0585b5b703.webm",
+        "mp4": "sites/orazaka/download/web-chat.440c856c0a.mp4",
+        "poster": "sites/orazaka/download/web-chat.a6371f866d.jpg"
       }
     },
     {
       "platform": "web",
       "flow": "studio",
-      "seconds": 20.3,
-      "capturedAt": "2026-11-28T14:23:00.564Z",
+      "seconds": 19,
+      "capturedAt": "2026-11-29T14:25:44.948Z",
       "files": {
-        "webm": "sites/orazaka/download/web-studio.14b2b7df3d.webm",
-        "mp4": "sites/orazaka/download/web-studio.ee59a8421a.mp4",
-        "poster": "sites/orazaka/download/web-studio.2c38c4c7d9.jpg"
+        "webm": "sites/orazaka/download/web-studio.ba7b6a304b.webm",
+        "mp4": "sites/orazaka/download/web-studio.2051cf2421.mp4",
+        "poster": "sites/orazaka/download/web-studio.0a24c90b23.jpg"
       }
     }
   ]
