@@ -76,7 +76,7 @@ describe("local-store persistence engine", () => {
 
     const unsynced = getUnsyncedJobs();
     // PENDING status jobs are not returned by getUnsyncedJobs (which returns only COMPLETED/FAILED)
-    expect(unsynced.length).toBe(0);
+    expect(unsynced).toHaveLength(0);
 
     const db = getDb();
     const stmt = db.prepare("SELECT * FROM orazaka_local_jobs WHERE job_id = ?");
@@ -193,7 +193,7 @@ describe("local-store persistence engine", () => {
     updateJobStatus("j-completed-synced", "COMPLETED", "log-synced", 0, 1);
 
     const unsynced = getUnsyncedJobs();
-    expect(unsynced.length).toBe(2);
+    expect(unsynced).toHaveLength(2);
 
     const unsyncedIds = unsynced.map((j) => j.jobId);
     expect(unsyncedIds).toContain("j-completed-unsynced");
@@ -218,11 +218,11 @@ describe("local-store persistence engine", () => {
     insertJob(jobId, { cmd: "sync" });
     updateJobStatus(jobId, "COMPLETED", "done", 0, 0);
 
-    expect(getUnsyncedJobs().length).toBe(1);
+    expect(getUnsyncedJobs()).toHaveLength(1);
 
     markJobSynced(jobId);
 
-    expect(getUnsyncedJobs().length).toBe(0);
+    expect(getUnsyncedJobs()).toHaveLength(0);
   });
 
   test("closeDb properly closes the database and resets instance", () => {

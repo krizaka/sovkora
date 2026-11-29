@@ -231,7 +231,7 @@ describe("DemoSeeder", () => {
     });
     await s.run();
     expect(steps.filter((l) => l.startsWith("Waiting for a free run slot"))).toHaveLength(2);
-    expect(state.runs.length).toBe(DEMO_RUNS.filter((r) => !r.heavy).length);
+    expect(state.runs).toHaveLength(DEMO_RUNS.filter((r) => !r.heavy).length);
   });
 
   test("with runs, does Eric's demo work once — and the video only when asked", async () => {
