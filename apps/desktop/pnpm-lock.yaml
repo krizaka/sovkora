@@ -7,7 +7,11 @@ settings:
 overrides:
   minimatch@>=7.0.0 <11.0.1: '>=11.0.1'
   zod@<4.6.6: '>=4.6.6'
-  glob@>=9.0.0 <14.0.2: '>=14.0.2'
+  glob@>=9.0.0 <14.0.6: ^14.0.6
+  ws@>=7.0.0 <7.5.14: ^7.5.14
+  ws@>=8.0.0 <8.23.0: ^8.23.0
+  terser@>=5.0.0 <5.51.3: ^5.51.3
+  node-forge@<1.4.4: ^1.4.4
 
 importers:
 
@@ -2595,7 +2599,7 @@ packages:
       sass-embedded: ^1.70.0
       stylus: '>=0.54.8'
       sugarss: ^5.0.0
-      terser: ^5.16.0
+      terser: ^5.51.3
       tsx: ^4.8.1
       yaml: ^2.4.2
     peerDependenciesMeta:
