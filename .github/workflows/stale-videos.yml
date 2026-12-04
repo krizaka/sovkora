@@ -39,7 +39,7 @@ jobs:
         name: Read the manifest
         run: node apps/web/scripts/stale-videos-report.mjs "$RUNNER_TEMP/stale-videos.md"
       - name: Raise the alert (stale ids) or clear it
-        uses: krizaka/.github/actions/alert-issue@5b8dc8790643e7f5dcebd95679aa5a2daa30c2ba # main
+        uses: krizaka/.github/actions/alert-issue@b3764e49031cb4cb4c29987f62efc20ae358cbcd # main
         with:
           app-id: ${{ vars.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
