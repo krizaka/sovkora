@@ -3,25 +3,36 @@
   "cdn": "https://krizaka-assets.b-cdn.net",
   "videos": [
     {
+      "platform": "mac",
+      "flow": "control-panel",
+      "seconds": 10.5,
+      "capturedAt": "2026-12-08T16:56:36.694Z",
+      "files": {
+        "webm": "sites/orazaka/download/mac-control-panel.22b14f273a.webm",
+        "mp4": "sites/orazaka/download/mac-control-panel.ea7981863a.mp4",
+        "poster": "sites/orazaka/download/mac-control-panel.f74d28eea1.jpg"
+      }
+    },
+    {
       "platform": "web",
       "flow": "chat",
-      "seconds": 14.4,
-      "capturedAt": "2026-12-06T14:32:06.786Z",
+      "seconds": 13.8,
+      "capturedAt": "2026-12-08T16:56:13.808Z",
       "files": {
-        "webm": "sites/orazaka/download/web-chat.0b767a7877.webm",
-        "mp4": "sites/orazaka/download/web-chat.642b9a106a.mp4",
-        "poster": "sites/orazaka/download/web-chat.04a6196a85.jpg"
+        "webm": "sites/orazaka/download/web-chat.e1d513938d.webm",
+        "mp4": "sites/orazaka/download/web-chat.cfa729e2d9.mp4",
+        "poster": "sites/orazaka/download/web-chat.fe133caeaf.jpg"
       }
     },
     {
       "platform": "web",
       "flow": "studio",
-      "seconds": 21,
-      "capturedAt": "2026-12-06T14:32:20.787Z",
+      "seconds": 19.7,
+      "capturedAt": "2026-12-08T16:56:27.700Z",
       "files": {
-        "webm": "sites/orazaka/download/web-studio.c955fb681c.webm",
-        "mp4": "sites/orazaka/download/web-studio.839165c141.mp4",
-        "poster": "sites/orazaka/download/web-studio.33cf6b3c59.jpg"
+        "webm": "sites/orazaka/download/web-studio.027bc9c167.webm",
+        "mp4": "sites/orazaka/download/web-studio.5d0a99a1bb.mp4",
+        "poster": "sites/orazaka/download/web-studio.87614e9b89.jpg"
       }
     }
   ]
