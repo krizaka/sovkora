@@ -43,6 +43,11 @@ updates:
   - dependency-name: com.anthropic:*
     update-types:
     - version-update:semver-major
+  # krizaka-java 0.13+ (krizaka-parent and krizaka-bom move together) is adopted by krizaka-internal#2873, not by a monthly group:
+  # its standard rules call allowEmptyShould, which GOV-006 refuses (sovkora#828). Remove this rule with that adoption.
+  - dependency-name: com.krizaka:*
+    versions:
+    - '>=0.13.0'
   commit-message:
     prefix: chore(deps)
     prefix-development: chore(deps-dev)
