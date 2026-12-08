@@ -17,3 +17,4 @@ onlyBuiltDependencies:
 # Keep in step with the root file: minimatch 7.x-10.x has a ReDoS (GHSA); 3.x (ESLint) is outside the range.
 overrides:
   "minimatch@>=7.0.0 <11.0.1": ">=11.0.1"
+  "glob@>=9.0.0 <14.0.6": "^14.0.6" # GHSA-qxr8-q827-836c (glob >= 13.0.5 <= 14.0.5), as in the root file
