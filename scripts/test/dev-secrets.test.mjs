@@ -8,6 +8,16 @@ import { devSecrets, envFileFromArgs } from "../lib/dev-secrets.mjs";
 import { toolPathOf } from "../lib/tools.mjs";
 
 const SECRET_TOOL = (() => { try { return toolPathOf("secret.sh"); } catch { return ""; } })();
+/** An agent session or a scheduled run: secret.sh refuses it a secrets map of its choosing (krizaka-agents#853), so the chain is
+ * proved from the operator's terminal only (krizaka-internal#5966: every agent precheck of scripts/ read the real dev.env). */
+const restrictedCaller = (environ) => Boolean(environ.AGENTS_SESSION_KIND || environ.AGENTS_RUN_KIND);
+
+test("a session or a scheduled run is a restricted caller of secret.sh; the operator's terminal is not", () => {
+  assert.equal(restrictedCaller({ AGENTS_SESSION_KIND: "team" }), true);
+  assert.equal(restrictedCaller({ AGENTS_RUN_KIND: "cron" }), true);
+  assert.equal(restrictedCaller({ AGENTS_SESSION_KIND: "" }), false);
+  assert.equal(restrictedCaller({}), false);
+});
 
 test("--env-file is taken out of the arguments and wins over ORAZAKA_DEV_ENV_FILE", () => {
   assert.deepEqual(envFileFromArgs(["apply", "sovkora-dev", "--env-file", "/x/dev.env", "--dry-run"], { ORAZAKA_DEV_ENV_FILE: "/y" }), {
@@ -58,7 +68,7 @@ test("the settings overrides (CORE_REBUILD) come from the process environment fi
   assert.equal(env.OTHER, "from-tool");
 });
 
-test("the real secret.sh resolves @orazaka through its chain: the product's own file first, then dev.env, then org.env", { skip: (!SECRET_TOOL || !existsSync(SECRET_TOOL)) && "secret.sh is the operator's tool, absent on CI" }, () => {
+test("the real secret.sh resolves @orazaka through its chain: the product's own file first, then dev.env, then org.env", { skip: ((!SECRET_TOOL || !existsSync(SECRET_TOOL)) && "secret.sh is the operator's tool, absent on CI") || (restrictedCaller(process.env) && "secret.sh refuses a restricted caller the map it chooses") }, () => {
   const dir = mkdtempSync(join(tmpdir(), "chain-"));
   writeFileSync(join(dir, "orazaka.env"), "MEDIA_STORAGE_ZONE=orazaka-media-dev\n");
   writeFileSync(join(dir, "dev.env"), "MEDIA_STORAGE_ZONE=krizaka-assets\nDATABASE_HOST=db.example\n");
