@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
           repository: krizaka/sovkora
           ref: main
-      - uses: krizaka/krizaka-rust/.github/actions/film@4224e7e66c17f56e5bee0f6ada9d00605d3d54c8 # main
+      - uses: krizaka/krizaka-rust/.github/actions/film@1f63224bed9eb769af4fc4f5770a9a3dfe5ec1b8 # main
         id: film
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
