@@ -16,6 +16,13 @@ const SCHEMA = {
   required: ["apiVersion", "key", "version", "studios"],
 };
 
+// The one source of the value: the platform's own schema, which this CLI validates against.
+const API_VERSION = (
+  JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../../packs/pack.schema.json"), "utf-8")) as {
+    properties: { apiVersion: { const: string } };
+  }
+).properties.apiVersion.const;
+
 const BLUEPRINT = JSON.stringify({
   version: "1.0.0",
   definition: { steps: [] },
@@ -48,12 +55,12 @@ afterAll(() => {
 });
 
 function bundleDir(blueprint: string): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "orazaka-pack-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "confinement-pack-"));
   fs.mkdirSync(path.join(dir, "studios"), { recursive: true });
   fs.writeFileSync(path.join(dir, "studios", "blueprint.json"), BLUEPRINT, "utf-8");
   fs.writeFileSync(
     path.join(dir, "pack.yaml"),
-    `apiVersion: orazaka.dev/v1
+    `apiVersion: ${API_VERSION}
 key: pack-one
 version: 1.0.0
 studios:
