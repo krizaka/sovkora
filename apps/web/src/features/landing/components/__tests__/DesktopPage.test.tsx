@@ -12,6 +12,8 @@ jest.mock("@/core/context/LocaleContext", () => ({
   useTranslation: () => ({ t: translations[mockLocale], locale: mockLocale, setLocale: jest.fn() }),
 }));
 
+beforeAll(mockReducedMotion);
+
 /** Which hero the page shows depends on the manifest the recorder last published: each test says which one it reads. */
 const mockMacVideo = jest.fn();
 jest.mock("@/features/landing/utils/app-videos", () => ({
@@ -25,8 +27,6 @@ const MAC_FILM = {
   capturedAt: "2026-12-10T00:00:00Z",
   files: { webm: "mac-control-panel.webm", mp4: "mac-control-panel.mp4", poster: "mac-control-panel.jpg" },
 };
-
-beforeAll(mockReducedMotion);
 beforeEach(() => mockMacVideo.mockReturnValue(undefined));
 
 const SHA = "fb8a1570c2f1032bf6029e3eebaf711d77b2f6dfe7c706cd6d592b3bea8d834b";
