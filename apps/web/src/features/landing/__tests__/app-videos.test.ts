@@ -6,7 +6,8 @@ import path from "node:path";
 import { desktop } from "@/core/context/translations.desktop";
 import { APP_VIDEOS, staleVideos, videoId } from "@/features/landing/utils/app-videos";
 
-const PATH = /^sites\/orazaka\/download\/(web|android|ios|mac)-[a-z0-9-]+\.[0-9a-f]{10}\.(webm|mp4|jpg)$/;
+/** The product's download folder; the recordings published before 2026-12-10 stay under the code name's (immutable objects, never moved). */
+const PATH = /^sites\/(sovkora|orazaka)\/download\/(web|android|ios|mac)-[a-z0-9-]+\.[0-9a-f]{10}\.(webm|mp4|jpg)$/;
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
 describe("the download page's videos (krizaka/.github#315)", () => {
