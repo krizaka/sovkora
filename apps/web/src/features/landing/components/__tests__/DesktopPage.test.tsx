@@ -14,6 +14,18 @@ jest.mock("@/core/context/LocaleContext", () => ({
 
 beforeAll(mockReducedMotion);
 
+const SHA = "fb8a1570c2f1032bf6029e3eebaf711d77b2f6dfe7c706cd6d592b3bea8d834b";
+const release = {
+  tag: "desktop-v9.9.9-test",
+  version: "9.9.9-test",
+  prerelease: true,
+  publishedAt: "2026-10-14T00:00:00Z",
+  pageUrl: "https://github.com/krizaka/orazaka/releases/tag/desktop-v9.9.9-test",
+  dmg: { name: "Sovkora_9.9.9_aarch64.dmg", url: "https://example.test/Sovkora_9.9.9_aarch64.dmg", bytes: 6271937 },
+  shaUrl: "https://example.test/Sovkora_9.9.9_aarch64.dmg.sha256",
+  sha256: SHA,
+};
+
 /** Which hero the page shows depends on the manifest the recorder last published: each test says which one it reads. */
 const mockMacVideo = jest.fn();
 jest.mock("@/features/landing/utils/app-videos", () => ({
@@ -28,18 +40,6 @@ const MAC_FILM = {
   files: { webm: "mac-control-panel.webm", mp4: "mac-control-panel.mp4", poster: "mac-control-panel.jpg" },
 };
 beforeEach(() => mockMacVideo.mockReturnValue(undefined));
-
-const SHA = "fb8a1570c2f1032bf6029e3eebaf711d77b2f6dfe7c706cd6d592b3bea8d834b";
-const release = {
-  tag: "desktop-v9.9.9-test",
-  version: "9.9.9-test",
-  prerelease: true,
-  publishedAt: "2026-10-14T00:00:00Z",
-  pageUrl: "https://github.com/krizaka/orazaka/releases/tag/desktop-v9.9.9-test",
-  dmg: { name: "Sovkora_9.9.9_aarch64.dmg", url: "https://example.test/Sovkora_9.9.9_aarch64.dmg", bytes: 6271937 },
-  shaUrl: "https://example.test/Sovkora_9.9.9_aarch64.dmg.sha256",
-  sha256: SHA,
-};
 
 function renderPage(locale: Locale, rel: typeof release | null, downloadEnabled = true) {
   mockLocale = locale;
