@@ -3,6 +3,7 @@ package com.krizaka.sovkora.conversation.infrastructure.adapter.rest;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import com.krizaka.sovkora.conversation.infrastructure.adapter.rest.dto.SaveUserMcpServerRequest;
 import com.krizaka.sovkora.engine.core.domain.model.mcp.McpToolInfo;
 import com.krizaka.sovkora.engine.core.domain.ports.inbound.McpService;
 import com.krizaka.sovkora.engine.core.domain.ports.outbound.McpServerPolicy;
@@ -228,7 +229,11 @@ class McpControllerTest {
                     3, "P", "SSE", "https://p", null, null, "platform-secret", true, null)));
 
     List<UserMcpServerDto> listed = mcpController.getUserServers(user).getBody();
-    Object saved = mcpController.saveUserServer(withToken, user).getBody();
+    Object saved =
+        mcpController
+            .saveUserServer(
+                new SaveUserMcpServerRequest(1, "S1", "https://s1", "token123", true), user)
+            .getBody();
     List<PlatformMcpServerDto> platform = mcpController.getPlatformServers().getBody();
 
     assertEquals(McpController.TOKEN_MASK, listed.getFirst().authToken());
@@ -249,8 +254,7 @@ class McpControllerTest {
     when(userMcpServerPersistenceProvider.save(any())).thenAnswer(call -> call.getArgument(0));
 
     mcpController.saveUserServer(
-        new UserMcpServerDto(
-            1, userId.toString(), "Renamed", "https://s1", McpController.TOKEN_MASK, true, null),
+        new SaveUserMcpServerRequest(1, "Renamed", "https://s1", McpController.TOKEN_MASK, true),
         user);
 
     verify(userMcpServerPersistenceProvider)
@@ -259,40 +263,41 @@ class McpControllerTest {
 
   @Test
   void saveUserServerUnauthorized() {
-    UserMcpServerDto payload =
-        new UserMcpServerDto(
-            1, "123", "Server1", "https://server1", "token123", true, Instant.now(FIXED_CLOCK));
+    var payload = new SaveUserMcpServerRequest(1, "Server1", "https://server1", "token123", true);
     ResponseEntity<Object> response = mcpController.saveUserServer(payload, null);
     assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
   }
 
   @Test
-  void saveUserServerIdMismatch() {
+  void aSavedServerIsStoredUnderTheSignedInUser() {
     UUID userId = UUID.randomUUID();
     User user = new User(userId, "test", "test@test.class", true, Set.of("ROLE_USER"), Map.of());
-    UserMcpServerDto payload =
-        new UserMcpServerDto(
-            1,
-            "mismatch-id",
-            "Server1",
-            "https://server1",
-            "token123",
-            true,
-            Instant.now(FIXED_CLOCK));
+    when(userMcpServerPersistenceProvider.save(any())).thenAnswer(call -> call.getArgument(0));
 
-    ResponseEntity<Object> response = mcpController.saveUserServer(payload, user);
+    ResponseEntity<Object> response =
+        mcpController.saveUserServer(
+            new SaveUserMcpServerRequest(null, "Server1", "https://server1", "t", true), user);
 
-    assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-    assertEquals("User ID mismatch", response.getBody());
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    verify(userMcpServerPersistenceProvider)
+        .save(argThat(dto -> userId.toString().equals(dto.userId())));
+  }
+
+  @Test
+  void aUserIdInTheBodyIsIgnoredOnTheWire() throws Exception {
+    var request =
+        new tools.jackson.databind.json.JsonMapper()
+            .readValue(
+                "{\"userId\":\"someone-else\",\"label\":\"S\",\"url\":\"https://s\"}",
+                SaveUserMcpServerRequest.class);
+    assertEquals("S", request.label());
   }
 
   @Test
   void saveUserServerEmptyUrl() {
     UUID userId = UUID.randomUUID();
     User user = new User(userId, "test", "test@test.class", true, Set.of("ROLE_USER"), Map.of());
-    UserMcpServerDto payload =
-        new UserMcpServerDto(
-            1, userId.toString(), "Server1", "", "token123", true, Instant.now(FIXED_CLOCK));
+    var payload = new SaveUserMcpServerRequest(1, "Server1", "", "token123", true);
 
     ResponseEntity<Object> response = mcpController.saveUserServer(payload, user);
 
@@ -304,7 +309,8 @@ class McpControllerTest {
   void saveUserServerSuccess() {
     UUID userId = UUID.randomUUID();
     User user = new User(userId, "test", "test@test.class", true, Set.of("ROLE_USER"), Map.of());
-    UserMcpServerDto payload =
+    var payload = new SaveUserMcpServerRequest(1, "Server1", "https://server1", "token123", true);
+    UserMcpServerDto stored =
         new UserMcpServerDto(
             1,
             userId.toString(),
@@ -313,14 +319,14 @@ class McpControllerTest {
             "token123",
             true,
             Instant.now(FIXED_CLOCK));
-    when(userMcpServerPersistenceProvider.save(payload)).thenReturn(payload);
+    when(userMcpServerPersistenceProvider.save(any())).thenReturn(stored);
 
     ResponseEntity<Object> response = mcpController.saveUserServer(payload, user);
 
     assertEquals(HttpStatus.OK, response.getStatusCode());
     // The answer is the saved server with its token masked (sovkora-engine#58).
     UserMcpServerDto body = (UserMcpServerDto) response.getBody();
-    assertEquals(payload.label(), body.label());
+    assertEquals(stored.label(), body.label());
     assertEquals(McpController.TOKEN_MASK, body.authToken());
   }
 
@@ -371,9 +377,7 @@ class McpControllerTest {
         new UserMcpServerDto(
             7, "someone-else", "S", "http://s", "tok", true, Instant.now(FIXED_CLOCK));
     when(userMcpServerPersistenceProvider.findById(7)).thenReturn(Optional.of(foreign));
-    UserMcpServerDto hijack =
-        new UserMcpServerDto(
-            7, userId.toString(), "S", "https://s1", "tok", true, Instant.now(FIXED_CLOCK));
+    var hijack = new SaveUserMcpServerRequest(7, "S", "https://s1", "tok", true);
 
     ResponseEntity<Object> response = mcpController.saveUserServer(hijack, user);
 
@@ -471,8 +475,7 @@ class McpControllerTest {
   @ValueSource(
       strings = {"https://127.0.0.1/mcp", "https://inside.example/mcp", "http://server1/mcp"})
   void aUserServerThePolicyRefusesIsAnswered400AndNotStored(String url) {
-    UserMcpServerDto payload =
-        new UserMcpServerDto(null, USER.id().toString(), "S", url, null, true, null);
+    var payload = new SaveUserMcpServerRequest(null, "S", url, null, true);
 
     ResponseEntity<Object> response = mcpController.saveUserServer(payload, USER);
 
