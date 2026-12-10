@@ -88,9 +88,10 @@ jobs:
     permissions:
       contents: write # commits the generated videos
       pull-requests: write # opens the pull request with the generated videos
-    uses: krizaka/.github/.github/workflows/app-videos.yml@5b8dc8790643e7f5dcebd95679aa5a2daa30c2ba # main (krizaka/.github#425: the action pinned to sites/<product>/download)
+    uses: krizaka/.github/.github/workflows/app-videos.yml@461ff46a47b256596aff831442c58c5f41c81490 # main (krizaka/.github#425: the action pinned to sites/<product>/download)
     with:
-      product: orazaka
+      # The product's name, never the retired code name: the objects land under sites/sovkora/download/ (krizaka-internal#5966).
+      product: sovkora
       manifest: apps/web/content/app-videos.json
       # The shared workflow downloads every artifact it is given and fails on a missing one: name the Mac film only when its job
       # succeeded, or a failed film (no artifact) takes the web videos down (run 43343592822, krizaka-internal#3285).
