@@ -1,3 +1,4 @@
+import { DEFAULT_BRAND, withBrand } from "@/core/brand/brand";
 import { LANGS, cuesVtt, isLang } from "@/core/clips/clips";
 import { desktop } from "@/core/context/translations.desktop";
 import { APP_VIDEOS, videoId } from "@/features/landing/utils/app-videos";
@@ -16,7 +17,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!video || !cues) {
     return new Response("Not found", { status: 404 });
   }
-  return new Response(cuesVtt(cues, video.seconds), {
+  return new Response(cuesVtt(withBrand(cues, DEFAULT_BRAND), video.seconds), {
     headers: { "Content-Type": "text/vtt; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });
 }
