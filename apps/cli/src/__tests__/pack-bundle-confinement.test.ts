@@ -27,12 +27,17 @@ let cwd: jest.SpyInstance;
 let outside: string;
 
 beforeAll(() => {
-  workspace = fs.mkdtempSync(path.join(os.tmpdir(), "orazaka-workspace-"));
-  fs.writeFileSync(path.join(workspace, "modules.json"), "{}", "utf-8");
+  workspace = fs.mkdtempSync(path.join(os.tmpdir(), "confinement-workspace-"));
+  const files: Record<string, string> = {
+    "modules.json": "{}",
+    [path.join("packs", "pack.schema.json")]: JSON.stringify(SCHEMA),
+  };
   fs.mkdirSync(path.join(workspace, "packs"));
-  fs.writeFileSync(path.join(workspace, "packs", "pack.schema.json"), JSON.stringify(SCHEMA), "utf-8");
+  for (const [name, content] of Object.entries(files)) {
+    fs.writeFileSync(path.join(workspace, name), content, "utf-8");
+  }
   cwd = jest.spyOn(process, "cwd").mockReturnValue(workspace);
-  outside = fs.mkdtempSync(path.join(os.tmpdir(), "orazaka-outside-"));
+  outside = fs.mkdtempSync(path.join(os.tmpdir(), "confinement-outside-"));
   fs.writeFileSync(path.join(outside, "secret.json"), BLUEPRINT, "utf-8");
 });
 
