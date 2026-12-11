@@ -8,6 +8,8 @@ import java.time.Duration;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Idle detection on a response body (krizaka-internal#710). The JDK client bounds the wait for the
@@ -21,6 +23,8 @@ import java.util.concurrent.TimeUnit;
  * however long it lasts.
  */
 public final class BodyIdleGuard {
+
+  private static final Logger logger = LoggerFactory.getLogger(BodyIdleGuard.class);
 
   private static final long MIN_CHECK_MILLIS = 10;
 
@@ -85,7 +89,7 @@ public final class BodyIdleGuard {
         in.close();
       } catch (IOException e) {
         // The point is to unblock the pending read; its own failure is what the caller sees.
-        timedOut = true;
+        logger.debug("closing an idle backend body failed", e);
       }
     }
 
@@ -93,7 +97,7 @@ public final class BodyIdleGuard {
     public int read() throws IOException {
       byte[] one = new byte[1];
       int count = read(one, 0, 1);
-      return count == -1 ? -1 : one[0] & 0xFF;
+      return count == -1 ? -1 : (one[0] & 0xFF);
     }
 
     @Override
