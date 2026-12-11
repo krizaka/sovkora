@@ -104,6 +104,10 @@ sovkora:
         # The wait for the response headers only: an SSE stream already flowing is never cut. Below the
         # ingress's own 60 s, so the caller gets the edge's coded 503, never the ingress's HTML 504.
         response: ${EDGE_BACKEND_RESPONSE_TIMEOUT:50s}
+        # Silence inside a body already flowing (krizaka-internal#710): a REST body that sends no byte for
+        # `read`, a streaming body (SSE, NDJSON) that sends none for `stream-idle`, is cut. A flowing body is never.
+        read: ${EDGE_BACKEND_READ_TIMEOUT:30s}
+        stream-idle: ${EDGE_BACKEND_STREAM_IDLE_TIMEOUT:5m}
       breaker:
         failure-rate-percent: ${EDGE_BACKEND_FAILURE_RATE_PERCENT:50}
         slow-call-threshold: ${EDGE_BACKEND_SLOW_CALL_THRESHOLD:20s}

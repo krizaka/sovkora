@@ -115,7 +115,8 @@ class ProxyClientClosedTest {
     RouteResolver resolver =
         new RouteResolver(
             new EdgeRoutesProperties(List.of(new EdgeRoutesProperties.Route("/", base))));
-    return new ProxyController(RestClient.builder().build(), resolver, new ClosedBreaker());
+    return new ProxyController(
+        RestClient.builder().build(), resolver, new ClosedBreaker(), ProxyTestGuard.guard());
   }
 
   /** A circuit that is always closed and records nothing: this test is about the client leaving. */

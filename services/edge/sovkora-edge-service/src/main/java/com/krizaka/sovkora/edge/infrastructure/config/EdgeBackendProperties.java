@@ -31,12 +31,17 @@ public record EdgeBackendProperties(Timeouts timeouts, Breaker breaker, Duration
    * @param connect the TCP connect; 100 ms to 30 s
    * @param response the wait for the response headers; 100 ms to 10 min. It never bounds a body
    *     already streaming, so an open SSE stream outlives it.
+   * @param read how long a REST body may stay silent between two bytes; 100 ms to 10 min
+   * @param streamIdle how long a streaming body (SSE, NDJSON) may stay silent; 100 ms to 1 h
    */
-  public record Timeouts(Duration connect, Duration response) {
+  public record Timeouts(Duration connect, Duration response, Duration read, Duration streamIdle) {
 
     public Timeouts {
       requireBetween("timeouts.connect", connect, Duration.ofMillis(100), Duration.ofSeconds(30));
       requireBetween("timeouts.response", response, Duration.ofMillis(100), Duration.ofMinutes(10));
+      requireBetween("timeouts.read", read, Duration.ofMillis(100), Duration.ofMinutes(10));
+      requireBetween(
+          "timeouts.stream-idle", streamIdle, Duration.ofMillis(100), Duration.ofHours(1));
     }
   }
 

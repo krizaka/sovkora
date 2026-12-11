@@ -13,6 +13,7 @@ import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
@@ -20,6 +21,7 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
@@ -74,12 +76,24 @@ public class ProxyController {
 
   private static final int STREAM_BUFFER_BYTES = 8192;
 
+  /** Bodies that stay open and may be silent between two frames: they get the stream idle time. */
+  private static final List<MediaType> STREAMING_TYPES =
+      List.of(
+          MediaType.TEXT_EVENT_STREAM,
+          MediaType.APPLICATION_NDJSON,
+          MediaType.parseMediaType("application/stream+json"));
+
   private final RestClient proxyRestClient;
   private final RouteResolver routeResolver;
   private final BackendBreaker backendBreaker;
+  private final BodyIdleGuard bodyIdleGuard;
 
   public ProxyController(
-      RestClient proxyRestClient, RouteResolver routeResolver, BackendBreaker backendBreaker) {
+      RestClient proxyRestClient,
+      RouteResolver routeResolver,
+      BackendBreaker backendBreaker,
+      BodyIdleGuard bodyIdleGuard) {
+    this.bodyIdleGuard = Objects.requireNonNull(bodyIdleGuard, "BodyIdleGuard cannot be null");
     this.proxyRestClient = Objects.requireNonNull(proxyRestClient, "RestClient cannot be null");
     this.routeResolver = Objects.requireNonNull(routeResolver, "RouteResolver cannot be null");
     this.backendBreaker = Objects.requireNonNull(backendBreaker, "BackendBreaker cannot be null");
@@ -114,7 +128,10 @@ public class ProxyController {
     if (forwardable.isEmpty()) {
       // A path not in normal form could be re-normalised by the backend into a route the edge did
       // not choose (krizaka-internal#4361): refused before any backend is called.
-      PathRefusal.NOT_NORMAL.write(response);
+      // The path alone tells which part is at fault: a clean query on a bad path is the path's.
+      boolean pathAtFault =
+          TargetUriResolver.resolve(backend, request.getRequestURI(), null).isEmpty();
+      (pathAtFault ? PathRefusal.NOT_NORMAL : PathRefusal.QUERY_NOT_NORMAL).write(response);
       return;
     }
     URI target = forwardable.get();
@@ -159,9 +176,12 @@ public class ProxyController {
       } else {
         logger.warn("Backend unreachable for {} {}", request.getMethod(), target, e);
       }
-      if (!response.isCommitted()) {
-        refusal.write(response, backendBreaker.retryAfter(backend));
+      if (response.isCommitted()) {
+        // Part of the body is already with the client: end the connection abnormally rather than
+        // let a clean end pass a cut body for a complete one.
+        throw new IOException("backend went silent mid-response", e);
       }
+      refusal.write(response, backendBreaker.retryAfter(backend));
     } catch (UncheckedIOException e) {
       // Client disconnected mid-stream (SSE tab closed) — nothing left to relay.
       logger.debug("client closed the stream for {} {}", request.getMethod(), target, e);
@@ -218,6 +238,35 @@ public class ProxyController {
       org.springframework.http.client.ClientHttpResponse clientResponse,
       HttpServletResponse response)
       throws IOException {
+    boolean streaming = isStreaming(clientResponse.getHeaders().getContentType());
+    byte[] buffer = new byte[STREAM_BUFFER_BYTES];
+    try (InputStream in = bodyIdleGuard.guard(clientResponse.getBody(), streaming)) {
+      int read;
+      if (streaming) {
+        // The headers of a stream reach the client at once; its first frame may be far off.
+        relayHead(clientResponse, response);
+        response.flushBuffer();
+        read = in.read(buffer);
+      } else {
+        // A REST body is read first, so a backend silent from the start is still a clean 503.
+        read = in.read(buffer);
+        relayHead(clientResponse, response);
+      }
+      while (read != -1) {
+        writeToClient(response, buffer, read);
+        read = in.read(buffer);
+      }
+    }
+  }
+
+  private static boolean isStreaming(MediaType contentType) {
+    return contentType != null && STREAMING_TYPES.stream().anyMatch(contentType::isCompatibleWith);
+  }
+
+  private static void relayHead(
+      org.springframework.http.client.ClientHttpResponse clientResponse,
+      HttpServletResponse response)
+      throws IOException {
     response.setStatus(clientResponse.getStatusCode().value());
     clientResponse
         .getHeaders()
@@ -228,13 +277,6 @@ public class ProxyController {
                 values.forEach(value -> response.addHeader(name, value));
               }
             });
-    try (InputStream in = clientResponse.getBody()) {
-      byte[] buffer = new byte[STREAM_BUFFER_BYTES];
-      int read;
-      while ((read = in.read(buffer)) != -1) {
-        writeToClient(response, buffer, read);
-      }
-    }
   }
 
   /**

@@ -15,6 +15,12 @@ enum PathRefusal {
       "Bad Request",
       "PATH_NOT_NORMAL",
       "The path holds a dot-segment, an encoded separator or a character outside RFC 3986."),
+  /** A query outside RFC 3986 (krizaka-internal#710): refused as a 400, never built into a URI. */
+  QUERY_NOT_NORMAL(
+      400,
+      "Bad Request",
+      "QUERY_NOT_NORMAL",
+      "The query holds a character outside RFC 3986 or a malformed percent-escape."),
   /** A path outside the client surfaces (krizaka-restricted#348): no backend serves it here. */
   NOT_FORWARDED(404, "Not Found", "ROUTE_NOT_FORWARDED", "The edge serves no such route.");
 
