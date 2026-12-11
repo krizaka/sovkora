@@ -102,7 +102,9 @@ class RetiredModelMigrationIT extends AbstractContainerIntegrationTest {
             "SELECT count(*) FROM orazaka_runtime_config WHERE config_value = '" + model + "'");
   }
 
-  /** The retired model as the hosted chat default, routed by two features and named by a setting. */
+  /**
+   * The retired model as the hosted chat default, routed by two features and named by a setting.
+   */
   private void retiredModelInUse(String database) throws Exception {
     run(
         database,
@@ -192,7 +194,10 @@ class RetiredModelMigrationIT extends AbstractContainerIntegrationTest {
                     + "'"))
         .as("the default moves with the routes")
         .isEqualTo(1);
-    assertThat(count(database, "SELECT count(*) FROM orazaka_models WHERE category = 'chat' AND is_default"))
+    assertThat(
+            count(
+                database,
+                "SELECT count(*) FROM orazaka_models WHERE category = 'chat' AND is_default"))
         .as("still one chat default")
         .isEqualTo(1);
     assertThat(
