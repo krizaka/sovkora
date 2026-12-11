@@ -7,6 +7,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.List;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,15 +34,14 @@ class RetiredModelMigrationIT extends AbstractContainerIntegrationTest {
   @Autowired private Environment environment;
 
   private String url(String database) {
-    String url = environment.getRequiredProperty("spring.datasource.url");
-    return url.substring(0, url.lastIndexOf('/') + 1) + database;
+    String base = environment.getRequiredProperty("spring.datasource.url");
+    return base.substring(0, base.lastIndexOf('/')) + "/" + database;
   }
 
   private Connection connect(String database) throws Exception {
-    return DriverManager.getConnection(
-        url(database),
-        environment.getRequiredProperty("spring.datasource.username"),
-        environment.getRequiredProperty("spring.datasource.password"));
+    String user = environment.getRequiredProperty("spring.datasource.username");
+    String secret = environment.getRequiredProperty("spring.datasource.password");
+    return DriverManager.getConnection(url(database), user, secret);
   }
 
   private Flyway job(String database, String target) {
@@ -77,7 +77,7 @@ class RetiredModelMigrationIT extends AbstractContainerIntegrationTest {
   private void run(String database, String... sql) throws Exception {
     try (Connection connection = connect(database);
         Statement statement = connection.createStatement()) {
-      for (String each : sql) {
+      for (String each : List.copyOf(List.of(sql))) {
         statement.execute(each);
       }
     }
