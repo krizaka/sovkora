@@ -1,5 +1,6 @@
 package com.krizaka.sovkora.conversation.infrastructure.adapter.rest;
 
+import com.krizaka.sovkora.conversation.infrastructure.adapter.rest.dto.SaveUserMcpServerRequest;
 import com.krizaka.sovkora.engine.core.domain.model.security.AccessDeniedException;
 import com.krizaka.sovkora.engine.core.domain.model.security.Actor;
 import com.krizaka.sovkora.engine.core.domain.ports.inbound.McpService;
@@ -142,12 +143,14 @@ public class McpController {
 
   @PostMapping("/servers/user")
   public ResponseEntity<@NotNull Object> saveUserServer(
-      @RequestBody UserMcpServerDto payload, @AuthenticationPrincipal User user) {
+      @RequestBody SaveUserMcpServerRequest payload, @AuthenticationPrincipal User user) {
     if (user == null) {
       return ResponseEntity.status(401).build();
     }
-    if (!user.id().toString().equals(payload.userId())) {
-      return ResponseEntity.badRequest().body("User ID mismatch");
+    // The owner is the signed-in user; the body's userId is ignored, never trusted.
+    String ownerId = user.id().toString();
+    if (payload.label() == null || payload.label().isBlank()) {
+      return ResponseEntity.badRequest().body("Label cannot be empty");
     }
     if (payload.url() == null || payload.url().isBlank()) {
       return ResponseEntity.badRequest().body("URL cannot be empty");
@@ -157,24 +160,26 @@ public class McpController {
       return ResponseEntity.badRequest().body(refusedUrlMessage(refusal.get()));
     }
     // An id already held by another user is not ours to overwrite (an upsert is a takeover).
-    UserMcpServerDto toSave = payload;
-    if (payload.id() != null) {
-      var existing = userMcpServerPersistenceProvider.findById(payload.id());
-      if (existing.isPresent() && !user.id().toString().equals(existing.get().userId())) {
-        return ResponseEntity.notFound().build();
-      }
-      if (existing.isPresent() && keepsStoredToken(payload.authToken())) {
-        toSave =
-            new UserMcpServerDto(
-                payload.id(),
-                payload.userId(),
-                payload.label(),
-                payload.url(),
-                existing.get().authToken(),
-                payload.enabled(),
-                payload.createdAt());
-      }
+    Optional<UserMcpServerDto> existing =
+        payload.id() == null
+            ? Optional.empty()
+            : userMcpServerPersistenceProvider.findById(payload.id());
+    if (existing.isPresent() && !ownerId.equals(existing.get().userId())) {
+      return ResponseEntity.notFound().build();
     }
+    String token =
+        existing.isPresent() && keepsStoredToken(payload.authToken())
+            ? existing.get().authToken()
+            : payload.authToken();
+    UserMcpServerDto toSave =
+        new UserMcpServerDto(
+            payload.id(),
+            ownerId,
+            payload.label(),
+            payload.url(),
+            token,
+            payload.enabled(),
+            existing.map(UserMcpServerDto::createdAt).orElse(null));
     UserMcpServerDto saved = userMcpServerPersistenceProvider.save(toSave);
     return ResponseEntity.ok(masked(saved));
   }
@@ -228,7 +233,7 @@ public class McpController {
                 payload.args(),
                 existing.get().authToken(),
                 payload.enabled(),
-                payload.createdAt());
+                null);
       }
     }
     PlatformMcpServerDto saved = platformMcpServerPersistenceProvider.save(toSave);
