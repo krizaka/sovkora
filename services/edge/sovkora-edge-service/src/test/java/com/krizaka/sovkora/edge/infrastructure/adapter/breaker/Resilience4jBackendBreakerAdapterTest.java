@@ -33,7 +33,11 @@ class Resilience4jBackendBreakerAdapterTest {
   private final Resilience4jBackendBreakerAdapter breaker =
       new Resilience4jBackendBreakerAdapter(
           new EdgeBackendProperties(
-              new Timeouts(Duration.ofSeconds(2), Duration.ofSeconds(60)),
+              new Timeouts(
+                  Duration.ofSeconds(2),
+                  Duration.ofSeconds(60),
+                  Duration.ofSeconds(30),
+                  Duration.ofMinutes(5)),
               new Breaker(50, Duration.ofSeconds(30), 100, 4, 3, OPEN, 1),
               Duration.ofSeconds(5)),
           new EdgeRoutesProperties(

@@ -12,7 +12,11 @@ import org.junit.jupiter.api.Test;
 class EdgeBackendPropertiesTest {
 
   private static final Timeouts TIMEOUTS =
-      new Timeouts(Duration.ofSeconds(2), Duration.ofSeconds(50));
+      new Timeouts(
+          Duration.ofSeconds(2),
+          Duration.ofSeconds(50),
+          Duration.ofSeconds(30),
+          Duration.ofMinutes(5));
   private static final Breaker BREAKER =
       new Breaker(50, Duration.ofSeconds(20), 80, 20, 10, Duration.ofSeconds(30), 3);
 
@@ -30,17 +34,56 @@ class EdgeBackendPropertiesTest {
   @DisplayName("A timeout outside its bounds, or missing, is refused at startup")
   void timeoutsOutOfRangeAreRefused() {
     assertThatIllegalArgumentException()
-        .isThrownBy(() -> new Timeouts(Duration.ofMillis(99), Duration.ofSeconds(60)))
+        .isThrownBy(
+            () ->
+                new Timeouts(
+                    Duration.ofMillis(99),
+                    Duration.ofSeconds(60),
+                    Duration.ofSeconds(30),
+                    Duration.ofMinutes(5)))
         .withMessageContaining("connect");
     assertThatIllegalArgumentException()
-        .isThrownBy(() -> new Timeouts(Duration.ofSeconds(31), Duration.ofSeconds(60)))
+        .isThrownBy(
+            () ->
+                new Timeouts(
+                    Duration.ofSeconds(31),
+                    Duration.ofSeconds(60),
+                    Duration.ofSeconds(30),
+                    Duration.ofMinutes(5)))
         .withMessageContaining("connect");
     assertThatIllegalArgumentException()
-        .isThrownBy(() -> new Timeouts(Duration.ofSeconds(2), Duration.ofMinutes(11)))
+        .isThrownBy(
+            () ->
+                new Timeouts(
+                    Duration.ofSeconds(2),
+                    Duration.ofMinutes(11),
+                    Duration.ofSeconds(30),
+                    Duration.ofMinutes(5)))
         .withMessageContaining("response");
     assertThatIllegalArgumentException()
-        .isThrownBy(() -> new Timeouts(Duration.ofSeconds(2), null))
+        .isThrownBy(
+            () ->
+                new Timeouts(
+                    Duration.ofSeconds(2), null, Duration.ofSeconds(30), Duration.ofMinutes(5)))
         .withMessageContaining("response");
+    assertThatIllegalArgumentException()
+        .isThrownBy(
+            () ->
+                new Timeouts(
+                    Duration.ofSeconds(2),
+                    Duration.ofSeconds(50),
+                    Duration.ZERO,
+                    Duration.ofMinutes(5)))
+        .withMessageContaining("timeouts.read");
+    assertThatIllegalArgumentException()
+        .isThrownBy(
+            () ->
+                new Timeouts(
+                    Duration.ofSeconds(2),
+                    Duration.ofSeconds(50),
+                    Duration.ofSeconds(30),
+                    Duration.ofHours(2)))
+        .withMessageContaining("timeouts.stream-idle");
   }
 
   @Test

@@ -74,6 +74,9 @@ class ProxyProductHeaderTest {
         new RouteResolver(
             new EdgeRoutesProperties(List.of(new EdgeRoutesProperties.Route("/", base))));
     return new ProxyController(
-        RestClient.builder().build(), resolver, new ProxyClientClosedTest.ClosedBreaker());
+        RestClient.builder().build(),
+        resolver,
+        new ProxyClientClosedTest.ClosedBreaker(),
+        ProxyTestGuard.guard());
   }
 }

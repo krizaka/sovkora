@@ -1,6 +1,7 @@
 package com.krizaka.sovkora.edge.infrastructure.adapter.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 import com.krizaka.sovkora.edge.infrastructure.config.EdgeRoutesProperties;
@@ -34,6 +35,8 @@ import org.springframework.test.context.DynamicPropertySource;
       "management.server.port=0",
       "sovkora.edge.backend.timeouts.connect=1s",
       "sovkora.edge.backend.timeouts.response=400ms",
+      "sovkora.edge.backend.timeouts.read=500ms",
+      "sovkora.edge.backend.timeouts.stream-idle=800ms",
       "sovkora.edge.backend.breaker.failure-rate-percent=50",
       "sovkora.edge.backend.breaker.slow-call-threshold=10s",
       "sovkora.edge.backend.breaker.slow-call-rate-percent=100",
@@ -69,6 +72,9 @@ class ProxyFastFailTest {
     slowBackend.createContext(
         "/api/slow", exchange -> answerAfter(exchange, Duration.ofSeconds(3)));
     slowBackend.createContext("/api/stream", ProxyFastFailTest::streamPastTheTimeout);
+    slowBackend.createContext("/api/hung-body", ProxyFastFailTest::headersThenNothing);
+    slowBackend.createContext("/api/stalled-body", ProxyFastFailTest::partialBodyThenNothing);
+    slowBackend.createContext("/api/silent-stream", ProxyFastFailTest::oneFrameThenNothing);
     failingBackend = stub();
     failingBackend.createContext(
         "/",
@@ -125,6 +131,69 @@ class ProxyFastFailTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.body()).contains("data: 1").contains("data: 4");
+  }
+
+  @Test
+  @DisplayName(
+      "A REST backend that sends its headers then hangs gets a 503 BACKEND_TIMEOUT at the read timeout")
+  void hungRestBodyIsATimeout() throws Exception {
+    long started = System.nanoTime();
+    HttpResponse<String> response = get("/api/hung-body/v1/anything");
+    Duration took = Duration.ofNanos(System.nanoTime() - started);
+
+    assertThat(response.statusCode()).isEqualTo(503);
+    assertThat(response.body()).contains("\"code\":\"BACKEND_TIMEOUT\"");
+    assertThat(took).isLessThan(Duration.ofSeconds(3));
+  }
+
+  @Test
+  @DisplayName(
+      "A REST body that stalls half-way is cut at the read timeout, never passed for complete")
+  void stalledRestBodyIsCut() {
+    long started = System.nanoTime();
+
+    assertThatThrownBy(() -> get("/api/stalled-body/v1/anything")).isInstanceOf(IOException.class);
+
+    assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(3));
+  }
+
+  @Test
+  @DisplayName(
+      "A stream whose peer goes silent is closed at the stream idle time, frames already sent kept")
+  void silentStreamIsClosed() throws Exception {
+    long started = System.nanoTime();
+    StringBuilder received = new StringBuilder();
+    HttpResponse<java.io.InputStream> response =
+        client.send(
+            HttpRequest.newBuilder(
+                    URI.create("http://127.0.0.1:" + edgePort + "/api/silent-stream/v1/events"))
+                .GET()
+                .build(),
+            HttpResponse.BodyHandlers.ofInputStream());
+    try (java.io.InputStream body = response.body()) {
+      byte[] chunk = new byte[256];
+      int read;
+      while ((read = body.read(chunk)) != -1) {
+        received.append(new String(chunk, 0, read, StandardCharsets.UTF_8));
+      }
+    } catch (IOException cut) {
+      // The edge ends the connection abnormally: the client learns the stream did not complete.
+    }
+
+    assertThat(received.toString()).contains("data: hello");
+    assertThat(Duration.ofNanos(System.nanoTime() - started))
+        .isBetween(Duration.ofMillis(700), Duration.ofSeconds(3));
+  }
+
+  @Test
+  @DisplayName(
+      "A query with a character outside RFC 3986 is a clean 400 QUERY_NOT_NORMAL, never a 500")
+  void unencodedQueryIsA400() throws Exception {
+    for (String query : new String[] {"q=a|b", "q=%zz", "q=a^b"}) {
+      String reply = rawGet("/api/slow/v1/items?" + query);
+
+      assertThat(reply).startsWith("HTTP/1.1 400");
+    }
   }
 
   @Test
@@ -191,6 +260,19 @@ class ProxyFastFailTest {
         HttpResponse.BodyHandlers.ofString());
   }
 
+  /** One raw request: the JDK client would refuse to send an unencoded query at all. */
+  private String rawGet(String target) throws IOException {
+    try (Socket socket = new Socket("127.0.0.1", edgePort)) {
+      socket.setSoTimeout(5000);
+      socket
+          .getOutputStream()
+          .write(
+              ("GET " + target + " HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+                  .getBytes(StandardCharsets.US_ASCII));
+      return new String(socket.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    }
+  }
+
   private static HttpServer stub() throws IOException {
     HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
     server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
@@ -231,5 +313,31 @@ class ProxyFastFailTest {
         LockSupport.parkNanos(Duration.ofMillis(250).toNanos());
       }
     }
+  }
+
+  /** Headers promising a body that never comes. */
+  private static void headersThenNothing(HttpExchange exchange) throws IOException {
+    exchange.sendResponseHeaders(200, 10);
+    LockSupport.parkNanos(Duration.ofSeconds(5).toNanos());
+    exchange.close();
+  }
+
+  /** Five bytes of a hundred, then silence. */
+  private static void partialBodyThenNothing(HttpExchange exchange) throws IOException {
+    exchange.sendResponseHeaders(200, 100);
+    exchange.getResponseBody().write("hello".getBytes(StandardCharsets.UTF_8));
+    exchange.getResponseBody().flush();
+    LockSupport.parkNanos(Duration.ofSeconds(5).toNanos());
+    exchange.close();
+  }
+
+  /** One SSE frame, then a peer that neither sends nor closes. */
+  private static void oneFrameThenNothing(HttpExchange exchange) throws IOException {
+    exchange.getResponseHeaders().add("Content-Type", "text/event-stream");
+    exchange.sendResponseHeaders(200, 0);
+    exchange.getResponseBody().write("data: hello\n\n".getBytes(StandardCharsets.UTF_8));
+    exchange.getResponseBody().flush();
+    LockSupport.parkNanos(Duration.ofSeconds(5).toNanos());
+    exchange.close();
   }
 }

@@ -13,7 +13,11 @@ class ProxyClientConfigTest {
   void buildsProxyClient() {
     var backend =
         new EdgeBackendProperties(
-            new EdgeBackendProperties.Timeouts(Duration.ofSeconds(2), Duration.ofSeconds(60)),
+            new EdgeBackendProperties.Timeouts(
+                Duration.ofSeconds(2),
+                Duration.ofSeconds(60),
+                Duration.ofSeconds(30),
+                Duration.ofMinutes(5)),
             new EdgeBackendProperties.Breaker(
                 50, Duration.ofSeconds(30), 80, 20, 10, Duration.ofSeconds(30), 3),
             Duration.ofSeconds(5));
