@@ -2,16 +2,16 @@
   "counts": {
     ".": 79,
     ".github": 27,
-    "apps": 1507,
+    "apps": 1501,
     "build": 72,
-    "contracts": 47,
-    "docs": 841,
+    "contracts": 45,
+    "docs": 836,
     "e2e": 56,
-    "engine": 295,
-    "infra": 223,
+    "engine": 273,
+    "infra": 222,
     "packs": 809,
     "scripts": 459,
-    "services": 626,
+    "services": 602,
     "tests": 8,
     "workers": 110
   }
