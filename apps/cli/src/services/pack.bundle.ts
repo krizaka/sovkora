@@ -141,13 +141,30 @@ export function validateManifest(bundleDir: string, manifest: unknown): string[]
   return validate(manifest) ? [] : describe(validate.errors);
 }
 
+/**
+ * The real path of `file`, refused unless it lies inside the bundle folder.
+ *
+ * A path taken from a manifest (or a link inside the bundle) must not read a file the bundle does
+ * not own: its content would be sent to the platform. Both ends are resolved with `realpath`, so
+ * `..`, an absolute path and a symlink are all judged by where they actually land.
+ */
+function confined(bundleDir: string, file: string, label: string): string {
+  const root = fs.realpathSync(bundleDir);
+  const real = fs.realpathSync(file);
+  const inside = path.relative(root, real);
+  if (inside === "" || inside.startsWith("..") || path.isAbsolute(inside)) {
+    throw new BundleError(`${label} resolves outside the bundle folder; a pack may only read its own files.`);
+  }
+  return real;
+}
+
 /** Reads one blueprint file, keeping its three schemas as the raw JSON the table stores. */
 function readBlueprint(bundleDir: string, relativePath: string): PackBlueprint {
   const file = path.join(bundleDir, relativePath);
   if (!fs.existsSync(file)) {
     throw new BundleError(`Blueprint not found: ${relativePath}`);
   }
-  const raw = JSON.parse(fs.readFileSync(file, "utf-8")) as Record<string, unknown>;
+  const raw = JSON.parse(fs.readFileSync(confined(bundleDir, file, relativePath), "utf-8")) as Record<string, unknown>;
   for (const required of ["version", "definition", "inputSchema"]) {
     if (raw[required] === undefined) {
       throw new BundleError(`${relativePath} declares no ${required}`);
@@ -184,7 +201,8 @@ function readTranslations(bundleDir: string): Record<string, unknown> {
       continue;
     }
     const locale = file.replace(/\.ya?ml$/, "");
-    translations[locale] = parseYaml(fs.readFileSync(path.join(dir, file), "utf-8")) ?? {};
+    translations[locale] =
+      parseYaml(fs.readFileSync(confined(bundleDir, path.join(dir, file), `${I18N_DIR}/${file}`), "utf-8")) ?? {};
   }
   return translations;
 }
