@@ -1,7 +1,8 @@
 // node --test scripts/test — the dev core image follows the repositories it clones (no merge left unbuilt, no rebuild for nothing).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { decide, deployFailureCause, rollbackVerdict, staleSourceVerdict, schemaDriftVerdict } from "../dev-redeploy.mjs";
+import { readFileSync } from "node:fs";
+import { decide, deployFailureCause, healthCheckDriftVerdict, repoHealthPaths, rollbackVerdict, staleSourceVerdict, schemaDriftVerdict } from "../dev-redeploy.mjs";
 
 const manual = { created_at: "2026-10-27T10:47:33Z", cause: "manual", phase: "ACTIVE" };
 
@@ -95,4 +96,36 @@ test("deployFailureCause names the service and the relation of a Flyway baseline
 
 test("deployFailureCause is quiet when the deploy logs hold no migration failure", () => {
   assert.equal(deployFailureCause("[studio] Graceful shutdown complete").found, false);
+});
+
+const devSpec = () => readFileSync(new URL("../../infra/deploy/sovkora-dev.app.yaml", import.meta.url), "utf8");
+
+test("repoHealthPaths reads each service's health path from the repository spec", () => {
+  assert.deepEqual(repoHealthPaths(devSpec()), { core: "/healthz", "gpu-relay": "/health" });
+});
+
+test("repoHealthPaths ignores a component without a health check and anything outside services", () => {
+  const yaml = ["name: x", "ingress:", "  rules:", "    - component:", "        name: core", "services:", "  - name: web", "    http_port: 8080", "  - name: core", "    health_check:", "      http_path: /healthz"].join("\n");
+  assert.deepEqual(repoHealthPaths(yaml), { core: "/healthz" });
+});
+
+test("healthCheckDriftVerdict fails when the live spec probes another path than the repository (dev, 2026-12, krizaka-internal#5715)", () => {
+  // The live core still probed /actuator/health on the edge's port; since sovkora#801 the edge answers it 404 ROUTE_NOT_FORWARDED,
+  // so every redeploy failed its readiness probe and rolled back, while the repository spec said /healthz and was never applied.
+  const live = { services: [{ name: "web" }, { name: "core", health_check: { http_path: "/actuator/health" } }, { name: "gpu-relay", health_check: { http_path: "/health" } }] };
+  const v = healthCheckDriftVerdict(live, { core: "/healthz", "gpu-relay": "/health" });
+  assert.equal(v.ok, false);
+  assert.match(v.message, /core probes \/actuator\/health, the repository says \/healthz/);
+  assert.match(v.message, /node scripts\/dev-deploy\.mjs apply sovkora-dev/);
+});
+
+test("healthCheckDriftVerdict passes when every live health path is the repository's", () => {
+  const live = { services: [{ name: "core", health_check: { http_path: "/healthz" } }, { name: "gpu-relay", health_check: { http_path: "/health" } }] };
+  assert.equal(healthCheckDriftVerdict(live, { core: "/healthz", "gpu-relay": "/health" }).ok, true);
+});
+
+test("healthCheckDriftVerdict fails when a service of the repository has no live health check", () => {
+  const v = healthCheckDriftVerdict({ services: [{ name: "core" }] }, { core: "/healthz" });
+  assert.equal(v.ok, false);
+  assert.match(v.message, /core probes nothing/);
 });
