@@ -14,7 +14,6 @@ export interface McpServerInfo {
   args?: string | null;
   authToken?: string | null;
   enabled?: boolean;
-  userId?: string;
 }
 
 /**
