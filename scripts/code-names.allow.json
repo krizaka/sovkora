@@ -43,6 +43,16 @@
   ],
   "tokens": [
     {
+      "token": "orazaka_feature_models",
+      "reason": "A live database table name (the feature routes); renamed only by a forward migration of krizaka-internal#2684, never by editing the queries that read it.",
+      "row": "K2"
+    },
+    {
+      "token": "orazaka_runtime_config",
+      "reason": "A live database table name (the runtime settings); renamed only by a forward migration of krizaka-internal#2684, never by editing the queries that read it.",
+      "row": "K2"
+    },
+    {
       "token": "orazaka_models",
       "reason": "A live database table name (the model catalogue); renamed only by a forward migration of krizaka-internal#2684, never by editing the queries that read it.",
       "row": "K2"
