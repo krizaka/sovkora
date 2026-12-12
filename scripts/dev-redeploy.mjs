@@ -11,6 +11,7 @@
  * It only starts a deployment, never changes the spec, and does nothing while a deployment is building.
  */
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { byText } from "./lib/source-scan.mjs";
 
 const APP = "sovkora-dev";
@@ -114,9 +115,50 @@ export function deployFailureCause(logs) {
   return lines.length ? { found: true, message: lines.join("; ") } : { found: false, message: "no migration failure in the deploy logs" };
 }
 
+/**
+ * The health path of each service in the repository's spec (infra/deploy/sovkora-dev.app.yaml), read line by line: the spec is
+ * plain YAML with two-space indents, and only `services:` holds a health check. A service without one is left out.
+ * @param {string} yaml the repository spec
+ * @returns {Record<string, string>} service name → health check http_path
+ */
+export function repoHealthPaths(yaml) {
+  const paths = {};
+  let inServices = false;
+  let service = null;
+  let inCheck = false;
+  for (const line of yaml.split("\n")) {
+    if (/^\S/.test(line)) inServices = line.startsWith("services:");
+    if (!inServices) continue;
+    const name = /^ {2}- name: (\S+)/.exec(line)?.[1];
+    if (name) [service, inCheck] = [name, false];
+    if (/^ {4}\S/.test(line)) inCheck = line.startsWith("    health_check:");
+    const path = /^ {6}http_path: (\S+)/.exec(line)?.[1];
+    if (service && inCheck && path) paths[service] = path;
+  }
+  return paths;
+}
+
+/**
+ * The redeploy never applies the spec, so a health path changed in the repository stays unapplied on App Platform: from sovkora#801
+ * (2026-11-21) the live core still probed /actuator/health on the edge's port, which the edge answers 404, and every redeploy failed
+ * its readiness probe and rolled back (krizaka-internal#5715). Fails when a live service probes another path than the repository says.
+ * @param {{ services?: { name: string, health_check?: { http_path?: string } }[] }} live the live spec (doctl apps spec get --format json)
+ * @param {Record<string, string>} repo service name → http_path, from repoHealthPaths
+ * @returns {{ ok: boolean, message: string }}
+ */
+export function healthCheckDriftVerdict(live, repo) {
+  const livePath = (name) => live.services?.find((s) => s.name === name)?.health_check?.http_path;
+  const drift = Object.entries(repo)
+    .filter(([name, path]) => livePath(name) !== path)
+    .map(([name, path]) => `${name} probes ${livePath(name) ?? "nothing"}, the repository says ${path}`)
+    .toSorted((a, b) => a.localeCompare(b));
+  if (!drift.length) return { ok: true, message: "the live health checks are the repository's" };
+  return { ok: false, message: `the live spec is behind the repository (${drift.join("; ")}): apply it, node scripts/dev-deploy.mjs apply ${APP}` };
+}
+
 const run = (cmd, args) => execFileSync(cmd, args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "inherit"] });
 
-/** `--check`: the rollback (with its cause), stale-source and schema-drift verdicts of the dev app; any red one fails the run. */
+/** `--check`: the rollback (with its cause), stale-source, schema-drift and health-check-drift verdicts of the dev app; any red one fails the run. */
 function checkDeployments(org, id, deployments) {
   const v = rollbackVerdict(deployments);
   console.log(`${APP}: ${v.message}`);
@@ -130,7 +172,10 @@ function checkDeployments(org, id, deployments) {
   console.log(`${APP}: ${stale.message}`);
   const drift = schemaDriftVerdict(run("doctl", ["apps", "logs", id, "core", "--type", "run", "--tail", "2000"]));
   console.log(`${APP}: ${drift.message}`);
-  if (!v.ok || !stale.ok || !drift.ok) process.exitCode = 1;
+  const repoSpec = readFileSync(new URL(`../infra/deploy/${APP}.app.yaml`, import.meta.url), "utf8");
+  const health = healthCheckDriftVerdict(JSON.parse(run("doctl", ["apps", "spec", "get", id, "--format", "json"])), repoHealthPaths(repoSpec));
+  console.log(`${APP}: ${health.message}`);
+  if (!v.ok || !stale.ok || !drift.ok || !health.ok) process.exitCode = 1;
 }
 
 function main(dryRun, check) {

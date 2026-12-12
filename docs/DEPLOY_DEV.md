@@ -257,7 +257,10 @@ nothing App Platform watches; `deploy_on_push` cannot see it and stays `false`. 
 (every 15 minutes, or by hand) runs `scripts/dev-redeploy.mjs`: when the `main` of the workspace or of a component is newer
 than the last manual deployment, and none is building, it starts the `--force-rebuild` above. It needs the repository
 secret `OPERATOR_DEPLOY_TOKEN` (named by context, not vendor; its value is a DigitalOcean API token; without it the job says so and stops). It never changes the spec and never
-applies a migration (`scripts/dev-migrations.mjs check`, docs/DEV_DATABASE.md).
+applies a migration (`scripts/dev-migrations.mjs check`, docs/DEV_DATABASE.md). So a change to the spec lands on dev only through
+`node scripts/dev-deploy.mjs apply sovkora-dev`: its `--check` step fails while a live health check probes another path than
+`infra/deploy/sovkora-dev.app.yaml` (from sovkora#801 the live `core` probed `/actuator/health`, which the edge answers 404, and
+every redeploy rolled back for three weeks, krizaka-internal#5715).
 
 The build reads the Krizaka building blocks (`krizaka-parent`…) from GitHub Packages (ADR-019, krizaka-internal#1879), not from
 Maven Central: `infra/deploy/Dockerfile` writes the repositories into the build's Maven settings (the org generator, no
