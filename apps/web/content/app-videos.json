@@ -16,23 +16,23 @@
     {
       "platform": "web",
       "flow": "chat",
-      "seconds": 13.6,
-      "capturedAt": "2026-12-14T22:54:46.190Z",
+      "seconds": 14,
+      "capturedAt": "2026-12-16T01:21:55.903Z",
       "files": {
-        "webm": "sites/sovkora/download/web-chat.52788a1bf7.webm",
-        "mp4": "sites/sovkora/download/web-chat.bab77e3b01.mp4",
-        "poster": "sites/sovkora/download/web-chat.694e4b3835.jpg"
+        "webm": "sites/sovkora/download/web-chat.eb1508aa9d.webm",
+        "mp4": "sites/sovkora/download/web-chat.bcac9c38b0.mp4",
+        "poster": "sites/sovkora/download/web-chat.2441f53efd.jpg"
       }
     },
     {
       "platform": "web",
       "flow": "studio",
       "seconds": 19.8,
-      "capturedAt": "2026-12-14T22:54:58.376Z",
+      "capturedAt": "2026-12-16T01:22:06.680Z",
       "files": {
-        "webm": "sites/sovkora/download/web-studio.875a6226ab.webm",
-        "mp4": "sites/sovkora/download/web-studio.9f9bb68e7a.mp4",
-        "poster": "sites/sovkora/download/web-studio.7f8f0c600c.jpg"
+        "webm": "sites/sovkora/download/web-studio.30d3476306.webm",
+        "mp4": "sites/sovkora/download/web-studio.6300604dff.mp4",
+        "poster": "sites/sovkora/download/web-studio.c17ebf51b6.jpg"
       }
     }
   ]
