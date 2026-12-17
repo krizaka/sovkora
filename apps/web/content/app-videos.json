@@ -17,22 +17,22 @@
       "platform": "web",
       "flow": "chat",
       "seconds": 13.2,
-      "capturedAt": "2026-12-16T16:06:18.696Z",
+      "capturedAt": "2026-12-17T11:48:00.197Z",
       "files": {
-        "webm": "sites/sovkora/download/web-chat.b189d58626.webm",
-        "mp4": "sites/sovkora/download/web-chat.4d3d67634d.mp4",
-        "poster": "sites/sovkora/download/web-chat.f8504627fe.jpg"
+        "webm": "sites/sovkora/download/web-chat.0be02e7f1e.webm",
+        "mp4": "sites/sovkora/download/web-chat.7b26510fed.mp4",
+        "poster": "sites/sovkora/download/web-chat.88c99fa073.jpg"
       }
     },
     {
       "platform": "web",
       "flow": "studio",
-      "seconds": 20.1,
-      "capturedAt": "2026-12-16T16:06:33.300Z",
+      "seconds": 20.6,
+      "capturedAt": "2026-12-17T11:48:13.366Z",
       "files": {
-        "webm": "sites/sovkora/download/web-studio.b9bbe8a54d.webm",
-        "mp4": "sites/sovkora/download/web-studio.7ece6f70e7.mp4",
-        "poster": "sites/sovkora/download/web-studio.3562809ae2.jpg"
+        "webm": "sites/sovkora/download/web-studio.0292faf5e3.webm",
+        "mp4": "sites/sovkora/download/web-studio.52f35c3696.mp4",
+        "poster": "sites/sovkora/download/web-studio.1157d380ff.jpg"
       }
     }
   ]
