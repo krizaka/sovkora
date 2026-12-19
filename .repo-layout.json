@@ -36,6 +36,10 @@
     {
       "path": "precheck.json",
       "why": "the tests the CI gate runs per changed path, read by krizaka-precheck before a push (krizaka-internal#3537)"
+    },
+    {
+      "path": "package.json",
+      "why": "the workspace root scripts `check` and `precheck` that krizaka-precheck calls; no dependency, no build (krizaka-internal#5916)"
     }
   ],
   "allowTracked": [

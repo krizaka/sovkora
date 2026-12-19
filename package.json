@@ -1,0 +1,9 @@
+{
+  "name": "sovkora-workspace",
+  "private": true,
+  "description": "Workspace root: only the scripts krizaka-precheck calls. No dependency, no build (every deploy builds from a Dockerfile).",
+  "scripts": {
+    "check": "pnpm -r run --if-present lint && pnpm -r run --if-present typecheck && pnpm -r run --if-present test",
+    "precheck": "pnpm -r --filter \"...[origin/main]\" run --if-present lint && pnpm -r --filter \"...[origin/main]\" run --if-present test"
+  }
+}

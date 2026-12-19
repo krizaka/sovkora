@@ -305,3 +305,7 @@ Each step is an issue of the epic, with its acceptance criteria. Steps marked **
     their checks are the issue.
 18. "Run Sovkora on your own infrastructure" guide ([`SELF_HOSTING.md`](SELF_HOSTING.md)) in the README,
     published on dev.sovkora.com/docs.
+
+## The root check scripts (krizaka-precheck)
+
+The root `package.json` holds no dependency and no build: it only carries the two scripts `krizaka-precheck` calls. `pnpm run precheck` runs lint and tests of the pnpm packages a branch touched (`...[origin/main]`); `pnpm run check` runs lint, typecheck and tests of every package of `pnpm-workspace.yaml`. Guard: `scripts/test/precheck-script.test.mjs`.

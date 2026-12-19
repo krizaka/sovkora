@@ -18,7 +18,7 @@
     "check": "pnpm typecheck && pnpm test && pnpm test:journey && pnpm test:rust",
     "tauri": "tauri",
     "build:app": "pnpm sidecar && tauri build --bundles dmg --target aarch64-apple-darwin",
-    "test:journey": "node --test scripts/test/*.test.mjs"
+    "test:journey": "node --test --test-timeout=120000 scripts/test/*.test.mjs"
   },
   "dependencies": {
     "@krizaka/i18n": "0.2.9",
