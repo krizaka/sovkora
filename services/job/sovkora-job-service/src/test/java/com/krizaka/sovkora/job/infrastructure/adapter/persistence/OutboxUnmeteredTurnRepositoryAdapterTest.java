@@ -39,8 +39,8 @@ class OutboxUnmeteredTurnRepositoryAdapterTest {
   void aTurnTheOutboxCannotHoldIsNotReportedAsRecorded() {
     doThrow(new IllegalStateException("database unavailable")).when(outbox).append(any());
 
-    assertThrows(
-        IllegalStateException.class,
-        () -> new OutboxUnmeteredTurnRepositoryAdapter(outbox).record(turn));
+    var adapter = new OutboxUnmeteredTurnRepositoryAdapter(outbox);
+
+    assertThrows(IllegalStateException.class, () -> adapter.record(turn));
   }
 }

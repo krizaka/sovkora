@@ -144,7 +144,9 @@ class CreditHoldCheckMeterTest {
         .thenThrow(
             new InsufficientCreditsException(ACTOR, BillableCapability.EXTERNAL_CHECK, 50, 3));
 
-    assertThatThrownBy(() -> meter().hold(RUN, ACTOR, "mock", CheckPurpose.COURT_RECORDS))
+    var meter = meter();
+
+    assertThatThrownBy(() -> meter.hold(RUN, ACTOR, "mock", CheckPurpose.COURT_RECORDS))
         .isInstanceOf(CheckMeter.BudgetExhaustedException.class)
         .hasNoCause()
         .satisfies(
@@ -158,7 +160,9 @@ class CreditHoldCheckMeterTest {
   void a_grant_that_is_not_granted_is_released_and_refused() {
     when(billing.hold(any())).thenReturn(new CreditHoldResponse(HOLD, false, false, 50L, 0L, 2));
 
-    assertThatThrownBy(() -> meter().hold(RUN, ACTOR, "mock", CheckPurpose.COURT_RECORDS))
+    var meter = meter();
+
+    assertThatThrownBy(() -> meter.hold(RUN, ACTOR, "mock", CheckPurpose.COURT_RECORDS))
         .isInstanceOf(CheckMeter.BudgetExhaustedException.class);
 
     ArgumentCaptor<String> reason = ArgumentCaptor.forClass(String.class);
@@ -168,9 +172,11 @@ class CreditHoldCheckMeterTest {
 
   @Test
   void a_call_with_no_billable_actor_is_refused_before_billing_is_asked() {
-    assertThatThrownBy(() -> meter().hold(RUN, null, "mock", CheckPurpose.COURT_RECORDS))
+    var meter = meter();
+
+    assertThatThrownBy(() -> meter.hold(RUN, null, "mock", CheckPurpose.COURT_RECORDS))
         .isInstanceOf(CheckMeter.BudgetExhaustedException.class);
-    assertThatThrownBy(() -> meter().hold(RUN, " ", "mock", CheckPurpose.COURT_RECORDS))
+    assertThatThrownBy(() -> meter.hold(RUN, " ", "mock", CheckPurpose.COURT_RECORDS))
         .isInstanceOf(CheckMeter.BudgetExhaustedException.class);
 
     verifyNoInteractions(billing);

@@ -22,9 +22,11 @@ class McpServerPolicyTest {
 
   @Test
   void aLocalDeclarationNamesItsCommand() {
-    assertThatThrownBy(() -> new StdioLaunch(" ", List.of()))
+    List<String> noArgs = List.of();
+
+    assertThatThrownBy(() -> new StdioLaunch(" ", noArgs))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new StdioLaunch(null, List.of()))
+    assertThatThrownBy(() -> new StdioLaunch(null, noArgs))
         .isInstanceOf(IllegalArgumentException.class);
   }
 

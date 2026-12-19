@@ -131,7 +131,9 @@ class SafetyInterceptorTest {
   @Test
   @DisplayName("the refusal is a crisis code, so a transport can tell it from a scope refusal")
   void carriesItsOwnReason() {
-    assertThatThrownBy(() -> interceptor.beforeExecution(turn("en finir", declaring("en finir"))))
+    var crisisTurn = turn("en finir", declaring("en finir"));
+
+    assertThatThrownBy(() -> interceptor.beforeExecution(crisisTurn))
         .asInstanceOf(
             org.assertj.core.api.InstanceOfAssertFactories.type(
                 PipelineShortCircuitException.class))

@@ -418,13 +418,15 @@ class JpaLawCorpusStoreIT extends AbstractContainerIntegrationTest {
   @Test
   @DisplayName("the database itself refuses a manual import row with no who or no hash")
   void manualImportIsTraceableInTheDatabase() {
+    UUID importId = UUID.randomUUID();
+
     assertThatThrownBy(
             () ->
                 jdbc.update(
                     "insert into law_import (id, source_key, mode, started_at, articles_new,"
                         + " articles_changed, articles_unchanged, status)"
                         + " values (?, ?, 'MANUAL', now(), 0, 0, 0, 'RUNNING')",
-                    UUID.randomUUID(),
+                    importId,
                     SOURCE))
         .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
   }

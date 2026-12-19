@@ -79,9 +79,14 @@ class SseStreamGatewayTest {
     verify(emitter).onError(onErrorCaptor.capture());
 
     // Execute runnables/consumers to ensure no exceptions are thrown and cleanup code is visited
-    assertDoesNotThrow(() -> onCompletionCaptor.getValue().run());
-    assertDoesNotThrow(() -> onTimeoutCaptor.getValue().run());
-    assertDoesNotThrow(() -> onErrorCaptor.getValue().accept(new RuntimeException()));
+    Runnable onCompletion = onCompletionCaptor.getValue();
+    Runnable onTimeout = onTimeoutCaptor.getValue();
+    var onError = onErrorCaptor.getValue();
+    var failure = new RuntimeException();
+
+    assertDoesNotThrow(onCompletion::run);
+    assertDoesNotThrow(onTimeout::run);
+    assertDoesNotThrow(() -> onError.accept(failure));
   }
 
   @Test

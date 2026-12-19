@@ -12,6 +12,7 @@ import com.krizaka.sovkora.engine.core.domain.ports.outbound.StepRouteProvider;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -139,17 +140,16 @@ class PolicyStepRouterTest {
     StepRoutingRequest request = new StepRoutingRequest("step", "chat");
     StepModelRecorder recorder = (step, model) -> recorded.add(model);
 
+    Function<String, Object> invocation =
+        model -> {
+          invoked.add(model);
+          throw "primary".equals(model) ? first : last;
+        };
+
     StepModelUnavailableException failure =
         assertThrows(
             StepModelUnavailableException.class,
-            () ->
-                router.execute(
-                    request,
-                    recorder,
-                    model -> {
-                      invoked.add(model);
-                      throw "primary".equals(model) ? first : last;
-                    }));
+            () -> router.execute(request, recorder, invocation));
 
     assertSame(last, failure.getCause());
     assertEquals(List.of("primary", "secondary"), invoked);
@@ -175,10 +175,11 @@ class PolicyStepRouterTest {
       PolicyStepRouter router = new PolicyStepRouter((capability, policy) -> candidates);
       StepRoutingRequest request = new StepRoutingRequest("step", "chat");
       StepModelRecorder recorder = (step, model) -> events.add("record:" + model);
+      Function<String, Object> invocation = model -> events.add("invoke:" + model);
       StepModelUnavailableException failure =
           assertThrows(
               StepModelUnavailableException.class,
-              () -> router.execute(request, recorder, model -> events.add("invoke:" + model)));
+              () -> router.execute(request, recorder, invocation));
       assertNull(failure.getCause());
     }
     assertEquals(List.of(), events);
@@ -201,17 +202,13 @@ class PolicyStepRouterTest {
       List<String> events = new ArrayList<>();
       StepRoutingRequest request = new StepRoutingRequest("step", "chat");
       StepModelRecorder recorder = (step, model) -> events.add("record:" + model);
+      Function<String, Object> invocation =
+          model -> {
+            events.add("invoke:" + model);
+            throw original;
+          };
       RuntimeException failure =
-          assertThrows(
-              RuntimeException.class,
-              () ->
-                  router.execute(
-                      request,
-                      recorder,
-                      model -> {
-                        events.add("invoke:" + model);
-                        throw original;
-                      }));
+          assertThrows(RuntimeException.class, () -> router.execute(request, recorder, invocation));
       assertSame(original, failure);
       assertEquals(List.of("record:primary", "invoke:primary"), events);
     }
@@ -237,10 +234,9 @@ class PolicyStepRouterTest {
             events.add("record:" + model);
             throw original;
           };
+      Function<String, Object> invocation = model -> events.add("invoke:" + model);
       RuntimeException failure =
-          assertThrows(
-              RuntimeException.class,
-              () -> router.execute(request, recorder, model -> events.add("invoke:" + model)));
+          assertThrows(RuntimeException.class, () -> router.execute(request, recorder, invocation));
       assertSame(original, failure);
       assertEquals(List.of("record:primary"), events);
     }

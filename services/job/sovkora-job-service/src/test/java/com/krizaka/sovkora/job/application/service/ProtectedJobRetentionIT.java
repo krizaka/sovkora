@@ -359,12 +359,14 @@ class ProtectedJobRetentionIT {
   @Test
   @DisplayName("the schema refuses a job that declares no class")
   void theSchemaRefusesAJobWithNoClass() {
+    String jobId = UUID.randomUUID().toString();
+
     assertThatThrownBy(
             () ->
                 jdbcTemplate.update(
                     "INSERT INTO orazaka_jobs (id, user_id, feature_key, status)"
                         + " VALUES (?, ?, ?, 'PENDING')",
-                    UUID.randomUUID().toString(),
+                    jobId,
                     ACTOR,
                     FEATURE))
         .hasMessageContaining("data_class");

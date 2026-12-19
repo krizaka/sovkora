@@ -54,7 +54,10 @@ class SpendCapInterceptorTest {
   void atTheCapRefuses() {
     ledger.spend.put("dev/verikora@" + NOVEMBER, new BigDecimal("10"));
 
-    assertThatThrownBy(() -> interceptor(IN_NOVEMBER).beforeExecution(turn()))
+    var capped = interceptor(IN_NOVEMBER);
+    var turn = turn();
+
+    assertThatThrownBy(() -> capped.beforeExecution(turn))
         .isInstanceOfSatisfying(
             PipelineShortCircuitException.class,
             refusal -> assertThat(refusal.reason()).isEqualTo("provider_spend_cap_reached"));
@@ -79,7 +82,10 @@ class SpendCapInterceptorTest {
   void unreadableCounterRefuses() {
     ledger.unreadable = true;
 
-    assertThatThrownBy(() -> interceptor(IN_NOVEMBER).beforeExecution(turn()))
+    var capped = interceptor(IN_NOVEMBER);
+    var turn = turn();
+
+    assertThatThrownBy(() -> capped.beforeExecution(turn))
         .isInstanceOfSatisfying(
             PipelineShortCircuitException.class,
             refusal ->

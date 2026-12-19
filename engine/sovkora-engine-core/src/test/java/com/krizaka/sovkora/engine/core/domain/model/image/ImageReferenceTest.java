@@ -59,17 +59,13 @@ class ImageReferenceTest {
             new ImageRequest("an owl", null, null, null, Map.of(), Context.anonymous())
                 .references())
         .isEmpty();
+    Map<String, Object> noSettings = Map.of();
+    Context anonymous = Context.anonymous();
+    List<ImageReference> tooMany = Collections.nCopies(ImageRequest.MAX_REFERENCES + 1, owl);
+
     assertThatThrownBy(
             () ->
-                new ImageRequest(
-                    "an owl",
-                    null,
-                    null,
-                    null,
-                    Map.of(),
-                    Context.anonymous(),
-                    null,
-                    Collections.nCopies(ImageRequest.MAX_REFERENCES + 1, owl)))
+                new ImageRequest("an owl", null, null, null, noSettings, anonymous, null, tooMany))
         .hasMessageContaining("at most " + ImageRequest.MAX_REFERENCES);
   }
 

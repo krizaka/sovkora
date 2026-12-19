@@ -62,9 +62,11 @@ class PromptContextTest {
 
   @Test
   void negativeMediaParts_isRejected() {
+    Map<String, Object> noMetadata = Map.of();
+
     assertThrows(
         IllegalArgumentException.class,
-        () -> new PromptContext("query", Map.of(), Map.of(), "query", null, null, -1));
+        () -> new PromptContext("query", noMetadata, noMetadata, "query", null, null, -1));
   }
 
   @Test

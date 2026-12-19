@@ -218,9 +218,13 @@ class EnginePipelineBridgeTest {
           new InternalChatRequest(
               "Analyze [posterBase64: AQIDBAU=] please", List.of(), null, Context.anonymous());
 
+      var noInterceptors = List.<PromptContextInterceptor>of();
+
       assertThrows(
           PipelineDisabledException.class,
-          () -> enginePipelineBridge.compileContext(request, pipeline, PROVIDER_OLLAMA, List.of()));
+          () ->
+              enginePipelineBridge.compileContext(
+                  request, pipeline, PROVIDER_OLLAMA, noInterceptors));
     }
 
     @Test

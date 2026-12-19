@@ -59,7 +59,10 @@ class EmbeddingControllerTest {
     when(client.embed(List.of(), null))
         .thenThrow(new IllegalArgumentException("at least one input is required"));
 
-    assertThatThrownBy(() -> controller.embed(new EmbeddingRequest(List.of(), null), user()))
+    var request = new EmbeddingRequest(List.of(), null);
+    var user = user();
+
+    assertThatThrownBy(() -> controller.embed(request, user))
         .isInstanceOf(InvalidRequestProblem.class);
   }
 
@@ -68,7 +71,10 @@ class EmbeddingControllerTest {
     when(client.embed(List.of("a"), null))
         .thenThrow(new EmbeddingException("no embedding model is configured"));
 
-    assertThatThrownBy(() -> controller.embed(new EmbeddingRequest(List.of("a"), null), user()))
+    var request = new EmbeddingRequest(List.of("a"), null);
+    var user = user();
+
+    assertThatThrownBy(() -> controller.embed(request, user))
         .isInstanceOfSatisfying(
             org.springframework.web.server.ResponseStatusException.class,
             e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
