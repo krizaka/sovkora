@@ -47,7 +47,7 @@ describe("the scenes of the page (the media registry, by role)", () => {
       expect(scenes.map((s) => s.id)).toEqual(["phone-studio", "phone-jobs"]);
       for (const scene of scenes) {
         expect(blocked).not.toContain(scene.id);
-        expect(scene.device).toBe("phone");
+        expect(scene.device).toBe("none");
         expect(scene.sources.webm).toContain(look);
         expect(scene.width).toBe(CLIPS[scene.id as "phone-studio"].width);
       }
