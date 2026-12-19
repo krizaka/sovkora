@@ -8,8 +8,15 @@ import { fileURLToPath } from "node:url";
 import { checkInternalLinks } from "./public-links.mjs";
 import { PUBLIC_LOCALES, PUBLIC_ROUTES, routeOf } from "./public-routes.mjs";
 
-/** HTML that is not a route: the static host's 404 page of each language (Next writes it twice). */
-const NOT_ROUTES = new Set(PUBLIC_LOCALES.flatMap((locale) => [`/${locale}/404`, `/${locale}/_not-found`]));
+/**
+ * HTML that is not a route: the static host's 404 page of each language (Next writes it twice), and the two root files of
+ * the export, `/` (the English home itself) and `/404` (the English 404 page) (krizaka-internal#4704).
+ */
+const NOT_ROUTES = new Set([
+  "/",
+  "/404",
+  ...PUBLIC_LOCALES.flatMap((locale) => [`/${locale}/404`, `/${locale}/_not-found`]),
+]);
 
 function files(dir) {
   return readdirSync(dir).flatMap((name) => {
