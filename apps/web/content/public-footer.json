@@ -8,8 +8,7 @@
       "status": true,
       "links": [
         { "labelKey": "home", "page": "" },
-        { "labelKey": "docs", "page": "docs" },
-        { "labelKey": "pricing", "page": "pricing" }
+        { "labelKey": "docs", "page": "docs" }
       ]
     },
     {

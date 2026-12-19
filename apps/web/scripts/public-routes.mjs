@@ -21,8 +21,8 @@ export const publicDocsIndex = (entries) => entries.filter((entry) => PUBLIC_DOC
 export const publicDocsSources = (sources) =>
   Object.fromEntries(Object.entries(sources).filter(([, slug]) => PUBLIC_DOCS.includes(slug)));
 
-/** The pages under `/<locale>/` that are exported ("" is the home). */
-export const PUBLIC_PAGES = ["", "docs", ...PUBLIC_DOCS.map((slug) => `docs/${slug}`), "pricing", "privacy"];
+/** The pages under `/<locale>/` that are exported ("" is the home). No pricing page: no price is shown until sign-ups open (krizaka-internal#7321). */
+export const PUBLIC_PAGES = ["", "docs", ...PUBLIC_DOCS.map((slug) => `docs/${slug}`), "privacy"];
 
 /** The routes the export holds, as the check reads them in the output folder (`/fr`, `/fr/docs`, …). */
 export const PUBLIC_ROUTES = PUBLIC_LOCALES.flatMap((locale) =>
@@ -31,15 +31,14 @@ export const PUBLIC_ROUTES = PUBLIC_LOCALES.flatMap((locale) =>
 
 /**
  * The files the staged project links, `at` (relative to its `app/`, one project per language) ← `from` (relative to `apps/web`). The pages are the REAL
- * page files of the dev app, except the two that read a cookie or the billing service (the home, the pricing):
- * those have a static twin in `public-build/`.
+ * page files of the dev app, except the home, which reads a cookie:
+ * it has a static twin in `public-build/`.
  */
 export const STAGED_FILES = [
   { at: "layout.tsx", from: join("public-build", "root-layout.tsx") },
   { at: "page.tsx", from: join("public-build", "home-page.tsx") },
   { at: join("docs", "page.tsx"), from: join("src", "app", "docs", "page.tsx") },
   { at: join("docs", "[slug]", "page.tsx"), from: join("src", "app", "docs", "[slug]", "page.tsx") },
-  { at: join("pricing", "page.tsx"), from: join("public-build", "pricing-page.tsx") },
   { at: join("privacy", "page.tsx"), from: join("src", "app", "privacy", "page.tsx") },
   { at: join("privacy", "layout.tsx"), from: join("src", "app", "privacy", "layout.tsx") },
 ];

@@ -56,8 +56,10 @@ const PAGES = [
   { id: "openSource", path: "/open-source" },
 ] as const;
 export type NavPageId = (typeof PAGES)[number]["id"];
-/** The open-source page is not part of the public export. */
-export const NAV_PAGES: readonly (typeof PAGES)[number][] = PAGES.filter((p) => !publicBuild || p.id !== "openSource");
+/** The open-source and pricing pages are not part of the public export: it shows no price until sign-ups open. */
+export const NAV_PAGES: readonly (typeof PAGES)[number][] = PAGES.filter(
+  (p) => !publicBuild || (p.id !== "openSource" && p.id !== "pricing"),
+);
 
 const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
 
