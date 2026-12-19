@@ -1,0 +1,58 @@
+# www.sovkora.com: Sovkora's PUBLIC EXPORT (krizaka-internal#4704, parent #4148), a DigitalOcean App Platform static site in the
+# team krizaka-prod. No secret, no service, no database: plain files built from this repository. No sign-up, no sign-in, no price.
+#
+# SAME APP as the coming-soon page (name `sovkora-coming-soon`, same domains): applying this spec UPDATES that app, it never creates a
+# second one. ROLLBACK: apply krizaka-coming-soon/.do/app-sovkora.yaml to the same app (its page, built from that repository).
+#
+# BUILD: `pnpm build:public` (apps/web/scripts/build-public.mjs) stages the public routes of apps/web/scripts/public-routes.mjs and
+# writes apps/web/out-public; `check:public` runs the route check and the export guard of @krizaka/config on it, so a deploy that would
+# publish an app route or a price fails before it is served. CI runs the same two commands (workflow « Public export »).
+# The app deploys from `main`: a merged change to a public page reaches the site.
+#
+# APPLY: only after the founder's `approve` (production). A merge of this file makes `.github/workflows/sovkora-www-apply.yml` open an
+# approval issue (label `prod-approval`); his comment `approve` starts its job `apply-www`, which runs `doctl apps update` with the
+# krizaka-prod token of the environment `prod` (never in a file), prints the live deployment (phase, cause, built commit), then checks the
+# root (200, the English home itself: lang="en", no meta refresh) and /fr/sign-in (404).
+# The DigitalOcean GitHub app of krizaka-prod must be allowed on krizaka/sovkora (private) first.
+#
+# ROUTES (App Platform ingress): the apex answers 308 with www (the family www rule, krizaka/.github#119); `/` is a page of the export itself
+# (build-public.mjs writes out-public/index.html, a copy of the English home with its canonical on /en/; ingress path rules match by
+# prefix only); every other path is the static site. A path the export does not hold answers its 404 page (error_document, a copy of the
+# English 404 page): /fr/sign-in is 404. Held by apps/web/scripts/sovkora-www-spec.test.mjs.
+name: sovkora-coming-soon
+region: tor
+domains:
+  - domain: www.sovkora.com
+    type: PRIMARY
+  - domain: sovkora.com
+    type: ALIAS
+alerts:
+  - rule: DEPLOYMENT_FAILED
+  - rule: DOMAIN_FAILED
+ingress:
+  rules:
+    - match:
+        authority:
+          exact: sovkora.com
+      redirect:
+        authority: www.sovkora.com
+        redirect_code: 308
+    - match:
+        path:
+          prefix: /
+      component:
+        name: site
+static_sites:
+  - name: site
+    github:
+      repo: krizaka/sovkora
+      branch: main
+      deploy_on_push: true
+    # The web client is its own pnpm project with its own lockfile (pnpm-workspace.yaml): built from its folder, as the CI job does.
+    source_dir: /apps/web
+    environment_slug: node-js
+    build_command: pnpm build:public && pnpm check:public
+    output_dir: out-public
+    # Named, never left to the host's default: `/` must be answered by the export's own index.html (krizaka-internal#6508).
+    index_document: index.html
+    error_document: 404.html

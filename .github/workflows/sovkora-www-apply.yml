@@ -1,0 +1,148 @@
+# www.sovkora.com (krizaka-internal#4704, same switch as verikora's #4624 and #6388): a merge of infra/deploy/sovkora-www.app.yaml applies
+# nothing. It opens an issue « Approve the www.sovkora.com spec of <sha> » (label `prod-approval`); the founder's comment `approve` on it
+# starts `apply-www`, the only job that holds the production token (environment `prod`). Same rule as krizaka-infra's tofu-approve.yml:
+# his account id is written in the `if:` (an `if:` cannot read `env`), the comment is compared there and never reaches a `run:`. The job
+# applies the last merged version of the file, whatever the issue says, to the app `sovkora-coming-soon` (an update in place; the rollback
+# is krizaka-coming-soon/.do/app-sovkora.yaml), then checks the live site and writes the result on the issue.
+name: Apply the www.sovkora.com spec
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - infra/deploy/sovkora-www.app.yaml
+  issue_comment: # zizmor: ignore[dangerous-triggers] runs main's code only; the comment's text is compared in `if:` and never reaches a `run:` step; only the founder's account id applies
+    types: [created]
+
+permissions: {}
+
+jobs:
+  request-approval:
+    name: Ask the founder to approve the www.sovkora.com spec
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open the approval issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh label create prod-approval --color B60205 --description "A production change waits for the founder's approve" 2>/dev/null || true
+          body=$(printf 'Comment approve to apply infra/deploy/sovkora-www.app.yaml to the DigitalOcean app sovkora-coming-soon (www.sovkora.com), or deny to close.\n\nspec-sha: %s\n\nRollback: apply .do/app-sovkora.yaml of krizaka-coming-soon to the same app.\n' "$SHA")
+          url=$(gh issue create --title "Approve the www.sovkora.com spec of ${SHA:0:7}" --label prod-approval --body "$body")
+          new=${url##*/}
+          # An older approval names a spec that is no longer the last merged one: close it, naming the new issue.
+          for old in $(gh issue list --label prod-approval --state open --json number --jq '.[].number'); do
+            if [ "$old" != "$new" ]; then
+              gh issue close "$old" --comment "Superseded by #$new (a newer merge of the spec), nothing applied."
+            fi
+          done
+
+  deny-www:
+    name: Close a denied approval
+    if: >-
+      github.event_name == 'issue_comment' && !github.event.issue.pull_request && github.event.issue.state == 'open'
+      && github.event.issue.user.login == 'github-actions[bot]'
+      && contains(github.event.issue.labels.*.name, 'prod-approval')
+      && github.event.comment.user.id == 7701298 && github.event.comment.body == 'deny'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: gh issue close "$ISSUE" --comment "Denied, nothing applied."
+
+  apply-www:
+    name: Apply sovkora-www.app.yaml after the founder's approve
+    if: >-
+      github.event_name == 'issue_comment' && !github.event.issue.pull_request && github.event.issue.state == 'open'
+      && github.event.issue.user.login == 'github-actions[bot]'
+      && contains(github.event.issue.labels.*.name, 'prod-approval')
+      && github.event.comment.user.id == 7701298 && github.event.comment.body == 'approve'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The production token lives in this environment only (deployment branches: main).
+    environment: prod
+    concurrency:
+      group: apply-www
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      # The file applied is main's last version of the spec: an edited issue cannot name another one.
+      - name: Which version is applied
+        id: spec
+        run: |
+          sha=$(git log -1 --format=%H origin/main -- infra/deploy/sovkora-www.app.yaml)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          git checkout --detach "$sha"
+      - uses: digitalocean/action-doctl@3cb3953159719656269e044e0e24ca16dd2a690f # v2.5.2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+          version: "1.179.0"
+      - name: Apply the spec to sovkora-coming-soon and wait
+        id: apply
+        run: |
+          name=$(sed -n 's/^name: //p' infra/deploy/sovkora-www.app.yaml)
+          ids=$(doctl apps list -o json | jq -r --arg n "$name" '.[] | select(.spec.name == $n) | .id')
+          if [ "$(wc -w <<<"$ids")" -ne 1 ]; then
+            echo "::error title=apply-www::expected one live app named $name, found: $ids"
+            exit 1
+          fi
+          echo "app=$ids" >> "$GITHUB_OUTPUT"
+          doctl apps update "$ids" --spec infra/deploy/sovkora-www.app.yaml --wait
+          # An update with the same source reused an old build (krizaka-internal#6508): build main again, from scratch.
+          doctl apps create-deployment "$ids" --force-rebuild --wait
+      # Read-only: what the live deployment is (phase, cause, the commit it built), so a site that is not the export names its cause.
+      - name: The live deployment
+        env:
+          APP_ID: ${{ steps.apply.outputs.app }}
+          SPEC_SHA: ${{ steps.spec.outputs.sha }}
+        run: |
+          deployment=$(doctl apps get "$APP_ID" -o json | jq -r '.[0].active_deployment.id')
+          doctl apps get-deployment "$APP_ID" "$deployment" -o json > deployment.json
+          line=$(jq -r '[.[0].id, .[0].phase, .[0].cause, ([.[0].static_sites[]?.source_commit_hash] | join(","))] | @tsv' deployment.json)
+          main=$(git rev-parse origin/main)
+          built=$(jq -r '[.[0].static_sites[]?.source_commit_hash] | join(",")' deployment.json)
+          printf 'Live deployment (id, phase, cause, built commit): %s\nspec-sha %s, main %s\n' "$line" "$SPEC_SHA" "$main" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -z "$built" ]; then
+            echo "::warning title=apply-www::the deployment names no built commit; the live pages are checked instead"
+          elif [ "$built" != "$main" ]; then
+            echo "::error title=apply-www::the live deployment built $built, not main $main"
+            exit 1
+          fi
+      - name: The live site is the export
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          SPEC_SHA: ${{ steps.spec.outputs.sha }}
+        run: |
+          root=$(curl -sS --proto '=https' --tlsv1.2 -o root.html -w '%{http_code}' https://www.sovkora.com/)
+          home=$(curl -sS --proto '=https' --tlsv1.2 -o /dev/null -w '%{http_code}' https://www.sovkora.com/fr/)
+          signin=$(curl -sS --proto '=https' --tlsv1.2 -o /dev/null -w '%{http_code}' https://www.sovkora.com/fr/sign-in)
+          # The root page of the export is the English home itself: 200, lang="en", no meta refresh.
+          if grep -qF '<meta http-equiv="refresh"' root.html; then refresh=refresh; else refresh=no-refresh; fi
+          if grep -qF '<html lang="en"' root.html; then rootlang=en; else rootlang=other; fi
+          report=$(printf 'Applied spec-sha %s.\n\n- https://www.sovkora.com/ -> %s, %s, %s\n- https://www.sovkora.com/fr/ -> %s\n- https://www.sovkora.com/fr/sign-in -> %s\n' "$SPEC_SHA" "$root" "$rootlang" "$refresh" "$home" "$signin")
+          echo "$report" >> "$GITHUB_STEP_SUMMARY"
+          gh issue comment "$ISSUE" --body "$report"
+          if [ "$root" != 200 ] || [ "$rootlang" != en ] || [ "$refresh" != no-refresh ] || [ "$home" != 200 ] || [ "$signin" != 404 ]; then
+            echo "::error title=apply-www::the live site is not the export (root $root $rootlang $refresh, home $home, sign-in $signin)"
+            exit 1
+          fi
+          gh issue close "$ISSUE"
