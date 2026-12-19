@@ -43,7 +43,9 @@ export function checkInternalLinks(dir) {
   const problems = [];
   for (const file of files(dir).filter((f) => f.endsWith(".html"))) {
     const html = readFileSync(file, "utf8");
-    const targets = new Set([...valuesOf(html, "href"), ...valuesOf(html, "src")].filter((v) => internalTarget(v) !== null));
+    const targets = new Set(
+      [...valuesOf(html, "href"), ...valuesOf(html, "src")].filter((v) => internalTarget(v) !== null),
+    );
     for (const target of targets) {
       if (!holds(dir, internalTarget(target))) {
         problems.push(`dead internal link on ${routeOf(dir, file)}: ${target}`);

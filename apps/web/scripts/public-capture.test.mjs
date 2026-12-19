@@ -11,7 +11,12 @@ describe("captureList", () => {
   it("holds the home, the docs index, one docs page and the privacy page of each language", () => {
     for (const locale of PUBLIC_LOCALES) {
       const routes = [...new Set(list.filter((c) => c.locale === locale).map((c) => c.route))];
-      assert.deepEqual(routes, [`/${locale}`, `/${locale}/docs`, `/${locale}/docs/${PUBLIC_DOCS[0]}`, `/${locale}/privacy`]);
+      assert.deepEqual(routes, [
+        `/${locale}`,
+        `/${locale}/docs`,
+        `/${locale}/docs/${PUBLIC_DOCS[0]}`,
+        `/${locale}/privacy`,
+      ]);
     }
   });
 
