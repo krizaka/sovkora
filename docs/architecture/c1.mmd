@@ -1,0 +1,8 @@
+flowchart TB
+    person["Person<br/>web, mobile, desktop or CLI"]
+    sovkora["Sovkora<br/>the AI platform of Krizaka:<br/>conversation, studio, engine, jobs"]
+    models["Native inference<br/>models run on the Mac, never in Docker"]
+    products["Krizaka products<br/>call the platform through its edge"]
+    person -->|"HTTPS, through the Next.js BFF"| sovkora
+    products -->|"edge API"| sovkora
+    sovkora -->|"local inference"| models

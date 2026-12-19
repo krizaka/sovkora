@@ -1,0 +1,21 @@
+# Standard README check (krizaka-internal#4672, docs/standards/product-readme.md): fails when a generated block drifts or a section is missing.
+name: README
+
+on:
+  pull_request:
+  merge_group:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  readme:
+    name: README
+    permissions:
+      contents: read
+    uses: krizaka/.github/.github/workflows/product-readme.yml@1436aae6386a363649da0df7165483e38335fd86 # main
+    with:
+      repo: sovkora

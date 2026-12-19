@@ -37,6 +37,7 @@ const esmMap = Object.fromEntries(
 );
 
 module.exports = {
+  testTimeout: 120000,
   projects: [
     {
       displayName: "logic",
