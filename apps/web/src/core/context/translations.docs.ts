@@ -176,7 +176,7 @@ export const docs: Record<Locale, DocsDictionary> = {
     editOnGitHub: "Edit this page on GitHub",
     viewSource: "View the source on GitHub",
     generated: "Generated from the code",
-    englishOnly: "Page text is in English, as in the {brand} repositories.",
+    englishOnly: "Page text in English",
     audience: {
       everyone: "For everyone",
       operator: "For operators",
@@ -304,7 +304,7 @@ export const docs: Record<Locale, DocsDictionary> = {
     editOnGitHub: "Modifier cette page sur GitHub",
     viewSource: "Voir la source sur GitHub",
     generated: "Générée depuis le code",
-    englishOnly: "Texte des pages en anglais, comme dans les dépôts {brand}.",
+    englishOnly: "Texte en anglais",
     audience: {
       everyone: "Pour tous",
       operator: "Pour les exploitants",

@@ -7,19 +7,16 @@ export const CAPTURE_SCHEMES = ["light", "dark"];
 /** The pages captured under `/<locale>`: the home, the docs index, one docs page and the privacy page. */
 const CAPTURED_PAGES = ["", "docs", `docs/${PUBLIC_DOCS[0]}`, "privacy"];
 
+/** Every combination of one item from each list, in order. */
+const product = (lists) =>
+  lists.reduce((rows, list) => rows.flatMap((row) => list.map((item) => [...row, item])), [[]]);
+
+const routeOf = (locale, page) => (page ? `/${locale}/${page}` : `/${locale}`);
+
 /** Every capture: one per page, language, width and scheme, in a stable order. */
 export function captureList() {
-  return PUBLIC_LOCALES.flatMap((locale) =>
-    CAPTURED_PAGES.flatMap((page) =>
-      CAPTURE_WIDTHS.flatMap((width) =>
-        CAPTURE_SCHEMES.map((scheme) => ({
-          locale,
-          route: page ? `/${locale}/${page}` : `/${locale}`,
-          width,
-          scheme,
-        })),
-      ),
-    ),
+  return product([PUBLIC_LOCALES, CAPTURED_PAGES, CAPTURE_WIDTHS, CAPTURE_SCHEMES]).map(
+    ([locale, page, width, scheme]) => ({ locale, route: routeOf(locale, page), width, scheme }),
   );
 }
 

@@ -35,6 +35,12 @@ function holds(dir, path) {
   return isFile(base) || isFile(join(base, "index.html")) || isFile(`${base}.html`);
 }
 
+/** The internal addresses (`href`, `src`) of a page that the export does not hold, once each. */
+function deadTargets(dir, html) {
+  const targets = [...valuesOf(html, "href"), ...valuesOf(html, "src")].filter((v) => internalTarget(v) !== null);
+  return [...new Set(targets)].filter((target) => !holds(dir, internalTarget(target)));
+}
+
 /**
  * The internal links (`href`) and sources (`src`) of the export's pages that the export does not hold (krizaka-internal#4625): the
  * page and the address, sorted, one message each.
@@ -42,14 +48,9 @@ function holds(dir, path) {
 export function checkInternalLinks(dir) {
   const problems = [];
   for (const file of files(dir).filter((f) => f.endsWith(".html"))) {
-    const html = readFileSync(file, "utf8");
-    const targets = new Set(
-      [...valuesOf(html, "href"), ...valuesOf(html, "src")].filter((v) => internalTarget(v) !== null),
-    );
-    for (const target of targets) {
-      if (!holds(dir, internalTarget(target))) {
-        problems.push(`dead internal link on ${routeOf(dir, file)}: ${target}`);
-      }
+    const route = routeOf(dir, file);
+    for (const target of deadTargets(dir, readFileSync(file, "utf8"))) {
+      problems.push(`dead internal link on ${route}: ${target}`);
     }
   }
   return problems.sort();

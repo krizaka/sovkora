@@ -47,6 +47,57 @@ function serve(root) {
   });
 }
 
+/** Scrolls to the bottom in steps (lazy images and reveal-on-scroll load), then back to the top. */
+const scrollThrough = async () => {
+  const step = Math.max(window.innerHeight - 100, 200);
+  for (let y = 0; y < document.body.scrollHeight; y += step) {
+    window.scrollTo(0, y);
+    await new Promise((done) => setTimeout(done, 120));
+  }
+  window.scrollTo(0, 0);
+};
+
+const imageSettled = (img) => img.complete || new Promise((done) => img.addEventListener("load", done, { once: true }));
+const imagesLoaded = () => Promise.all(Array.from(document.images, imageSettled));
+
+/** The page as a visitor sees it once read: scrolled through, back at the top, fonts and images loaded. */
+async function settle(page) {
+  await page.evaluate(scrollThrough);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.evaluate(imagesLoaded);
+}
+
+/** Captures one entry of the list; returns a failure message, or null. */
+async function capture(browser, origin, outDir, entry) {
+  const context = await browser.newContext({
+    viewport: { width: entry.width, height: 900 },
+    colorScheme: entry.scheme,
+  });
+  try {
+    const page = await context.newPage();
+    const response = await page.goto(`${origin}${urlPathOf(entry.route)}`, { waitUntil: "networkidle" });
+    if (response?.status() !== 200) {
+      return `${entry.route} answered ${response?.status()}`;
+    }
+    await settle(page);
+    await page.screenshot({ path: join(outDir, captureName(entry)), fullPage: true });
+    return null;
+  } finally {
+    await context.close();
+  }
+}
+
+async function captureAll(browser, origin, outDir) {
+  const failures = [];
+  for (const entry of captureList()) {
+    const failure = await capture(browser, origin, outDir, entry);
+    if (failure) {
+      failures.push(failure);
+    }
+  }
+  return failures;
+}
+
 const appDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const root = exportDirOf(process.argv[2], appDir);
 const outDir = resolve(appDir, process.argv[3] ?? "captures-public");
@@ -56,22 +107,9 @@ const server = serve(root);
 await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch();
-const failures = [];
+let failures;
 try {
-  for (const capture of captureList()) {
-    const context = await browser.newContext({
-      viewport: { width: capture.width, height: 900 },
-      colorScheme: capture.scheme,
-    });
-    const page = await context.newPage();
-    const response = await page.goto(`${origin}${urlPathOf(capture.route)}`, { waitUntil: "networkidle" });
-    if (response?.status() !== 200) {
-      failures.push(`${capture.route} answered ${response?.status()}`);
-    } else {
-      await page.screenshot({ path: join(outDir, captureName(capture)), fullPage: true });
-    }
-    await context.close();
-  }
+  failures = await captureAll(browser, origin, outDir);
 } finally {
   await browser.close();
   server.close();
