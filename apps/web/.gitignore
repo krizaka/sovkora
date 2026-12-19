@@ -54,3 +54,4 @@ src/app/_fonts/
 # The public export (pnpm build:public): the staged project and the folder it produces
 .public-build/
 out-public/
+captures-public/
