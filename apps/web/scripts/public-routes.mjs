@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 /**
  * The public export of Sovkora (krizaka-internal#4625, parent #4148): the pages a visitor may read while the product has no
@@ -45,3 +45,12 @@ export const STAGED_FILES = [
 
 /** What the staged project links, unchanged, from `apps/web`: the code the pages import, the icons, the build files (`content/` is staged apart: its docs index is the published pages only). */
 export const PUBLIC_SHARED_ENTRIES = ["public-build", "public", "package.json", "postcss.config.mjs"];
+
+/** `fr/docs/index.html` and `fr/docs.html` are the route `/fr/docs`. */
+export function routeOf(dir, file) {
+  const rel = relative(dir, file)
+    .replaceAll("\\", "/")
+    .replace(/\.html$/, "");
+  const route = `/${rel.replace(/(^|\/)index$/, "")}`.replace(/\/$/, "");
+  return route === "" ? "/" : route;
+}

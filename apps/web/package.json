@@ -22,6 +22,7 @@
     "test:scripts": "node --test scripts/*.test.mjs",
     "build:public": "node scripts/build-public.mjs",
     "check:public": "node scripts/check-public-export.mjs",
+    "capture:public": "node scripts/capture-public.mjs",
     "test:console": "node --test src/console/test/*.test.mts",
     "record:tour": "node scripts/record-tour.mjs",
     "test:deps": "node --test scripts/krizaka-deps.test.mjs",

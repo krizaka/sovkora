@@ -5,7 +5,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { PUBLIC_LOCALES, PUBLIC_ROUTES } from "./public-routes.mjs";
+import { checkInternalLinks } from "./public-links.mjs";
+import { PUBLIC_LOCALES, PUBLIC_ROUTES, routeOf } from "./public-routes.mjs";
 
 /** HTML that is not a route: the static host's 404 page of each language (Next writes it twice). */
 const NOT_ROUTES = new Set(PUBLIC_LOCALES.flatMap((locale) => [`/${locale}/404`, `/${locale}/_not-found`]));
@@ -17,14 +18,7 @@ function files(dir) {
   });
 }
 
-/** `fr/docs/index.html` and `fr/docs.html` are the route `/fr/docs`. */
-export function routeOf(dir, file) {
-  const rel = relative(dir, file)
-    .replaceAll("\\", "/")
-    .replace(/\.html$/, "");
-  const route = `/${rel.replace(/(^|\/)index$/, "")}`.replace(/\/$/, "");
-  return route === "" ? "/" : route;
-}
+export { routeOf };
 
 /** The route problems of an export folder (empty = it holds exactly the public routes). */
 export function checkRoutes(dir) {
@@ -189,7 +183,7 @@ export function guardArgs(dir, orgModule) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const appDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const dir = exportDirOf(process.argv[2], appDir);
-  const problems = [...checkRoutes(dir), ...checkPricingLinks(dir), ...checkAmounts(dir)];
+  const problems = [...checkRoutes(dir), ...checkPricingLinks(dir), ...checkInternalLinks(dir), ...checkAmounts(dir)];
   if (problems.length) {
     console.error(problems.map((p) => `✗ ${p}`).join("\n"));
     process.exit(1);
