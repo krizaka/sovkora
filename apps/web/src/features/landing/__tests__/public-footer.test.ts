@@ -13,7 +13,16 @@ describe("the public export's footer (content/public-footer.json)", () => {
     expect(footer.columns[0].links.map((l) => l.label)).toEqual(["Accueil", "Documentation"]);
     const internal = hrefs("fr").filter((h) => h.startsWith("/"));
     expect(internal).toEqual(["/", "/docs"]);
-    for (const absent of ["/download", "/desktop", "/terms", "/login", "/open-source", "/pricing", "/docs/api", "/docs/cli"]) {
+    for (const absent of [
+      "/download",
+      "/desktop",
+      "/terms",
+      "/login",
+      "/open-source",
+      "/pricing",
+      "/docs/api",
+      "/docs/cli",
+    ]) {
       expect(hrefs("fr")).not.toContain(absent);
       expect(hrefs("en")).not.toContain(absent);
     }

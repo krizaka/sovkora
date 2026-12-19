@@ -15,7 +15,15 @@ import {
   publicDocsIndex,
   publicDocsSources,
 } from "./public-routes.mjs";
-import { GUARD_BIN, checkAmounts, checkPricingLinks, checkRoutes, exportDirOf, guardArgs, routeOf } from "./check-public-export.mjs";
+import {
+  GUARD_BIN,
+  checkAmounts,
+  checkPricingLinks,
+  checkRoutes,
+  exportDirOf,
+  guardArgs,
+  routeOf,
+} from "./check-public-export.mjs";
 
 const org = await import("@krizaka/org");
 const APP = join(dirname(fileURLToPath(import.meta.url)), "..");
