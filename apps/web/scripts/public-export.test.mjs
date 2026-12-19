@@ -15,26 +15,38 @@ import {
   publicDocsIndex,
   publicDocsSources,
 } from "./public-routes.mjs";
-import { GUARD_BIN, checkRoutes, exportDirOf, guardArgs, routeOf } from "./check-public-export.mjs";
+import { GUARD_BIN, checkAmounts, checkPricingLinks, checkRoutes, exportDirOf, guardArgs, routeOf } from "./check-public-export.mjs";
 
 const org = await import("@krizaka/org");
 const APP = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The public export of Sovkora (krizaka-internal#4625): a clean export passes; each way out of the list fails. */
 describe("the exported routes", () => {
-  it("are the home, the docs, the pricing and the privacy page, in French and in English", () => {
+  it("are the home, the docs and the privacy page, in French and in English", () => {
     assert.deepEqual(PUBLIC_LOCALES, ["fr", "en"]);
     assert.deepEqual(PUBLIC_PAGES.slice(0, 2), ["", "docs"]);
-    assert.deepEqual(PUBLIC_PAGES.slice(-2), ["pricing", "privacy"]);
-    for (const route of ["/fr", "/en", "/fr/docs", "/en/docs", "/fr/pricing", "/en/privacy"]) {
+    assert.deepEqual(PUBLIC_PAGES.slice(-1), ["privacy"]);
+    for (const route of ["/fr", "/en", "/fr/docs", "/en/docs", "/en/privacy"]) {
       assert.ok(PUBLIC_ROUTES.includes(route), route);
     }
+  });
+
+  it("hold no pricing page and stage none: no price is shown until sign-ups open (krizaka-internal#7321)", () => {
+    assert.ok(!PUBLIC_PAGES.includes("pricing"));
+    assert.ok(!PUBLIC_ROUTES.some((r) => r.split("/").includes("pricing")));
+    assert.ok(!STAGED_FILES.some(({ at }) => at.split(/[\\/]/).includes("pricing")));
   });
 
   it("leave out every page that needs an account, a server or a download", () => {
     for (const page of ["login", "register", "download", "desktop", "terms", "open-source", "api", "settings"]) {
       assert.ok(!PUBLIC_ROUTES.some((r) => r.split("/").includes(page)), page);
     }
+  });
+
+  it("leave the dev app's own pricing route as it is", () => {
+    assert.ok(readFileSync(join(APP, "src/app/pricing/page.tsx"), "utf8").includes("PricingEditions"));
+    assert.ok(readFileSync(join(APP, "src/core/config/app-routes.ts"), "utf8").includes('"/pricing"'));
+    assert.ok(readFileSync(join(APP, "src/features/landing/utils/site-nav.ts"), "utf8").includes('path: "/pricing"'));
   });
 
   it("publish docs pages that exist in the docs index", () => {
@@ -107,10 +119,45 @@ describe("checkRoutes", () => {
     });
   }
 
+  it("fails on a pricing page in the export", () => {
+    cleanExport();
+    put("fr/pricing");
+    assert.ok(checkRoutes(dir).includes("route outside the public list: /fr/pricing"));
+  });
+
   it("fails on a missing public route", () => {
     cleanExport();
-    rmSync(join(dir, "en/pricing"), { recursive: true });
-    assert.ok(checkRoutes(dir).includes("missing public route: /en/pricing"));
+    rmSync(join(dir, "en/privacy"), { recursive: true });
+    assert.ok(checkRoutes(dir).includes("missing public route: /en/privacy"));
+  });
+
+  it("fails on a link to a pricing route and names the page", () => {
+    cleanExport();
+    put("fr/docs", '<html><a href="/fr/pricing/">Tarifs</a></html>');
+    put("en", '<html><a href="/en/pricing#plans">Pricing</a></html>');
+    assert.deepEqual(checkPricingLinks(dir), [
+      "link to a pricing route on /en: /en/pricing#plans",
+      "link to a pricing route on /fr/docs: /fr/pricing/",
+    ]);
+  });
+
+  it("passes the links of a clean export, and a path that only contains the word", () => {
+    cleanExport();
+    put("fr/docs", '<html><a href="/fr/docs/studio-guide/">Guide</a><a href="/fr/repricing-notes">x</a></html>');
+    assert.deepEqual(checkPricingLinks(dir), []);
+  });
+
+  it("fails on an amount such as « 9,99 $ » and names the page", () => {
+    cleanExport();
+    put("fr", "<html><p>Dès 9,99 $ par mois</p></html>");
+    put("en", "<html><p>From $9.99 a month</p></html>");
+    assert.deepEqual(checkAmounts(dir), ["amount on /en: $9.99", "amount on /fr: 9,99 $"]);
+  });
+
+  it("does not read a script's data or a plain number as an amount", () => {
+    cleanExport();
+    put("fr", '<html><script>self.__next_f.push(["$L1","1,00 $"])</script><p>Version 1.2.3, 12 pages</p></html>');
+    assert.deepEqual(checkAmounts(dir), []);
   });
 });
 
