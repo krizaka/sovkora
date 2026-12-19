@@ -119,6 +119,13 @@ describe("checkRoutes", () => {
     assert.deepEqual(checkRoutes(dir), []);
   });
 
+  it("accepts the root files of the export: `/` is its own page and 404.html its 404 page (krizaka-internal#4704)", () => {
+    cleanExport();
+    writeFileSync(join(dir, "index.html"), "<html></html>");
+    writeFileSync(join(dir, "404.html"), "<html></html>");
+    assert.deepEqual(checkRoutes(dir), []);
+  });
+
   for (const route of ["fr/login", "en/desktop", "fr/terms", "en/open-source", "fr/docs/api", "fr/rapport/abc"]) {
     it(`fails on the route /${route}`, () => {
       cleanExport();
