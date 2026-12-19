@@ -132,11 +132,9 @@ class SpringAiStructuredOutputClientTest {
     var bounds = (StructuredOutputBounds) key -> "agent.code.review".equals(key) ? 3 : 1;
     var client = new SpringAiStructuredOutputClient(model, bounds, ObservationRegistry.NOOP);
 
-    assertThatThrownBy(
-            () ->
-                client.generate(
-                    new StructuredOutputRequest<>(
-                        "", "Is it fine?", Verdict.class, "agent.code.review")))
+    var request =
+        new StructuredOutputRequest<>("", "Is it fine?", Verdict.class, "agent.code.review");
+    assertThatThrownBy(() -> client.generate(request))
         .isInstanceOfSatisfying(
             StructuredOutputInvalidException.class, e -> assertThat(e.attempts()).isEqualTo(3));
     assertThat(model.prompts).hasSize(3);

@@ -213,8 +213,9 @@ class SpringAiChatInvocationTest {
     when(platform.call(any(Prompt.class))).thenReturn(asking("lookup"));
     var bounded = boundedBy(key -> "agent.code.issue-to-pr".equals(key) ? 1 : 8);
 
-    assertThatThrownBy(
-            () -> bounded.call(forFeature("agent.code.issue-to-pr", lookup), ChatRoute.platform()))
+    var prompt = forFeature("agent.code.issue-to-pr", lookup);
+    var route = ChatRoute.platform();
+    assertThatThrownBy(() -> bounded.call(prompt, route))
         .isInstanceOfSatisfying(
             ToolRoundsExceededException.class,
             e -> {
@@ -232,7 +233,8 @@ class SpringAiChatInvocationTest {
 
     var prompt = forFeature("agent.code.issue-to-pr", lookup);
     var route = ChatRoute.platform();
-    assertThatThrownBy(() -> bounded.stream(prompt, route).collectList().block())
+    var chunks = bounded.stream(prompt, route).collectList();
+    assertThatThrownBy(chunks::block)
         .isInstanceOf(ToolRoundsExceededException.class)
         .hasMessageContaining("1 tool rounds");
     assertThat(lookup.runs.get()).isEqualTo(1);

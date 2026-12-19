@@ -248,9 +248,10 @@ class RoutedChatModelTest {
     var options = OpenAiChatOptions.builder().model("qwen2.5:7b").build();
     var model = new RoutedChatModel(router);
     var prompt = new Prompt("hi", options);
+    var stream = model.stream(prompt);
     Throwable error =
         org.junit.jupiter.api.Assertions.assertThrows(
-            ModelUnavailableException.class, () -> model.stream(prompt).blockLast());
+            ModelUnavailableException.class, stream::blockLast);
 
     assertThat(error.getMessage())
         .contains("qwen2.5:7b")

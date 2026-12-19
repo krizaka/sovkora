@@ -108,7 +108,8 @@ class SpringAiProviderChatClientTest {
   void completeWithDefault_withoutAnyModel_fails() {
     var empty = new SpringAiProviderChatClient(Map.of(), registry);
 
-    assertThatThrownBy(() -> empty.completeWithDefault(List.of(), null))
+    List<EngineMessage> noMessages = List.of();
+    assertThatThrownBy(() -> empty.completeWithDefault(noMessages, null))
         .isInstanceOf(IllegalStateException.class);
   }
 

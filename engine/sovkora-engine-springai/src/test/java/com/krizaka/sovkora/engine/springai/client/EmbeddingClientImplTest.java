@@ -150,7 +150,8 @@ class EmbeddingClientImplTest {
     var paid = new ModelEndpoint("do-inference", "https://127.0.0.2.invalid", "k", "bge-m3");
     var client =
         new EmbeddingClientImpl(new FixedResolver(Optional.of(paid)), RestClient.builder(), guard);
-    org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.embed(List.of("hello"), null))
+    var texts = List.of("hello");
+    org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.embed(texts, null))
         .isInstanceOf(com.krizaka.sovkora.engine.springai.spend.SpendBudgetExceededException.class);
     assertThat(body.get()).isNull();
   }

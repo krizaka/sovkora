@@ -41,8 +41,8 @@ class GuardedChatModelTest {
     GuardedChatModel model = new GuardedChatModel(provider, paid, tripped);
     Prompt prompt = new Prompt("hi");
     assertThatThrownBy(() -> model.call(prompt)).isInstanceOf(SpendBudgetExceededException.class);
-    assertThatThrownBy(() -> model.stream(prompt).blockLast())
-        .isInstanceOf(SpendBudgetExceededException.class);
+    var stream = model.stream(prompt);
+    assertThatThrownBy(stream::blockLast).isInstanceOf(SpendBudgetExceededException.class);
     assertThat(reached).hasValue(0);
   }
 

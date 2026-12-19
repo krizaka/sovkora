@@ -78,7 +78,8 @@ class HttpCheckConnectorsTest {
     RecordedProviderHttp.Sent sent = http.sent.getFirst();
     assertThat(sent.headers().get("Authorization")).isEqualTo("Bearer k-secret");
     assertThat(sent.body()).doesNotContain("k-secret");
-    assertThatThrownBy(() -> soquij.verifyCourtRecords(request("Tremblay", null, "k-secret")))
+    var withoutEndpoint = request("Tremblay", null, "k-secret");
+    assertThatThrownBy(() -> soquij.verifyCourtRecords(withoutEndpoint))
         .hasMessageNotContaining("k-secret");
   }
 
