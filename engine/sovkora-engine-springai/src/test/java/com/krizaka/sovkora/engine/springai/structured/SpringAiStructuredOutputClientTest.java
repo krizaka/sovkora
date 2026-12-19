@@ -100,7 +100,10 @@ class SpringAiStructuredOutputClientTest {
   void alwaysInvalidFailsWithTheTypedErrorAfterTheBoundNeverADefault() {
     var model = new ScriptedModel("not json at all");
 
-    assertThatThrownBy(() -> client(model, 2).generate(ask()))
+    var client = client(model, 2);
+    var request = ask();
+
+    assertThatThrownBy(() -> client.generate(request))
         .isInstanceOfSatisfying(
             StructuredOutputInvalidException.class,
             e -> {
@@ -115,7 +118,10 @@ class SpringAiStructuredOutputClientTest {
   void aBoundOfOneAsksOnce() {
     var model = new ScriptedModel("not json at all");
 
-    assertThatThrownBy(() -> client(model, 1).generate(ask()))
+    var client = client(model, 1);
+    var request = ask();
+
+    assertThatThrownBy(() -> client.generate(request))
         .isInstanceOf(StructuredOutputInvalidException.class);
     assertThat(model.prompts).hasSize(1);
   }
@@ -137,7 +143,8 @@ class SpringAiStructuredOutputClientTest {
 
     var other = new ScriptedModel("not json at all");
     var otherClient = new SpringAiStructuredOutputClient(other, bounds, ObservationRegistry.NOOP);
-    assertThatThrownBy(() -> otherClient.generate(ask()))
+    var otherRequest = ask();
+    assertThatThrownBy(() -> otherClient.generate(otherRequest))
         .isInstanceOf(StructuredOutputInvalidException.class);
     assertThat(other.prompts).hasSize(1);
   }

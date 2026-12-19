@@ -127,6 +127,8 @@ class RoutedTextToSpeechModelTest {
         };
     var tts = new RoutedTextToSpeechModel(catalogue(), e -> broken);
 
-    assertThrows(IllegalArgumentException.class, () -> tts.call(prompt("kokoro-82m")));
+    var prompt = prompt("kokoro-82m");
+
+    assertThrows(IllegalArgumentException.class, () -> tts.call(prompt));
   }
 }

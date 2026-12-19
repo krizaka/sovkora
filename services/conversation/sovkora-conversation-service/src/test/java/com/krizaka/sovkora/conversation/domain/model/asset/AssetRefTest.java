@@ -35,12 +35,10 @@ class AssetRefTest {
   void rejects_anEscapingOwnerOrJob() {
     // These come from storage rather than the request, but the guarantee must not depend on
     // every future writer of those columns behaving.
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> new AssetRef("../../..", "job-7", "image.png").resolveUnder(ROOT));
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> new AssetRef("user-1", "../../..", "image.png").resolveUnder(ROOT));
+    AssetRef escapingOwner = new AssetRef("../../..", "job-7", "image.png");
+    AssetRef escapingJob = new AssetRef("user-1", "../../..", "image.png");
+    assertThrows(IllegalArgumentException.class, () -> escapingOwner.resolveUnder(ROOT));
+    assertThrows(IllegalArgumentException.class, () -> escapingJob.resolveUnder(ROOT));
   }
 
   @Test

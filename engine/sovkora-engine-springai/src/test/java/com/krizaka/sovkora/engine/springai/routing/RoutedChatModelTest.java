@@ -119,11 +119,10 @@ class RoutedChatModelTest {
     when(delegate.call(any(Prompt.class)))
         .thenThrow(new RuntimeException(new java.net.ConnectException("Connection refused")));
 
+    var model = new RoutedChatModel(router);
+    var prompt = new Prompt("hi", OpenAiChatOptions.builder().model("primary").build());
     org.junit.jupiter.api.Assertions.assertThrows(
-        StepModelUnavailableException.class,
-        () ->
-            new RoutedChatModel(router)
-                .call(new Prompt("hi", OpenAiChatOptions.builder().model("primary").build())));
+        StepModelUnavailableException.class, () -> model.call(prompt));
   }
 
   @Test
@@ -134,14 +133,12 @@ class RoutedChatModelTest {
     when(router.chatModel("primary")).thenReturn(delegate);
     when(delegate.call(any(Prompt.class))).thenThrow(failure);
 
+    var model = new RoutedChatModel(router);
+    var prompt = new Prompt("hi", OpenAiChatOptions.builder().model("primary").build());
+
     assertThat(
             org.junit.jupiter.api.Assertions.assertThrows(
-                IllegalArgumentException.class,
-                () ->
-                    new RoutedChatModel(router)
-                        .call(
-                            new Prompt(
-                                "hi", OpenAiChatOptions.builder().model("primary").build()))))
+                IllegalArgumentException.class, () -> model.call(prompt)))
         .isSameAs(failure);
   }
 
@@ -249,10 +246,11 @@ class RoutedChatModelTest {
     when(router.describe("qwen2.5:7b")).thenReturn("provider 'ollama' at http://gpu-relay:11434");
 
     var options = OpenAiChatOptions.builder().model("qwen2.5:7b").build();
+    var model = new RoutedChatModel(router);
+    var prompt = new Prompt("hi", options);
     Throwable error =
         org.junit.jupiter.api.Assertions.assertThrows(
-            ModelUnavailableException.class,
-            () -> new RoutedChatModel(router).stream(new Prompt("hi", options)).blockLast());
+            ModelUnavailableException.class, () -> model.stream(prompt).blockLast());
 
     assertThat(error.getMessage())
         .contains("qwen2.5:7b")

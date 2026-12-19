@@ -75,7 +75,9 @@ class SpringAiProviderChatClientTest {
 
   @Test
   void complete_withAnUnregisteredProvider_fails() {
-    assertThatThrownBy(() -> client().complete("nope", "nope", List.of(), null, null))
+    var client = client();
+    List<EngineMessage> history = List.of();
+    assertThatThrownBy(() -> client.complete("nope", "nope", history, null, null))
         .isInstanceOf(IllegalArgumentException.class);
   }
 

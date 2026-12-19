@@ -177,7 +177,9 @@ class JobMeteringServiceTest {
         .thenThrow(new InsufficientCreditsException(ACTOR, BillableCapability.VIDEO, 360, 12));
     var message = new JobCommand("job-9", ACTOR, "orazaka.core.media.video", Map.of());
 
-    assertThrows(InsufficientCreditsException.class, () -> service().authorize(message));
+    var metering = service();
+
+    assertThrows(InsufficientCreditsException.class, () -> metering.authorize(message));
   }
 
   @Test
@@ -208,7 +210,9 @@ class JobMeteringServiceTest {
     doThrow(new IllegalStateException("outbox unavailable")).when(unmeteredTurns).record(any());
     var message = new JobCommand("job-12", ACTOR, "orazaka.core.media.image", Map.of());
 
-    assertThrows(IllegalStateException.class, () -> service().authorize(message));
+    var metering = service();
+
+    assertThrows(IllegalStateException.class, () -> metering.authorize(message));
   }
 
   @Test
@@ -223,7 +227,9 @@ class JobMeteringServiceTest {
 
   @Test
   void nullMessage_throws() {
-    assertThrows(NullPointerException.class, () -> service().authorize(null));
+    var metering = service();
+
+    assertThrows(NullPointerException.class, () -> metering.authorize(null));
   }
 
   @Test

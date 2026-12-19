@@ -155,11 +155,14 @@ class RuleProposalRulesTest {
   void theReviewRulesFailOnTheirPlantedViolations() {
     JavaClasses planted = new ClassFileImporter().importClasses(PromotionThatSkipsTheGate.class);
 
-    assertThatThrownBy(() -> onlyThePromotionServicePromotes().check(planted))
+    var promotionRule = onlyThePromotionServicePromotes();
+    var revisionRule = onlyTheReviewServiceRevises();
+
+    assertThatThrownBy(() -> promotionRule.check(planted))
         .isInstanceOf(AssertionError.class)
         .hasMessageContaining("PromotionThatSkipsTheGate.open")
         .hasMessageContaining("PromotionThatSkipsTheGate.promote");
-    assertThatThrownBy(() -> onlyTheReviewServiceRevises().check(planted))
+    assertThatThrownBy(() -> revisionRule.check(planted))
         .isInstanceOf(AssertionError.class)
         .hasMessageContaining("PromotionThatSkipsTheGate.edit");
   }
@@ -173,10 +176,13 @@ class RuleProposalRulesTest {
                 Class.forName("com.krizaka.sovkora.engine.tools.domain.model.law.PlantedVetBypass"),
                 ProposalWriterThatSkipsTheService.class);
 
-    assertThatThrownBy(() -> onlyTheVetMakesAVettedProposal().check(planted))
+    var vetRule = onlyTheVetMakesAVettedProposal();
+    var writerRule = onlyTheServiceWritesProposals();
+
+    assertThatThrownBy(() -> vetRule.check(planted))
         .isInstanceOf(AssertionError.class)
         .hasMessageContaining("PlantedVetBypass");
-    assertThatThrownBy(() -> onlyTheServiceWritesProposals().check(planted))
+    assertThatThrownBy(() -> writerRule.check(planted))
         .isInstanceOf(AssertionError.class)
         .hasMessageContaining("ProposalWriterThatSkipsTheService");
   }

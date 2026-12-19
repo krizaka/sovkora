@@ -287,11 +287,12 @@ class ExternalCheckServiceTest {
     ExternalCheckService service =
         service(connector(r -> CheckResult.answered(CheckOutcome.MATCH, "x")));
 
+    var courtCall = call(USER);
     pepper = Optional.empty();
-    assertThatThrownBy(() -> service.verifyCourtRecords(call(USER)))
+    assertThatThrownBy(() -> service.verifyCourtRecords(courtCall))
         .isInstanceOf(CoreException.class);
     pepper = Optional.of("short".getBytes(StandardCharsets.UTF_8));
-    assertThatThrownBy(() -> service.verifyCourtRecords(call(USER)))
+    assertThatThrownBy(() -> service.verifyCourtRecords(courtCall))
         .isInstanceOf(CoreException.class);
 
     assertThat(reached).isEmpty();
@@ -405,7 +406,8 @@ class ExternalCheckServiceTest {
     assertThat(CheckPurpose.values())
         .extracting(CheckPurpose::featureKey)
         .allMatch(key -> key.matches("^orazaka\\.[a-z0-9]+(\\.[a-z0-9]+)+$"));
-    assertThatThrownBy(() -> service.run("orazaka.core.checks.unknown", call(USER)))
+    var unknownCall = call(USER);
+    assertThatThrownBy(() -> service.run("orazaka.core.checks.unknown", unknownCall))
         .isInstanceOf(IllegalArgumentException.class);
   }
 

@@ -142,8 +142,9 @@ class OutboxStoreImplTest {
   @Test
   @DisplayName("Null collaborators are rejected")
   void nullCollaboratorsRejected() {
+    var mapper = new ObjectMapper();
     org.junit.jupiter.api.Assertions.assertThrows(
-        NullPointerException.class, () -> new OutboxStoreImpl(null, new ObjectMapper()));
+        NullPointerException.class, () -> new OutboxStoreImpl(null, mapper));
     org.junit.jupiter.api.Assertions.assertThrows(
         NullPointerException.class, () -> new OutboxStoreImpl(repository, null));
   }

@@ -32,8 +32,9 @@ class RatchetTest {
 
   @Test
   void anUpdateNeverRaisesAKnownRule() {
-    assertThatThrownBy(
-            () -> Ratchet.lowered(Map.of("r", Set.of("A")), Map.of("r", Set.of("A", "C"))))
+    Map<String, Set<String>> known = Map.of("r", Set.of("A"));
+    Map<String, Set<String>> raised = Map.of("r", Set.of("A", "C"));
+    assertThatThrownBy(() -> Ratchet.lowered(known, raised))
         .isInstanceOf(IllegalStateException.class);
   }
 

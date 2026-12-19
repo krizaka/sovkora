@@ -58,7 +58,9 @@ class StudioRunUseCaseTest {
     when(studioRunClient.start(any(), any()))
         .thenThrow(new IllegalStateException("the Studio marketplace is not deployed"));
 
-    assertThatThrownBy(() -> useCase.execute(context(), new StudioPayload(INSTALLATION, Map.of())))
+    var context = context();
+    var payload = new StudioPayload(INSTALLATION, Map.of());
+    assertThatThrownBy(() -> useCase.execute(context, payload))
         .isInstanceOf(IllegalStateException.class);
   }
 }

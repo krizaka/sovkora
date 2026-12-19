@@ -88,11 +88,12 @@ class WorkerInputServiceTest {
   @Test
   @DisplayName("A malformed job or actor id is refused, never turned into a path")
   void malformedIdsAreRefused() {
-    assertThatThrownBy(() -> service().startingImage("../x", "user-1"))
+    WorkerInputService service = service();
+    assertThatThrownBy(() -> service.startingImage("../x", "user-1"))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> service().startingImage(JOB, "../user-2"))
+    assertThatThrownBy(() -> service.startingImage(JOB, "../user-2"))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> service().startingImage(JOB, null))
+    assertThatThrownBy(() -> service.startingImage(JOB, null))
         .isInstanceOf(IllegalArgumentException.class);
   }
 
@@ -106,9 +107,10 @@ class WorkerInputServiceTest {
     assertThat(service().uploadedImage("user-1", id)).contains(PHOTO);
     assertThat(service().uploadedImage("user-2", id)).isEmpty();
     assertThat(file).exists();
-    assertThatThrownBy(() -> service().uploadedImage("../user-2", id))
+    WorkerInputService service = service();
+    assertThatThrownBy(() -> service.uploadedImage("../user-2", id))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> service().uploadedImage("user-1", "../x"))
+    assertThatThrownBy(() -> service.uploadedImage("user-1", "../x"))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

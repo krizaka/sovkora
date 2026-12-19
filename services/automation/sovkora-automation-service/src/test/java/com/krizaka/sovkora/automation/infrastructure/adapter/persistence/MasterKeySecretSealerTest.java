@@ -97,7 +97,8 @@ class MasterKeySecretSealerTest {
   @DisplayName("a sealed value cannot be moved to another trigger")
   void boundToItsScope() {
     String sealed = sealer.seal(UUID.randomUUID(), "secret");
-    assertThatThrownBy(() -> sealer.open(UUID.randomUUID(), sealed))
+    UUID otherScope = UUID.randomUUID();
+    assertThatThrownBy(() -> sealer.open(otherScope, sealed))
         .isInstanceOf(IllegalStateException.class);
   }
 

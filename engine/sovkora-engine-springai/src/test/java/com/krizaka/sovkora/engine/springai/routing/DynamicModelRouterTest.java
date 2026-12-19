@@ -16,9 +16,8 @@ class DynamicModelRouterTest {
     var proxy = mock(UniversalProxyChatProvider.class);
     when(resolver.resolve("primary")).thenReturn(Optional.empty());
 
-    assertThrows(
-        StepModelUnavailableException.class,
-        () -> new DynamicModelRouter(resolver, proxy).chatModel("primary"));
+    var router = new DynamicModelRouter(resolver, proxy);
+    assertThrows(StepModelUnavailableException.class, () -> router.chatModel("primary"));
     verifyNoInteractions(proxy);
   }
 }

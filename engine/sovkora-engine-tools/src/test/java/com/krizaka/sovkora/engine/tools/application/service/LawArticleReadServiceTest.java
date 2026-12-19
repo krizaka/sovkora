@@ -68,7 +68,8 @@ class LawArticleReadServiceTest {
   @ValueSource(
       strings = {"", " ", "today", "2026-13-01", "2026-1-1", "25/06/2025", "2025-06-01T00:00"})
   void a_missing_or_unreadable_day_is_refused_before_anything_is_held(String asOf) {
-    assertThatThrownBy(() -> reads.read(query("1942", asOf, null), ACTOR))
+    var question = query("1942", asOf, null);
+    assertThatThrownBy(() -> reads.read(question, ACTOR))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("asOf");
     assertThat(meter.holds).isEmpty();
@@ -77,7 +78,8 @@ class LawArticleReadServiceTest {
   @Test
   void a_day_is_never_read_from_the_clock() {
     // The lookup would read today (2026-10-23) from its clock; the API never lets it.
-    assertThatThrownBy(() -> reads.read(query("1942", null, null), ACTOR))
+    var question = query("1942", null, null);
+    assertThatThrownBy(() -> reads.read(question, ACTOR))
         .isInstanceOf(IllegalArgumentException.class);
   }
 
@@ -98,8 +100,8 @@ class LawArticleReadServiceTest {
           .as(q.toString())
           .isInstanceOf(IllegalArgumentException.class);
     }
-    assertThatThrownBy(() -> reads.read(query("1942", "2025-06-01", null), " "))
-        .isInstanceOf(IllegalArgumentException.class);
+    var valid = query("1942", "2025-06-01", null);
+    assertThatThrownBy(() -> reads.read(valid, " ")).isInstanceOf(IllegalArgumentException.class);
     assertThat(meter.holds).isEmpty();
   }
 
@@ -179,7 +181,9 @@ class LawArticleReadServiceTest {
   void a_failed_read_releases_the_hold_and_the_failure_surfaces() {
     store.readFailure = new IllegalStateException("database down");
 
-    assertThatThrownBy(() -> reads.read(query("1942", "2025-06-01", null), ACTOR))
+    var question = query("1942", "2025-06-01", null);
+
+    assertThatThrownBy(() -> reads.read(question, ACTOR))
         .isInstanceOf(IllegalStateException.class)
         .hasMessage("database down");
     assertThat(meter.holds.getFirst().settled).isZero();

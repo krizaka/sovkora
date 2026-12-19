@@ -314,7 +314,9 @@ class LawWatchServiceTest {
         List.of(
             com.krizaka.sovkora.engine.tools.domain.model.law.LawTarget.wholeInstrument("FR", "X"));
 
-    assertThatThrownBy(() -> watcher().run())
+    var watcher = watcher();
+
+    assertThatThrownBy(() -> watcher.run())
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("no law source serves FR");
   }

@@ -44,10 +44,10 @@ class JobOutcomeListenerTest {
         .when(runSagaService)
         .applyOutcome(anyString(), any(), any(), any(), any(), any(), any());
 
+    var outcome = new JobOutcomeEvent("job-1", Map.of(), null, null, null, null, null);
+
     org.assertj.core.api.Assertions.assertThatThrownBy(
-            () ->
-                listener.onJobOutcome(
-                    new JobOutcomeEvent("job-1", Map.of(), null, null, null, null, null), "msg-1"))
+            () -> listener.onJobOutcome(outcome, "msg-1"))
         .isInstanceOf(IllegalStateException.class);
 
     verify(dedupService).release("studio-saga", "msg-1");

@@ -86,7 +86,9 @@ class SecurityConfigServiceTokenTest {
   void anInvalidTokenIsRefused() {
     when(decoder.decode("forged")).thenThrow(new JwtException("bad signature"));
 
-    assertThatThrownBy(() -> manager.authenticate(new BearerTokenAuthenticationToken("forged")))
+    var token = new BearerTokenAuthenticationToken("forged");
+
+    assertThatThrownBy(() -> manager.authenticate(token))
         .isInstanceOf(BadCredentialsException.class);
   }
 }

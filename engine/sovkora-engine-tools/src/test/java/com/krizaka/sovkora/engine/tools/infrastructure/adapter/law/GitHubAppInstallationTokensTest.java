@@ -104,12 +104,12 @@ class GitHubAppInstallationTokensTest {
   void an_app_names_its_id_and_its_installation() {
     RestClient client = RestClient.create(API);
     Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
+    var privateKey = KEYS.getPrivate();
 
-    assertThatThrownBy(
-            () -> new GitHubAppInstallationTokens(client, " ", 7, KEYS.getPrivate(), clock))
+    assertThatThrownBy(() -> new GitHubAppInstallationTokens(client, " ", 7, privateKey, clock))
         .isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(
-            () -> new GitHubAppInstallationTokens(client, "424242", 0, KEYS.getPrivate(), clock))
+            () -> new GitHubAppInstallationTokens(client, "424242", 0, privateKey, clock))
         .isInstanceOf(IllegalArgumentException.class);
   }
 

@@ -81,7 +81,9 @@ class EmbeddingClientImplTest {
 
   @Test
   void failsClosedWhenNoEmbeddingModelIsConfigured() {
-    assertThatThrownBy(() -> client(Optional.empty()).embed(List.of("a"), null))
+    var client = client(Optional.empty());
+    var inputs = List.of("a");
+    assertThatThrownBy(() -> client.embed(inputs, null))
         .isInstanceOf(EmbeddingException.class)
         .hasMessageContaining("no embedding model");
   }
@@ -91,7 +93,9 @@ class EmbeddingClientImplTest {
     status = 401;
     answer = "{\"message\":\"Unable to authenticate you\"}";
 
-    assertThatThrownBy(() -> client(Optional.of(endpoint())).embed(List.of("secret-text"), null))
+    var client = client(Optional.of(endpoint()));
+    var inputs = List.of("secret-text");
+    assertThatThrownBy(() -> client.embed(inputs, null))
         .isInstanceOf(EmbeddingException.class)
         .hasMessageNotContaining("k-123")
         .hasMessageNotContaining("secret-text");
@@ -101,7 +105,9 @@ class EmbeddingClientImplTest {
   void aWrongCountOfVectorsIsRefused() {
     answer = "{\"data\":[{\"index\":0,\"embedding\":[1.0]}]}";
 
-    assertThatThrownBy(() -> client(Optional.of(endpoint())).embed(List.of("a", "b"), null))
+    var client = client(Optional.of(endpoint()));
+    var inputs = List.of("a", "b");
+    assertThatThrownBy(() -> client.embed(inputs, null))
         .isInstanceOf(EmbeddingException.class)
         .hasMessageContaining("unexpected shape");
   }
@@ -109,11 +115,12 @@ class EmbeddingClientImplTest {
   @Test
   void refusesEmptyBlankAndOversizedBatches() {
     EmbeddingClientImpl c = client(Optional.of(endpoint()));
-    assertThatThrownBy(() -> c.embed(List.of(), null)).isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> c.embed(List.of(" "), null))
-        .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> c.embed(java.util.Collections.nCopies(129, "x"), null))
-        .isInstanceOf(IllegalArgumentException.class);
+    List<String> empty = List.of();
+    List<String> blank = List.of(" ");
+    List<String> oversized = java.util.Collections.nCopies(129, "x");
+    assertThatThrownBy(() -> c.embed(empty, null)).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> c.embed(blank, null)).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> c.embed(oversized, null)).isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test

@@ -88,7 +88,8 @@ class ClosedLoopFailClosedGuardTest {
   void streamedTierAFailureIsStopped() {
     Flux<InternalChatResponse> stream = streamOf(deterministicTiers(), "{inva", "lid");
 
-    assertThatThrownBy(() -> stream.collectList().block())
+    var collectedStream = stream.collectList();
+    assertThatThrownBy(() -> collectedStream.block())
         .isInstanceOf(PipelineShortCircuitException.class);
     verify(events, never()).publish(any(ChatCompletedEvent.class));
   }
@@ -99,7 +100,8 @@ class ClosedLoopFailClosedGuardTest {
     Flux<InternalChatResponse> stream =
         streamOf(deterministicTiers(), "Here:\n```json\n{oops\n", "```\n", "and more text");
 
-    assertThatThrownBy(() -> stream.collectList().block())
+    var collectedStream = stream.collectList();
+    assertThatThrownBy(() -> collectedStream.block())
         .isInstanceOf(PipelineShortCircuitException.class);
     verify(events, never()).publish(any(ChatCompletedEvent.class));
   }
@@ -151,7 +153,8 @@ class ClosedLoopFailClosedGuardTest {
     Flux<InternalChatResponse> stream =
         streamOf(deterministicTiers(), "```json\n{oops\n```\n", "more").doOnNext(seen::add);
 
-    assertThatThrownBy(() -> stream.collectList().block())
+    var collectedStream = stream.collectList();
+    assertThatThrownBy(() -> collectedStream.block())
         .isInstanceOf(PipelineShortCircuitException.class);
     assertThat(seen).isEmpty();
   }

@@ -92,7 +92,9 @@ class SpendCapInterceptorTest {
   void noCapRowRefuses() {
     ledger.caps.clear();
 
-    assertThatThrownBy(() -> interceptor(IN_NOVEMBER).beforeExecution(turn()))
+    var novemberInterceptor = interceptor(IN_NOVEMBER);
+    var turn = turn();
+    assertThatThrownBy(() -> novemberInterceptor.beforeExecution(turn))
         .isInstanceOf(PipelineShortCircuitException.class);
   }
 
@@ -102,7 +104,9 @@ class SpendCapInterceptorTest {
     ledger.spend.put("dev/verikora@" + NOVEMBER, new BigDecimal("10"));
     Clock inDecember = Clock.fixed(Instant.parse("2026-12-01T00:00:01Z"), ZoneOffset.UTC);
 
-    assertThatThrownBy(() -> interceptor(IN_NOVEMBER).beforeExecution(turn()))
+    var novemberInterceptor = interceptor(IN_NOVEMBER);
+    var turn = turn();
+    assertThatThrownBy(() -> novemberInterceptor.beforeExecution(turn))
         .isInstanceOf(PipelineShortCircuitException.class);
     assertThat(interceptor(inDecember).beforeExecution(turn())).isEqualTo(turn());
   }
@@ -115,8 +119,9 @@ class SpendCapInterceptorTest {
         unattributed, new SpendCap(unattributed, BigDecimal.ONE, SpendCapAction.REFUSE, null));
     ledger.spend.put("dev/unattributed@" + NOVEMBER, BigDecimal.ONE);
 
-    assertThatThrownBy(
-            () -> interceptor(IN_NOVEMBER).beforeExecution(new PromptContext("hello", Map.of())))
+    var novemberInterceptor = interceptor(IN_NOVEMBER);
+    var turn = new PromptContext("hello", Map.of());
+    assertThatThrownBy(() -> novemberInterceptor.beforeExecution(turn))
         .isInstanceOf(PipelineShortCircuitException.class);
   }
 

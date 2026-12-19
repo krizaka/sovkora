@@ -136,13 +136,16 @@ class PolicyStepRouterTest {
     List<String> recorded = new ArrayList<>();
     PolicyStepRouter router = new PolicyStepRouter(provider);
 
+    StepRoutingRequest request = new StepRoutingRequest("step", "chat");
+    StepModelRecorder recorder = (step, model) -> recorded.add(model);
+
     StepModelUnavailableException failure =
         assertThrows(
             StepModelUnavailableException.class,
             () ->
                 router.execute(
-                    new StepRoutingRequest("step", "chat"),
-                    (step, model) -> recorded.add(model),
+                    request,
+                    recorder,
                     model -> {
                       invoked.add(model);
                       throw "primary".equals(model) ? first : last;
@@ -170,14 +173,12 @@ class PolicyStepRouterTest {
 
     for (List<StepModelCandidate> candidates : configurations) {
       PolicyStepRouter router = new PolicyStepRouter((capability, policy) -> candidates);
+      StepRoutingRequest request = new StepRoutingRequest("step", "chat");
+      StepModelRecorder recorder = (step, model) -> events.add("record:" + model);
       StepModelUnavailableException failure =
           assertThrows(
               StepModelUnavailableException.class,
-              () ->
-                  router.execute(
-                      new StepRoutingRequest("step", "chat"),
-                      (step, model) -> events.add("record:" + model),
-                      model -> events.add("invoke:" + model)));
+              () -> router.execute(request, recorder, model -> events.add("invoke:" + model)));
       assertNull(failure.getCause());
     }
     assertEquals(List.of(), events);
@@ -198,13 +199,15 @@ class PolicyStepRouterTest {
             new SecurityException("safety denied"),
             new IllegalArgumentException("invalid request"))) {
       List<String> events = new ArrayList<>();
+      StepRoutingRequest request = new StepRoutingRequest("step", "chat");
+      StepModelRecorder recorder = (step, model) -> events.add("record:" + model);
       RuntimeException failure =
           assertThrows(
               RuntimeException.class,
               () ->
                   router.execute(
-                      new StepRoutingRequest("step", "chat"),
-                      (step, model) -> events.add("record:" + model),
+                      request,
+                      recorder,
                       model -> {
                         events.add("invoke:" + model);
                         throw original;
@@ -228,17 +231,16 @@ class PolicyStepRouterTest {
             new IllegalStateException("persistence failed"),
             new StepModelUnavailableException("recorder failed"))) {
       List<String> events = new ArrayList<>();
+      StepRoutingRequest request = new StepRoutingRequest("step", "chat");
+      StepModelRecorder recorder =
+          (step, model) -> {
+            events.add("record:" + model);
+            throw original;
+          };
       RuntimeException failure =
           assertThrows(
               RuntimeException.class,
-              () ->
-                  router.execute(
-                      new StepRoutingRequest("step", "chat"),
-                      (step, model) -> {
-                        events.add("record:" + model);
-                        throw original;
-                      },
-                      model -> events.add("invoke:" + model)));
+              () -> router.execute(request, recorder, model -> events.add("invoke:" + model)));
       assertSame(original, failure);
       assertEquals(List.of("record:primary"), events);
     }
@@ -268,9 +270,8 @@ class PolicyStepRouterTest {
     StepRouteProvider provider = mock(StepRouteProvider.class);
     PolicyStepRouter router = new PolicyStepRouter(provider);
 
-    assertThrows(
-        NullPointerException.class,
-        () -> router.execute(new StepRoutingRequest("step", "chat"), null, model -> model));
+    StepRoutingRequest request = new StepRoutingRequest("step", "chat");
+    assertThrows(NullPointerException.class, () -> router.execute(request, null, model -> model));
     verifyNoMoreInteractions(provider);
   }
 

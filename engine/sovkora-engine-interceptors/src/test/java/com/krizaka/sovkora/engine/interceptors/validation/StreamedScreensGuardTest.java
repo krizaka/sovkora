@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.krizaka.sovkora.engine.core.application.interceptor.PromptContextInterceptor;
 import com.krizaka.sovkora.engine.core.application.pipeline.PipelineShortCircuitException;
 import com.krizaka.sovkora.engine.core.application.pipeline.ResponseScreen;
 import com.krizaka.sovkora.engine.core.domain.model.InterceptorConfig;
@@ -81,7 +82,8 @@ class StreamedScreensGuardTest {
   void streamedSafetyRefusal() {
     var stream = streams.streamOf(new SafetyInterceptor(), crisisGuarded(), "Il faut en", " finir");
 
-    assertThatThrownBy(() -> stream.collectList().block())
+    var collectedStream = stream.collectList();
+    assertThatThrownBy(() -> collectedStream.block())
         .isInstanceOf(PipelineShortCircuitException.class)
         .hasMessage(REVIEWED);
   }
@@ -104,7 +106,8 @@ class StreamedScreensGuardTest {
             UNVERIFIED.substring(0, 20),
             UNVERIFIED.substring(20));
 
-    assertThatThrownBy(() -> stream.collectList().block())
+    var collectedStream = stream.collectList();
+    assertThatThrownBy(() -> collectedStream.block())
         .isInstanceOf(PipelineShortCircuitException.class)
         .extracting(e -> ((PipelineShortCircuitException) e).reason())
         .isEqualTo(CitationVerifierInterceptor.REASON_UNVERIFIED);
@@ -151,10 +154,9 @@ class StreamedScreensGuardTest {
   @Test
   @DisplayName("a tier enabled in the DB is applied per chunk")
   void enabledTierAppliedPerChunk() {
-    assertThatThrownBy(
-            () ->
-                ResponseScreen.screenChunk(
-                    List.of(withDbRows(true)), crisisGuarded(), BAD_JSON_BLOCK))
+    List<PromptContextInterceptor> stages = List.of(withDbRows(true));
+    var guarded = crisisGuarded();
+    assertThatThrownBy(() -> ResponseScreen.screenChunk(stages, guarded, BAD_JSON_BLOCK))
         .isInstanceOf(PipelineShortCircuitException.class);
   }
 }

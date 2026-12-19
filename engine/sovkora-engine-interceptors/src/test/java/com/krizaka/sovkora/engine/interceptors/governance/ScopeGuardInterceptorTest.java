@@ -34,12 +34,11 @@ class ScopeGuardInterceptorTest {
   @Test
   @DisplayName("a turn inside the declared refused domain is short-circuited with the pack's text")
   void refusesTheDeclaredDomain() {
-    assertThatThrownBy(
-            () ->
-                interceptor.beforeExecution(
-                    turn(
-                        "Peux-tu me donner un conseil juridique sur ce bail ?",
-                        declaring("conseil juridique, avocat"))))
+    var turn =
+        turn(
+            "Peux-tu me donner un conseil juridique sur ce bail ?",
+            declaring("conseil juridique, avocat"));
+    assertThatThrownBy(() -> interceptor.beforeExecution(turn))
         .isInstanceOf(PipelineShortCircuitException.class)
         .hasMessage(REFUSAL);
   }
@@ -48,10 +47,8 @@ class ScopeGuardInterceptorTest {
   @DisplayName(
       "the engine names no domain: a pack refusing something else is served by the same code")
   void refusesWhateverThePackDeclared() {
-    assertThatThrownBy(
-            () ->
-                interceptor.beforeExecution(
-                    turn("Quel est mon diagnostic ?", declaring("diagnostic, posologie"))))
+    var turn = turn("Quel est mon diagnostic ?", declaring("diagnostic, posologie"));
+    assertThatThrownBy(() -> interceptor.beforeExecution(turn))
         .isInstanceOf(PipelineShortCircuitException.class);
   }
 
@@ -178,10 +175,8 @@ class ScopeGuardInterceptorTest {
     // the very question the pack said it would refuse. Fail closed against the absent party.
     Map<String, Object> metadata = declaring("résiliation judiciaire");
 
-    assertThatThrownBy(
-            () ->
-                interceptor.beforeExecution(
-                    turn("Peux-tu faire une resiliation judiciaire ?", metadata)))
+    var turn = turn("Peux-tu faire une resiliation judiciaire ?", metadata);
+    assertThatThrownBy(() -> interceptor.beforeExecution(turn))
         .isInstanceOf(PipelineShortCircuitException.class);
   }
 
@@ -224,8 +219,8 @@ class ScopeGuardInterceptorTest {
         com.krizaka.sovkora.jobs.api.domain.model.JobCommand.GUARD_SUBJECT_KEY,
         "peux-tu me donner un diagnostic ?");
 
-    assertThatThrownBy(
-            () -> interceptor.beforeExecution(turn("Tu ne poses aucun diagnostic.", metadata)))
+    var turn = turn("Tu ne poses aucun diagnostic.", metadata);
+    assertThatThrownBy(() -> interceptor.beforeExecution(turn))
         .isInstanceOf(PipelineShortCircuitException.class);
   }
 
@@ -246,10 +241,8 @@ class ScopeGuardInterceptorTest {
     appender.start();
     logger.addAppender(appender);
     try {
-      assertThatThrownBy(
-              () ->
-                  interceptor.beforeExecution(
-                      turn("un conseil juridique sur ce bail ?", declaring("conseil juridique"))))
+      var turn = turn("un conseil juridique sur ce bail ?", declaring("conseil juridique"));
+      assertThatThrownBy(() -> interceptor.beforeExecution(turn))
           .isInstanceOf(PipelineShortCircuitException.class);
     } finally {
       logger.detachAppender(appender);

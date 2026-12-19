@@ -61,10 +61,9 @@ class IntentControllerTest {
 
   @Test
   void unknownCapability_yields400() {
-    var ex =
-        assertThrows(
-            ResponseStatusException.class,
-            () -> controller.submit(new IntentionRequest("bogus", null, "p", null, null), user()));
+    var request = new IntentionRequest("bogus", null, "p", null, null);
+    var user = user();
+    var ex = assertThrows(ResponseStatusException.class, () -> controller.submit(request, user));
     assertEquals(400, ex.getStatusCode().value());
   }
 
@@ -73,12 +72,9 @@ class IntentControllerTest {
     doThrow(new UseCaseResolutionException("ERR-410: no use-case"))
         .when(dispatcher)
         .dispatch(any());
-    var ex =
-        assertThrows(
-            ResponseStatusException.class,
-            () ->
-                controller.submit(
-                    new IntentionRequest("image", null, "a fox", null, null), user()));
+    var request = new IntentionRequest("image", null, "a fox", null, null);
+    var user = user();
+    var ex = assertThrows(ResponseStatusException.class, () -> controller.submit(request, user));
     assertEquals(404, ex.getStatusCode().value());
   }
 }

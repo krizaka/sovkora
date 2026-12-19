@@ -227,8 +227,9 @@ class JpaLawCorpusStoreIT extends AbstractContainerIntegrationTest {
         "b".repeat(64),
         importId);
 
-    assertThatThrownBy(
-            () -> store.replace(importId, v1, article("5", "Deux.", LocalDate.of(2027, 1, 1)), T0))
+    LawArticle v2 = article("5", "Deux.", LocalDate.of(2027, 1, 1));
+
+    assertThatThrownBy(() -> store.replace(importId, v1, v2, T0))
         .isInstanceOf(IllegalStateException.class);
 
     assertThat(open())
@@ -247,17 +248,14 @@ class JpaLawCorpusStoreIT extends AbstractContainerIntegrationTest {
     LawArticle v1 = article("7", "Un.", LocalDate.of(2020, 1, 1));
     store.add(importId, SOURCE, v1, T0);
 
-    assertThatThrownBy(
-            () ->
-                store.replace(
-                    importId,
-                    article("7", "Autre.", LocalDate.of(2020, 1, 1)),
-                    article("7", "Deux.", LocalDate.of(2021, 1, 1)),
-                    T0))
+    LawArticle other = article("7", "Autre.", LocalDate.of(2020, 1, 1));
+    LawArticle later = article("7", "Deux.", LocalDate.of(2021, 1, 1));
+    LawArticle sameDay = article("7", "Deux.", LocalDate.of(2020, 1, 1));
+
+    assertThatThrownBy(() -> store.replace(importId, other, later, T0))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("no longer the one");
-    assertThatThrownBy(
-            () -> store.replace(importId, v1, article("7", "Deux.", LocalDate.of(2020, 1, 1)), T0))
+    assertThatThrownBy(() -> store.replace(importId, v1, sameDay, T0))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("does not take effect after");
     assertThat(open())
@@ -277,8 +275,8 @@ class JpaLawCorpusStoreIT extends AbstractContainerIntegrationTest {
     assertThat(store.inForceOn("QC", instrument, "9", "fr", LocalDate.of(2026, 10, 22)))
         .isPresent();
     assertThat(store.inForceOn("QC", instrument, "9", "fr", LocalDate.of(2026, 10, 23))).isEmpty();
-    assertThatThrownBy(() -> store.close(v1, LocalDate.of(2026, 10, 24)))
-        .isInstanceOf(IllegalStateException.class);
+    LocalDate afterClose = LocalDate.of(2026, 10, 24);
+    assertThatThrownBy(() -> store.close(v1, afterClose)).isInstanceOf(IllegalStateException.class);
   }
 
   @Test
@@ -307,11 +305,12 @@ class JpaLawCorpusStoreIT extends AbstractContainerIntegrationTest {
   void addNeverOverwrites() {
     store.add(importId, SOURCE, article("3", "Un.", LocalDate.of(2020, 1, 1)), T0);
 
-    assertThatThrownBy(
-            () -> store.add(importId, SOURCE, article("3", "Autre.", LocalDate.of(2020, 1, 1)), T0))
+    LawArticle sameDay = article("3", "Autre.", LocalDate.of(2020, 1, 1));
+    LawArticle laterDay = article("3", "Autre.", LocalDate.of(2021, 1, 1));
+
+    assertThatThrownBy(() -> store.add(importId, SOURCE, sameDay, T0))
         .isInstanceOf(IllegalStateException.class);
-    assertThatThrownBy(
-            () -> store.add(importId, SOURCE, article("3", "Autre.", LocalDate.of(2021, 1, 1)), T0))
+    assertThatThrownBy(() -> store.add(importId, SOURCE, laterDay, T0))
         .isInstanceOf(IllegalStateException.class);
 
     assertThat(open())

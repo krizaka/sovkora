@@ -38,8 +38,8 @@ class CapabilityRegistryServiceTest {
   @ValueSource(strings = {"  ", "FREE"})
   @DisplayName("An empty or unknown billableCapability is a typed validation error, not a 500")
   void refusesAnUndeclaredOrUnknownBilling(String billable) {
-    assertThatThrownBy(
-            () -> service.register("orazaka.screening.plan", declaration(billable, null)))
+    CapabilityDeclaration declaration = declaration(billable, null);
+    assertThatThrownBy(() -> service.register("orazaka.screening.plan", declaration))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("orazaka.screening.plan")
         .hasMessageContaining("NONE");

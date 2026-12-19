@@ -102,7 +102,8 @@ class EntitlementInterceptorTest {
             "hello",
             Map.of("userId", ACTOR, "conversationId", "c", "orazaka.metering.deferred", true));
 
-    assertThrows(PipelineShortCircuitException.class, () -> interceptor().beforeExecution(step));
+    var interceptor = interceptor();
+    assertThrows(PipelineShortCircuitException.class, () -> interceptor.beforeExecution(step));
     verify(creditAuthorizationClient, never()).hold(any());
   }
 
@@ -142,9 +143,10 @@ class EntitlementInterceptorTest {
     when(entitlementProvider.forActor(ACTOR))
         .thenReturn(plan("free", Map.of("capability.chat", "false")));
 
+    var interceptor = interceptor();
+    var turn = turn();
     PipelineShortCircuitException refusal =
-        assertThrows(
-            PipelineShortCircuitException.class, () -> interceptor().beforeExecution(turn()));
+        assertThrows(PipelineShortCircuitException.class, () -> interceptor.beforeExecution(turn));
 
     assertEquals("capability_not_in_plan", refusal.reason());
     verify(creditAuthorizationClient, never()).hold(any());
@@ -160,9 +162,10 @@ class EntitlementInterceptorTest {
             new InsufficientCreditsException(
                 ACTOR, BillableCapability.CHAT, 2, 0, List.of("top_up_credits")));
 
+    var interceptor = interceptor();
+    var turn = turn();
     PipelineShortCircuitException refusal =
-        assertThrows(
-            PipelineShortCircuitException.class, () -> interceptor().beforeExecution(turn()));
+        assertThrows(PipelineShortCircuitException.class, () -> interceptor.beforeExecution(turn));
 
     assertEquals("insufficient_credits", refusal.reason());
     assertTrue(refusal.getCause() instanceof InsufficientCreditsException);
@@ -250,7 +253,9 @@ class EntitlementInterceptorTest {
     when(creditAuthorizationClient.hold(any())).thenThrow(new IllegalStateException("down"));
     doThrow(new IllegalStateException("outbox down")).when(unmeteredTurns).record(any());
 
-    assertThrows(IllegalStateException.class, () -> interceptor().beforeExecution(turn()));
+    var interceptor = interceptor();
+    var turn = turn();
+    assertThrows(IllegalStateException.class, () -> interceptor.beforeExecution(turn));
   }
 
   @Test

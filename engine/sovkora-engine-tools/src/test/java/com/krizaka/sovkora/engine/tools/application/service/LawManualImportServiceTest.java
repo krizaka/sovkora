@@ -150,8 +150,9 @@ class LawManualImportServiceTest {
 
   @Test
   void a_declared_hash_that_is_not_the_files_is_refused_before_anything_is_written() {
-    assertThatThrownBy(
-            () -> manual.importFile(file("/law/CCQ-1991_FR-slice.xml", "oussama", "0".repeat(64))))
+    var wrongHash = file("/law/CCQ-1991_FR-slice.xml", "oussama", "0".repeat(64));
+
+    assertThatThrownBy(() -> manual.importFile(wrongHash))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("SHA-256");
     assertThat(store.imports).isEmpty();
@@ -161,7 +162,9 @@ class LawManualImportServiceTest {
   void only_a_targeted_instrument_is_stored() {
     settings.instruments = List.of(LawTarget.wholeInstrument("CA", "E-15"));
 
-    assertThatThrownBy(() -> manual.importFile(file("/law/CCQ-1991_FR-slice.xml", "oussama", null)))
+    var slice = file("/law/CCQ-1991_FR-slice.xml", "oussama", null);
+
+    assertThatThrownBy(() -> manual.importFile(slice))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("law.import.instruments");
     assertThat(store.imports).isEmpty();
@@ -171,7 +174,9 @@ class LawManualImportServiceTest {
   void nothing_is_imported_while_the_corpus_is_off() {
     settings.enabled = false;
 
-    assertThatThrownBy(() -> manual.importFile(file("/law/CCQ-1991_FR-slice.xml", "oussama", null)))
+    var slice = file("/law/CCQ-1991_FR-slice.xml", "oussama", null);
+
+    assertThatThrownBy(() -> manual.importFile(slice))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("law.corpus.enabled");
     assertThat(store.imports).isEmpty();

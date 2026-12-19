@@ -250,32 +250,34 @@ class AutomationSchemaIT {
   @DisplayName("A gap, a repeat, a broken link or a wrong start is refused")
   void auditChainRefusesAnythingElse() {
     UUID device = device();
-    assertThatThrownBy(() -> event(device, 2, ZERO, hash('a')))
+    String hashA = hash('a');
+    String hashB = hash('b');
+    String hashC = hash('c');
+    String hashE = hash('e');
+    String hashF = hash('f');
+    assertThatThrownBy(() -> event(device, 2, ZERO, hashA))
         .as("must start at #1")
         .isInstanceOf(DataAccessException.class);
-    assertThatThrownBy(() -> event(device, 1, hash('f'), hash('a')))
+    assertThatThrownBy(() -> event(device, 1, hashF, hashA))
         .as("must start after the zero hash")
         .isInstanceOf(DataAccessException.class);
-    event(device, 1, ZERO, hash('a'));
-    assertThatThrownBy(() -> event(device, 3, hash('a'), hash('c')))
+    event(device, 1, ZERO, hashA);
+    assertThatThrownBy(() -> event(device, 3, hashA, hashC))
         .as("a gap")
         .isInstanceOf(DataAccessException.class);
-    assertThatThrownBy(() -> event(device, 1, ZERO, hash('a')))
+    assertThatThrownBy(() -> event(device, 1, ZERO, hashA))
         .as("a repeat")
         .isInstanceOf(DataAccessException.class);
-    assertThatThrownBy(() -> event(device, 2, hash('e'), hash('b')))
+    assertThatThrownBy(() -> event(device, 2, hashE, hashB))
         .as("a broken link")
         .isInstanceOf(DataAccessException.class);
-    assertThatThrownBy(
-            () ->
-                jdbc.update(
-                    "INSERT INTO audit_event (device_id, seq, kind, prev_hash, hash) VALUES (?, 2,"
-                        + " 'x', ?, 'not-a-hash')",
-                    device,
-                    hash('a')))
+    String badHashSql =
+        "INSERT INTO audit_event (device_id, seq, kind, prev_hash, hash) VALUES (?, 2,"
+            + " 'x', ?, 'not-a-hash')";
+    assertThatThrownBy(() -> jdbc.update(badHashSql, device, hashA))
         .as("a hash is 64 hex characters")
         .isInstanceOf(DataAccessException.class);
-    event(device, 2, hash('a'), hash('b'));
+    event(device, 2, hashA, hashB);
   }
 
   @Test

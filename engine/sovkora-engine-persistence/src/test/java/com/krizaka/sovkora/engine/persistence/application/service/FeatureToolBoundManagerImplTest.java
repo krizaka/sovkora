@@ -102,7 +102,8 @@ class FeatureToolBoundManagerImplTest {
     assertThrows(IllegalArgumentException.class, () -> manager.upsert("f", 33));
     assertThrows(IllegalArgumentException.class, () -> manager.upsert(" ", 5));
     assertThrows(IllegalArgumentException.class, () -> manager.upsert(null, 5));
-    assertThrows(IllegalArgumentException.class, () -> manager.upsert("x".repeat(121), 5));
+    String tooLong = "x".repeat(121);
+    assertThrows(IllegalArgumentException.class, () -> manager.upsert(tooLong, 5));
     verify(repository, never()).save(any());
   }
 

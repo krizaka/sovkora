@@ -180,7 +180,9 @@ class CreditHoldCheckMeterTest {
   void billing_unreachable_is_not_a_budget_refusal_it_propagates_and_no_call_is_made() {
     when(billing.hold(any())).thenThrow(new IllegalStateException("connection refused"));
 
-    assertThatThrownBy(() -> meter().hold(RUN, ACTOR, "mock", CheckPurpose.COURT_RECORDS))
+    var meter = meter();
+
+    assertThatThrownBy(() -> meter.hold(RUN, ACTOR, "mock", CheckPurpose.COURT_RECORDS))
         .isInstanceOf(IllegalStateException.class);
   }
 

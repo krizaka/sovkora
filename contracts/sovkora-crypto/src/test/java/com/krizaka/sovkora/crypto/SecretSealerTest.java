@@ -35,7 +35,8 @@ class SecretSealerTest {
     SecretSealer sealer = sealer(dir);
     String sealed = sealer.seal(UUID.randomUUID(), "whsec_secret");
 
-    assertThatThrownBy(() -> sealer.open(UUID.randomUUID(), sealed))
+    UUID otherOwner = UUID.randomUUID();
+    assertThatThrownBy(() -> sealer.open(otherOwner, sealed))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageNotContaining("whsec_secret");
   }
