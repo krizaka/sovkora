@@ -51,7 +51,7 @@ export function overBudget(words: ProductPageWords, budget: ProductPageTemplate[
 
 /**
  * The scenes of the page in a language and a look: the registry's recordings of the scene role (only those that may be shown, in
- * its order), each with its words; a recording with no words is left out. Every scene is a phone recording today.
+ * its order), each with its words; a recording with no words is left out. Every scene is a phone recording, drawn with no frame of its own.
  */
 export function productScenes(
   locale: Locale,
@@ -69,7 +69,8 @@ export function productScenes(
       {
         ...said,
         id,
-        device: "phone" as const,
+        // The recordings already show the phone: the template adds no frame (@krizaka/ui 5.3.0).
+        device: "none" as const,
         poster: files.poster,
         sources: { webm: files.webm, mp4: files.mp4 },
         width: CLIPS[id].width,
