@@ -2,9 +2,9 @@
 // pnpm capture:public [out-public] [captures-dir] — captures the built public export (krizaka-internal#4625): serves the folder
 // `pnpm build:public` wrote, opens each page of `captureList()` at its width and colour scheme with the repository's Playwright,
 // and writes one full-page image each. A page that does not answer 200 fails the run; nothing is copied or installed.
-import { createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
+import { createReadStream, mkdirSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
-import { dirname, extname, join, resolve, sep } from "node:path";
+import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { chromium } from "@playwright/test";
@@ -25,19 +25,23 @@ const TYPES = {
   ".txt": "text/plain",
 };
 
-/** The file a request path names in the export (`/fr/docs/` → `fr/docs/index.html`), or null: a missing file answers 404. */
-function fileOf(root, urlPath) {
-  const base = resolve(root, `.${decodeURIComponent(urlPath.split("?")[0])}`);
-  if (base !== root && !base.startsWith(root + sep)) {
-    return null;
+/** The addresses of the export and their files, listed once (`/fr/docs/` and `/fr/docs` → `fr/docs/index.html`): a request only picks a listed file, its text never becomes a path. */
+function addressesOf(root) {
+  const listed = readdirSync(root, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
+  const addresses = new Map();
+  for (const entry of listed) {
+    const file = join(entry.parentPath, entry.name);
+    const address = `/${relative(root, file).split(sep).join("/")}`;
+    const page = address.replace(/(?:index)?\.html$/, "");
+    [address, page, page.replace(/\/$/, "")].forEach((name) => addresses.set(name, file));
   }
-  const isFile = (f) => existsSync(f) && statSync(f).isFile();
-  return [base, join(base, "index.html"), `${base}.html`].find(isFile) ?? null;
+  return addresses;
 }
 
 function serve(root) {
+  const addresses = addressesOf(root);
   return createServer((req, res) => {
-    const file = fileOf(root, req.url ?? "/");
+    const file = addresses.get(decodeURIComponent((req.url ?? "/").split("?")[0]));
     if (!file) {
       res.writeHead(404).end("not found");
       return;
@@ -57,8 +61,10 @@ const scrollThrough = async () => {
   window.scrollTo(0, 0);
 };
 
-const imageSettled = (img) => img.complete || new Promise((done) => img.addEventListener("load", done, { once: true }));
-const imagesLoaded = () => Promise.all(Array.from(document.images, imageSettled));
+/** Runs in the page, so it names nothing outside itself. */
+const imagesLoaded = async () => {
+  await Promise.allSettled(Array.from(document.images, (img) => img.decode()));
+};
 
 /** The page as a visitor sees it once read: scrolled through, back at the top, fonts and images loaded. */
 async function settle(page) {
@@ -72,6 +78,7 @@ async function capture(browser, origin, outDir, entry) {
   const context = await browser.newContext({
     viewport: { width: entry.width, height: 900 },
     colorScheme: entry.scheme,
+    reducedMotion: "reduce", // the home's scenes follow the scroll: without motion they all stand in the one image
   });
   try {
     const page = await context.newPage();
