@@ -174,7 +174,7 @@ class RuleBasedPersonalInformationMaskerAdapterTest {
     assertThat(p95Large).isPositive().isLessThan(2_000);
 
     String table =
-        "| Characters | p95 (ms) |\n|---|---|\n| 2,000 | %.3f |\n| 60,000 | %.3f |\n"
+        "| Characters | p95 (ms) |%n|---|---|%n| 2,000 | %.3f |%n| 60,000 | %.3f |%n"
             .formatted(p95Small, p95Large);
     if (System.getProperty(WRITE_PROPERTY) != null) {
       Files.writeString(MEASUREMENTS, document(table), StandardCharsets.UTF_8);
