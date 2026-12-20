@@ -39,7 +39,7 @@ export interface LandingDictionary {
     repo: string;
   };
   /** The first screen: one statement, one line, the real product beside it. */
-  hero: { title: string; lead: string; secondary: string; visualLabel: string };
+  hero: { title: string; lead: string; contact: string; secondary: string; visualLabel: string };
   /** The honest status line, the same one Yomizaka and Akinaza say: shown under the hero's actions and on the sign-in. */
   status: { development: string };
   /** The figures under the hero, counted from the published measured runs. */
@@ -112,7 +112,6 @@ export interface LandingDictionary {
     docs: string;
     contact: string;
     home: string;
-    heroPrimary: string;
     signInBanner: string;
   };
   stage: {

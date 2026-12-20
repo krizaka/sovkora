@@ -14,6 +14,7 @@ const WORDS = {
       "Chat, documents, images and video, with the models you choose.",
       "Clavardage, documents, images et vidéo, avec les modèles que vous choisissez.",
     ),
+    contact: w("Contact us", "Nous contacter"),
     primary: w("Read the documentation", "Lire la documentation"),
     secondary: w("See it run", "Le voir tourner"),
   },

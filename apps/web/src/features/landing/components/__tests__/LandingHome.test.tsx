@@ -1,3 +1,4 @@
+import { contactUrl } from "@/core/config/contact";
 import type * as React from "react";
 import "@testing-library/jest-dom";
 import { render, screen, within } from "@testing-library/react";
@@ -53,8 +54,9 @@ describe("ProductLanding", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(h.title);
     const hero = screen.getByRole("heading", { level: 1 }).closest("header") as HTMLElement;
     const actions = within(hero).getAllByRole("link");
-    expect(actions.map((a) => a.textContent?.trim())).toEqual([translations.en.landing.cta.primary, h.secondary]);
-    expect(actions[0]).toHaveAttribute("href", "/register");
+    expect(actions.map((a) => a.textContent?.trim())).toEqual([h.contact, h.secondary]);
+    expect(h.contact).toBe("Contact us");
+    expect(actions[0]).toHaveAttribute("href", contactUrl("en"));
     expect(actions[1]).toHaveAttribute("href", "#records");
     expect(hero.querySelector("ul, [data-testid='chat-showcase']")).toBeNull();
     expect(document.body.textContent).not.toMatch(/sovereign AI platform|next-gen/i);
@@ -180,12 +182,12 @@ describe("ProductLanding while sign-in and sign-up are closed (the default)", ()
     signIn.forEach((a) => expect(a).toHaveAttribute("href", "/login"));
   });
 
-  it("offers the documentation as the one action, and the recorded runs as the quiet one", () => {
-    renderLanding("en", <ProductLanding measured={MEASURED} />, CLOSED);
+  it("offers « Nous contacter » as the one action (founder, 2026-12-20), and the recorded runs as the quiet one", () => {
+    renderLanding("fr", <ProductLanding measured={MEASURED} />, CLOSED);
     const hero = screen.getByRole("heading", { level: 1 }).closest("header") as HTMLElement;
     const [primary, secondary] = within(hero).getAllByRole("link");
-    expect(primary).toHaveTextContent(translations.en.landing.closed.heroPrimary);
-    expect(primary).toHaveAttribute("href", "/docs");
+    expect(primary).toHaveTextContent("Nous contacter");
+    expect(primary).toHaveAttribute("href", contactUrl("fr"));
     expect(secondary).toHaveAttribute("href", "#records");
   });
 

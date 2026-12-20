@@ -40,6 +40,7 @@ const WORDS = {
       "Chat, documents, images and video, with the models you choose. With a local model, the work is done on your machine; a hosted model is used only if you connect it, and your requests then go to its provider.",
       "Clavardage, documents, images et vidéo, avec les modèles que vous choisissez. Avec un modèle local, le travail se fait sur votre machine ; un modèle hébergé ne sert que si vous le branchez, et vos requêtes partent alors chez son fournisseur.",
     ),
+    contact: w("Contact us", "Nous contacter"),
     secondary: w("See it run", "Le voir tourner"),
     visualLabel: w("{brand} · chat", "{brand} · chat"),
   },
@@ -248,7 +249,6 @@ const WORDS = {
     docs: w("Read the documentation", "Lire la documentation"),
     contact: w("Talk to us", "Nous parler"),
     home: w("Back to the home page", "Retour à l'accueil"),
-    heroPrimary: w("Read the documentation", "Lire la documentation"),
     signInBanner: w(
       "Sign-in opens when {brand}'s dev services run.",
       "La connexion s'ouvre quand les services de développement de {brand} tournent.",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ProductPage, PublicFooter } from "@krizaka/ui/product-page";
 import { familyLabels } from "@krizaka/ui/sites";
 import { DevelopmentStatus } from "@/components/DevelopmentStatus";
+import { contactUrl } from "@/core/config/contact";
 import { useLook } from "@/core/clips/useLook";
 import { useTranslation } from "@/core/context/LocaleContext";
 import { LandingNav } from "@/features/landing/components/LandingNav";
@@ -20,7 +21,7 @@ import "@krizaka/ui/product-page.css";
 export function ProductHome() {
   const { t, locale } = useTranslation();
   const look = useLook();
-  const data = homePageData(locale, look, { docs: `/${locale}/docs`, features: "#what" });
+  const data = homePageData(locale, look, { docs: `/${locale}/docs`, features: "#what", contact: contactUrl(locale) });
   return (
     <>
       <LandingNav />
