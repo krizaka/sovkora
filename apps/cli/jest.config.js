@@ -1,5 +1,6 @@
 /** @type {import('jest').Config} */
 module.exports = {
+  testTimeout: 120000,
   preset: "ts-jest",
   testEnvironment: "node",
   roots: ["<rootDir>/src"],

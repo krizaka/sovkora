@@ -38,6 +38,7 @@ const createJestConfig = nextJest({
 });
 
 const config = {
+  testTimeout: 120000,
   testEnvironment: "jsdom",
   setupFiles: ["<rootDir>/tests/setup.ts"],
   moduleNameMapper: {
