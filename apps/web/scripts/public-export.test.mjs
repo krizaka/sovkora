@@ -18,7 +18,11 @@ import {
 import {
   GUARD_BIN,
   checkAmounts,
+  checkOldName,
+  oldNameMediaUrls,
+  checkCreditAmounts,
   checkPricingLinks,
+  checkRetiredClaims,
   checkRoutes,
   exportDirOf,
   guardArgs,
@@ -173,6 +177,74 @@ describe("checkRoutes", () => {
     cleanExport();
     put("fr", '<html><script>self.__next_f.push(["$L1","1,00 $"])</script><p>Version 1.2.3, 12 pages</p></html>');
     assert.deepEqual(checkAmounts(dir), []);
+  });
+
+  describe("the old name (founder, 2026-12-20)", () => {
+    it("fails on « orazaka » in a page's text, title, alt, meta, JSON-LD or a file name, and names the page", () => {
+      cleanExport();
+      put("fr", '<html><head><title>Orazaka</title><meta property="og:title" content="orazaka"></head></html>');
+      put("en", '<html><img alt="the Orazaka app"><a href="/files/orazaka-setup.dmg" download>Get it</a></html>');
+      put("en/docs", '<html><script type="application/ld+json">{"name":"Orazaka"}</script></html>');
+      assert.deepEqual(checkOldName(dir), ["old name on /en/docs: 1", "old name on /en: 2", "old name on /fr: 2"]);
+    });
+
+    it("leaves out code comments and the media URLs that a separate ticket moves, and counts those URLs", () => {
+      cleanExport();
+      const media = "https://krizaka-assets.b-cdn.net/sites/orazaka/compare/a--b.0123456789.webp";
+      put("fr", `<html><!-- built from orazaka-web --><img src="${media}" alt="Une image"><p>${media}</p></html>`);
+      assert.deepEqual(checkOldName(dir), []);
+      assert.equal(oldNameMediaUrls(dir), 2);
+    });
+  });
+
+  describe("the retired claims (krizaka-internal#7446)", () => {
+    it("fails on a page or a meta tag that says data never leaves, in French or English, and names the claim", () => {
+      cleanExport();
+      put(
+        "fr",
+        '<html><head><meta name="description" content="Vos modèles : vos données ne sortent pas."></head></html>',
+      );
+      put("en", "<html><p>One Mac (Metal) — nothing left the machine</p></html>");
+      assert.deepEqual(checkRetiredClaims(dir), [
+        "retired claim on /en (never-leaves): left the machine",
+        "retired claim on /fr (never-leaves): ne sortent pas",
+      ]);
+    });
+
+    it("fails on an agent that waits for its plan to be approved, with an encoded apostrophe", () => {
+      cleanExport();
+      put("fr", "<html><li>Un agent n&#x27;agit qu&#x27;une fois son plan approuvé.</li></html>");
+      put("en", "<html><li>An agent acts only once you approve its plan.</li></html>");
+      assert.deepEqual(checkRetiredClaims(dir), [
+        "retired claim on /en (plan-approval): approve its plan",
+        "retired claim on /en (plan-approval): once you approve",
+        "retired claim on /fr (plan-approval): plan approuvé",
+      ]);
+    });
+
+    it("passes the promise that is true: you choose where it runs", () => {
+      cleanExport();
+      put("fr", "<html><p>Un modèle hébergé ne sert que si vous le branchez.</p></html>");
+      assert.deepEqual(checkRetiredClaims(dir), []);
+    });
+  });
+
+  describe("the credit amounts (krizaka-internal#7446)", () => {
+    it("fails on a credit amount, in French or English, and names the page", () => {
+      cleanExport();
+      put("fr", "<html><span>200 crédits par exécution</span></html>");
+      put("en", "<html><span>1,200</span> <span>credits per run</span></html>");
+      assert.deepEqual(checkCreditAmounts(dir), [
+        "credit amount on /en: 1,200 credits",
+        "credit amount on /fr: 200 crédits",
+      ]);
+    });
+
+    it("passes the word alone: no amount, no claim", () => {
+      cleanExport();
+      put("en", "<html><p>Credits are not sold. 12 pages.</p></html>");
+      assert.deepEqual(checkCreditAmounts(dir), []);
+    });
   });
 });
 

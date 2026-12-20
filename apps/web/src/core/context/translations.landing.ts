@@ -80,10 +80,13 @@ const WORDS = {
         ),
       },
       home: {
-        title: w("Chat and agents that ask first", "Un chat et des agents qui demandent d'abord"),
+        title: w(
+          "Chat and agents, with the models you choose",
+          "Un chat et des agents, avec les modèles que vous choisissez",
+        ),
         text: w(
-          "Models run on your machines; a hosted one only if you connect it. An agent shows its plan and acts once you approve it.",
-          "Les modèles tournent sur vos machines ; un modèle hébergé seulement si vous en branchez un. Un agent montre son plan et n'agit qu'une fois approuvé.",
+          "Models run on your machines; a hosted one only if you connect it.",
+          "Les modèles tournent sur vos machines ; un modèle hébergé seulement si vous en branchez un.",
         ),
       },
     },
@@ -123,11 +126,8 @@ const WORDS = {
       },
       agents: {
         tag: w("Agents · tools", "Agents · outils"),
-        title: w("Agents that use tools and ask first", "Des agents qui utilisent des outils et demandent d'abord"),
-        text: w(
-          "An agent shows its plan and acts only once you approve it.",
-          "Un agent montre son plan et n'agit qu'une fois approuvé.",
-        ),
+        title: w("Agents that use tools", "Des agents qui utilisent des outils"),
+        text: w("An agent can call the tools you connect.", "Un agent peut appeler les outils que vous branchez."),
       },
       studios: {
         tag: w("Studios", "Studios"),
@@ -211,9 +211,9 @@ const WORDS = {
     prompt: w("A winter night in Montréal", "Une nuit d'hiver à Montréal"),
     alt: w("{title}, by {model}", "{title}, par {model}"),
     where: w("Ran on", "Exécuté sur"),
-    onMac: w("One Mac (Metal) — nothing left the machine", "Un seul Mac (Metal) — rien n'a quitté la machine"),
+    onMac: w("One Mac (Metal)", "Un seul Mac (Metal)"),
     onHosted: w("DigitalOcean serverless inference", "Inférence serverless de DigitalOcean"),
-    noCost: w("None — your own machine", "Aucun — votre propre machine"),
+    noCost: w("None — no hosted provider", "Aucun — pas de fournisseur hébergé"),
     imageCost: w("${cost} an image", "{cost} $ l'image"),
     time: w("Time", "Durée"),
     timeValue: w("{seconds} s, from the command to the file", "{seconds} s, de la commande au fichier"),

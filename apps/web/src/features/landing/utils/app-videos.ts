@@ -32,9 +32,20 @@ export const staleVideos = (now: Date, videos: readonly AppVideo[] = APP_VIDEOS)
   return videos.filter((v) => new Date(v.capturedAt) < cutoff);
 };
 
-/** The Mac app's film (platform `mac`): shown beside the Mac download button, not in the grid. */
+/**
+ * The videos held off every page until they are recorded again, by id, with why: the manifest is written by the recording job, so the
+ * hold lives here. A video is shown again by removing its line once its new recording is checked.
+ */
+export const HELD_VIDEOS: Readonly<Record<string, string>> = {
+  "mac-control-panel":
+    "The recording shows the old name « orazaka » in its pixels (founder, 2026-12-20): to record again.",
+};
+
+const isShown = (v: Pick<AppVideo, "platform" | "flow">): boolean => HELD_VIDEOS[videoId(v)] === undefined;
+
+/** The Mac app's film (platform `mac`): shown beside the Mac download button, not in the grid; never a held one. */
 export const macVideo = (videos: readonly AppVideo[] = APP_VIDEOS): AppVideo | undefined =>
-  videos.find((v) => v.platform === "mac");
+  videos.find((v) => v.platform === "mac" && isShown(v));
 
 /** The WebVTT tracks of a video with words for them (`desktop.videos.items.<id>.cues`), English and French. */
 export const captionTracks = (v: Pick<AppVideo, "platform" | "flow">) =>

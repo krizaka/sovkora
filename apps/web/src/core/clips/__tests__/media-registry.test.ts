@@ -4,8 +4,8 @@ const use = (page: string, role: string) => [{ page, role }];
 
 describe("section media (content/media-registry.json)", () => {
   it("answers a page section by role, from the registry", () => {
-    expect(sectionMedia("home", "hero")).toEqual(["phone-studio"]);
-    expect(sectionMedia("docs", "lead")).toEqual(["phone-studio"]);
+    expect(sectionMedia("home", "hero")).toEqual([]);
+    expect(sectionMedia("docs", "lead")).toEqual([]);
     expect(sectionMedia("home", "records")).toEqual(["phone-jobs"]);
     expect(sectionMedia("pricing", "lead")).toEqual([]);
   });
@@ -42,9 +42,9 @@ describe("section media (content/media-registry.json)", () => {
     expect(clipPublishable("take", { media: [] })).toBe(false);
   });
 
-  it("blocks every recording that shows the retired code name, and only test recordings are shown today", () => {
+  it("blocks every recording that shows the retired code name or credits, and only test recordings are shown today", () => {
     const shown = MEDIA_REGISTRY.media.filter((m) => clipPublishable(m.id)).map((m) => m.id);
-    expect(shown).toEqual(["phone-studio", "phone-jobs"]);
+    expect(shown).toEqual(["phone-jobs"]);
     expect(MEDIA_REGISTRY.media.filter((m) => clipPublishable(m.id)).every((m) => m.origin === "test")).toBe(true);
   });
 });

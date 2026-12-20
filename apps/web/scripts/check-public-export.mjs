@@ -154,6 +154,109 @@ export function checkAmounts(dir) {
   return problems.sort();
 }
 
+/** The claims the product does not make today (`content/retired-claims.json`, krizaka-internal#7446), read once. */
+export const RETIRED_CLAIMS = JSON.parse(
+  readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../content/retired-claims.json"), "utf8"),
+).claims;
+
+/** The `content` of every `<meta …>` of a page: what a search result or a shared link says. */
+function metaContents(html) {
+  return html
+    .split("<meta")
+    .slice(1)
+    .map((rest) => rest.slice(0, Math.max(rest.indexOf(">"), 0)))
+    .flatMap((tag) => tag.split('content="').slice(1, 2))
+    .map((rest) => rest.slice(0, Math.max(rest.indexOf('"'), 0)));
+}
+
+/** What a page says, visible text and meta tags, lower-cased, apostrophes plain and spaces single: the form the phrases are written in. */
+export function saidOn(html) {
+  return [visibleText(html), ...metaContents(html)]
+    .join(" ")
+    .toLowerCase()
+    .replaceAll("&#x27;", "'")
+    .replaceAll("&#39;", "'")
+    .replaceAll("&apos;", "'")
+    .replaceAll("\u2019", "'")
+    .split(/\s+/)
+    .join(" ");
+}
+
+/** The pages that make a retired claim: one message per page, claim and phrase, sorted. */
+export function checkRetiredClaims(dir, claims = RETIRED_CLAIMS) {
+  return htmlPages(dir)
+    .flatMap((file) => retiredClaimsOf(pageName(dir, file), saidOn(readFileSync(file, "utf8")), claims))
+    .sort();
+}
+
+/** The retired claims one page makes, one message per claim and phrase. */
+function retiredClaimsOf(page, said, claims) {
+  return claims.flatMap(({ id, phrases }) =>
+    phrases.filter((p) => said.includes(p)).map((phrase) => `retired claim on ${page} (${id}): ${phrase}`),
+  );
+}
+
+const isCreditWord = (word) => word.startsWith("credit") || word.startsWith("crédit");
+const isCount = (word) => word.length > 0 && isDigit(word[0]) && [...word].every((c) => isDigit(c) || isSeparator(c));
+
+/** The credit amounts of a text (`200 credits`, `1,200 crédits`): a number right before the word. */
+export function creditAmountsIn(text) {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  return words.flatMap((word, at) =>
+    at > 0 && isCreditWord(word) && isCount(words[at - 1]) ? [`${words[at - 1]} ${word}`] : [],
+  );
+}
+
+/** The pages that show a credit amount (krizaka-internal#7446): nothing is for sale, so no page counts credits. */
+export function checkCreditAmounts(dir) {
+  const problems = [];
+  for (const file of htmlPages(dir)) {
+    for (const amount of new Set(creditAmountsIn(visibleText(readFileSync(file, "utf8"))))) {
+      problems.push(`credit amount on ${pageName(dir, file)}: ${amount}`);
+    }
+  }
+  return problems.sort();
+}
+
+/** The product's old name (founder, 2026-12-20): never shown to a visitor of the public pages. */
+const OLD_NAME = "orazaka";
+/** The media files still stored under the old name on the CDN: a separate ticket moves them, this check leaves them out. */
+const OLD_NAME_MEDIA = "krizaka-assets.b-cdn.net/sites/orazaka/";
+
+/** A page without its HTML comments: the build's comments are code, not what a visitor reads. */
+function withoutComments(html) {
+  return html
+    .split("<!--")
+    .map((part, at) => (at === 0 || !part.includes("-->") ? part : part.slice(part.indexOf("-->") + 3)))
+    .join(" ");
+}
+
+/** How many times `needle` occurs in `text`. */
+const occurrences = (text, needle) => text.split(needle).length - 1;
+
+/** The page, lower-cased, without its comments and with each old-name media URL cut at its prefix. */
+const oldNameView = (html) => withoutComments(html).toLowerCase().replaceAll(OLD_NAME_MEDIA, "");
+
+/** The pages that show the old name anywhere a visitor can read it (text, title, alt, meta, JSON-LD, a file name): a count per page. */
+export function checkOldName(dir) {
+  const problems = [];
+  for (const file of htmlPages(dir)) {
+    const count = occurrences(oldNameView(readFileSync(file, "utf8")), OLD_NAME);
+    if (count > 0) {
+      problems.push(`old name on ${pageName(dir, file)}: ${count}`);
+    }
+  }
+  return problems.sort();
+}
+
+/** How many old-name media URLs the pages carry (out of scope here: reported, not refused). */
+export function oldNameMediaUrls(dir) {
+  return htmlPages(dir).reduce(
+    (sum, file) => sum + occurrences(readFileSync(file, "utf8").toLowerCase(), OLD_NAME_MEDIA),
+    0,
+  );
+}
+
 /** The export folder named on the command line, bounded to the app: a path that leaves it is refused, never read. */
 export function exportDirOf(arg, appDir) {
   const dir = resolve(appDir, arg ?? "out-public");
@@ -190,11 +293,19 @@ export function guardArgs(dir, orgModule) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const appDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const dir = exportDirOf(process.argv[2], appDir);
-  const problems = [...checkRoutes(dir), ...checkPricingLinks(dir), ...checkInternalLinks(dir), ...checkAmounts(dir)];
+  const problems = [
+    ...checkRoutes(dir),
+    ...checkPricingLinks(dir),
+    ...checkInternalLinks(dir),
+    ...checkAmounts(dir),
+    ...checkRetiredClaims(dir),
+    ...checkCreditAmounts(dir),
+  ];
   if (problems.length) {
     console.error(problems.map((p) => `✗ ${p}`).join("\n"));
     process.exit(1);
   }
+  process.stdout.write(`old-name media URLs left for their own ticket: ${oldNameMediaUrls(dir)}\n`);
   const org = await import("@krizaka/org");
   // The bin reads a folder inside its working directory: the app.
   const run = spawnSync(process.execPath, [GUARD_BIN, ...guardArgs(relative(appDir, dir), org)], {

@@ -27,18 +27,18 @@ export const SITE_NAME = "Sovkora";
 /** What the search result says: the name first, then what it is (a query for « Sovkora » or « sovereign AI platform »). */
 export const SITE_TITLE = "Sovkora — sovereign AI platform, self-hosted";
 export const SITE_DESCRIPTION =
-  "Sovkora by Krizaka (Montréal): a sovereign AI platform. Your LLM, local or hosted, MCP tools, agents that ask first, Studios, every result traced to its run.";
+  "Sovkora by Krizaka (Montréal): a sovereign AI platform. Your LLM, local or hosted, MCP tools, agents that use tools, Studios, every result traced to its run.";
 /** The same two lines in French (the page's `<title>` and Open Graph on `/fr`): the product's one line, « L'IA qui reste chez vous ». */
 export const SITE_TITLE_FR = "Sovkora : l'IA qui reste chez vous";
 export const SITE_DESCRIPTION_FR =
-  "Sovkora, de Krizaka (Montréal) : l'IA qui reste chez vous. Vos modèles, vos machines : vos données ne sortent pas.";
+  "Sovkora, de Krizaka (Montréal) : l'IA qui reste chez vous. Vos modèles, vos machines : vous choisissez où elle tourne.";
 
 /** What the product does, in the plain words of the home's « What Sovkora does » section (each one is true of what runs; RAG is in development). */
 export const FEATURE_LIST = [
   "Answers grounded in your own documents (RAG), in development",
   "The language models (LLM) you choose, local or hosted",
   "Connects to your tools through the open Model Context Protocol (MCP)",
-  "Agents that use tools and ask before acting",
+  "Agents that use tools",
   "Studios for images, video and checked documents, priced before they run",
   "Every result traced to its run",
 ];

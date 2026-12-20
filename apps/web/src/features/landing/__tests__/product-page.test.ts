@@ -44,12 +44,12 @@ describe("the scenes of the page (the media registry, by role)", () => {
     "shows %s / %s recordings that may be shown",
     (locale, look) => {
       const scenes = productScenes(locale, look, productPageWords(locale).scenes);
-      expect(scenes.map((s) => s.id)).toEqual(["phone-studio", "phone-jobs"]);
+      expect(scenes.map((s) => s.id)).toEqual(["phone-jobs"]);
       for (const scene of scenes) {
         expect(blocked).not.toContain(scene.id);
         expect(scene.device).toBe("none");
         expect(scene.sources.webm).toContain(look);
-        expect(scene.width).toBe(CLIPS[scene.id as "phone-studio"].width);
+        expect(scene.width).toBe(CLIPS[scene.id as "phone-jobs"].width);
       }
     },
   );
@@ -67,7 +67,7 @@ describe("the page's data", () => {
     expect(data.hero.title).toBe(words.hero.title);
     expect(data.hero.primary.href).toBe("/docs");
     expect(data.hero.secondary?.href).toBe("#what");
-    expect(data.scenes?.items.length).toBe(2);
+    expect(data.scenes?.items.length).toBe(1);
     expect(data.limits?.items).toEqual(
       PRODUCT_PAGE.limits.map((id) => words.limits.items[id as keyof typeof words.limits.items]),
     );

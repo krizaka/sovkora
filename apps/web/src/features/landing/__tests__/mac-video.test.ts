@@ -5,7 +5,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { cuesVtt } from "@/core/clips/clips";
 import { desktop } from "@/core/context/translations.desktop";
-import { captionTracks, macVideo, type AppVideo } from "@/features/landing/utils/app-videos";
+import {
+  APP_VIDEOS,
+  HELD_VIDEOS,
+  captionTracks,
+  macVideo,
+  videoId,
+  type AppVideo,
+} from "@/features/landing/utils/app-videos";
 
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 const mac: AppVideo = {
@@ -19,7 +26,15 @@ const mac: AppVideo = {
 describe("the Mac app's film on the Download page (krizaka-internal#230)", () => {
   it("is the manifest's `mac` video, and nothing is drawn while there is none", () => {
     expect(macVideo([])).toBeUndefined();
-    expect(macVideo([{ ...mac, platform: "web" }, mac])).toBe(mac);
+    const next = { ...mac, flow: "setup" };
+    expect(macVideo([{ ...next, platform: "web" }, next])).toBe(next);
+  });
+
+  it("is held off every page while its recording shows the old name, the other videos kept (founder, 2026-12-20)", () => {
+    expect(HELD_VIDEOS["mac-control-panel"]).toMatch(/orazaka/);
+    expect(macVideo([mac])).toBeUndefined();
+    expect(macVideo()).toBeUndefined();
+    expect(APP_VIDEOS.filter((v) => v.platform === "web").map(videoId)).toEqual(["web-chat", "web-studio"]);
   });
 
   it("has its words and captions in English and French, with the same number of cues", () => {

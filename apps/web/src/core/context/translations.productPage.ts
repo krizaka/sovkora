@@ -34,7 +34,6 @@ const WORDS = {
     title: w("What it does not do", "Ce qu'il ne fait pas"),
     items: {
       hosted: w("A hosted model is used only if you connect it.", "Un modèle hébergé ne sert que si vous le branchez."),
-      agent: w("An agent acts only once you approve its plan.", "Un agent n'agit qu'une fois son plan approuvé."),
       accounts: w(
         "Accounts are not open and nothing is for sale.",
         "Les comptes ne sont pas ouverts et rien n'est en vente.",

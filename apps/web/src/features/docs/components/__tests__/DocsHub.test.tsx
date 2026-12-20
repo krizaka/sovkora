@@ -28,15 +28,9 @@ describe("the docs hub", () => {
     expect(code.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("shows the recording the media registry gives the hub, with the guide it shows (krizaka-internal#4635)", () => {
+  it("shows no hub recording while the registry gives it none: the studio run shows credits (krizaka-internal#7446)", () => {
     render(<DocsHub index={[]} journeys={[]} quickstart="npx sovkora install" popular={[]} />);
-    const d = translations.en.docs;
-    const media = screen.getByTestId("docs-media");
-    expect(media).toHaveTextContent(d.media.title);
-    expect(screen.getByTestId("clip-phone-studio")).toHaveAttribute(
-      "aria-label",
-      translations.en.clips["phone-studio"].alt,
-    );
-    expect(screen.getByRole("link", { name: d.media.cta })).toHaveAttribute("href", "/docs/studio-guide");
+    expect(screen.queryByTestId("docs-media")).toBeNull();
+    expect(screen.queryByTestId("clip-phone-studio")).toBeNull();
   });
 });
