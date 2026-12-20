@@ -57,7 +57,7 @@ test("the post-deploy workflow also runs the SEO family contract against the dep
   const wf = workflow();
   assert.match(
     wf,
-    /node scripts\/check-seo-family\.mjs --base https:\/\/dev\.sovkora\.com --host https:\/\/dev\.sovkora\.com(\s|$)/,
+    /node scripts\/check-seo-family\.mjs --base https:\/\/dev\.sovkora\.com --host https:\/\/www\.sovkora\.com(\s|$)/,
   );
   assert.ok(/--index off/.test(wf), "dev.* is closed by design (AGENTS.md)");
 });
