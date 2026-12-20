@@ -90,10 +90,18 @@ test("dev is read on its own address but expects the canonical on the public ori
   const dev = "https://dev.sovkora.com";
   const www = "https://www.sovkora.com";
   const devPage = page({ canonical: `${www}/pricing`, image: `${www}/og.png` });
-  assert.ok(!auditHtml(devPage, "/pricing", { host: www, types: ["SoftwareApplication"] }).some((p) => p.includes("canonical")));
+  assert.ok(
+    !auditHtml(devPage, "/pricing", { host: www, types: ["SoftwareApplication"] }).some((p) => p.includes("canonical")),
+  );
   // the dev host as a canonical, or another page, is named
-  const onDev = auditHtml(page({ canonical: `${dev}/pricing` }), "/pricing", { host: www, types: ["SoftwareApplication"] });
+  const onDev = auditHtml(page({ canonical: `${dev}/pricing` }), "/pricing", {
+    host: www,
+    types: ["SoftwareApplication"],
+  });
   assert.ok(onDev.some((p) => p.includes(`canonical ${dev}/pricing is not ${www}/pricing`)));
-  const other = auditHtml(page({ canonical: `${www}/docs` }), "/pricing", { host: www, types: ["SoftwareApplication"] });
+  const other = auditHtml(page({ canonical: `${www}/docs` }), "/pricing", {
+    host: www,
+    types: ["SoftwareApplication"],
+  });
   assert.ok(other.some((p) => p.includes(`canonical ${www}/docs is not ${www}/pricing`)));
 });
