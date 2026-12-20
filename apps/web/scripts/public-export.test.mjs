@@ -18,7 +18,9 @@ import {
 import {
   GUARD_BIN,
   checkAmounts,
+  checkCreditAmounts,
   checkPricingLinks,
+  checkRetiredClaims,
   checkRoutes,
   exportDirOf,
   guardArgs,
@@ -174,6 +176,56 @@ describe("checkRoutes", () => {
     put("fr", '<html><script>self.__next_f.push(["$L1","1,00 $"])</script><p>Version 1.2.3, 12 pages</p></html>');
     assert.deepEqual(checkAmounts(dir), []);
   });
+
+  describe("the retired claims (krizaka-internal#7446)", () => {
+    it("fails on a page or a meta tag that says data never leaves, in French or English, and names the claim", () => {
+      cleanExport();
+      put(
+        "fr",
+        '<html><head><meta name="description" content="Vos modèles : vos données ne sortent pas."></head></html>',
+      );
+      put("en", "<html><p>One Mac (Metal) — nothing left the machine</p></html>");
+      assert.deepEqual(checkRetiredClaims(dir), [
+        "retired claim on /en (never-leaves): left the machine",
+        "retired claim on /fr (never-leaves): ne sortent pas",
+      ]);
+    });
+
+    it("fails on an agent that waits for its plan to be approved, with an encoded apostrophe", () => {
+      cleanExport();
+      put("fr", "<html><li>Un agent n&#x27;agit qu&#x27;une fois son plan approuvé.</li></html>");
+      put("en", "<html><li>An agent acts only once you approve its plan.</li></html>");
+      assert.deepEqual(checkRetiredClaims(dir), [
+        "retired claim on /en (plan-approval): approve its plan",
+        "retired claim on /en (plan-approval): once you approve",
+        "retired claim on /fr (plan-approval): plan approuvé",
+      ]);
+    });
+
+    it("passes the promise that is true: you choose where it runs", () => {
+      cleanExport();
+      put("fr", "<html><p>Un modèle hébergé ne sert que si vous le branchez.</p></html>");
+      assert.deepEqual(checkRetiredClaims(dir), []);
+    });
+  });
+
+  describe("the credit amounts (krizaka-internal#7446)", () => {
+    it("fails on a credit amount, in French or English, and names the page", () => {
+      cleanExport();
+      put("fr", "<html><span>200 crédits par exécution</span></html>");
+      put("en", "<html><span>1,200</span> <span>credits per run</span></html>");
+      assert.deepEqual(checkCreditAmounts(dir), [
+        "credit amount on /en: 1,200 credits",
+        "credit amount on /fr: 200 crédits",
+      ]);
+    });
+
+    it("passes the word alone: no amount, no claim", () => {
+      cleanExport();
+      put("en", "<html><p>Credits are not sold. 12 pages.</p></html>");
+      assert.deepEqual(checkCreditAmounts(dir), []);
+    });
+  });
 });
 
 describe("exportDirOf", () => {
@@ -213,6 +265,13 @@ describe("the shared export guard", () => {
     const run = guard(inside);
     assert.equal(run.status, 1);
     assert.match(run.stdout + run.stderr, /sign-in/i);
+  });
+
+  it("is red on the product's old code name in a page's title, alt or meta (founder, 2026-12-20)", () => {
+    const old = Object.keys(org.CODE_NAMES).find((name) => org.CODE_NAMES[name] === "sovkora");
+    const page = `<html><head><title>${old}</title><meta property="og:title" content="${old}"></head><img alt="${old}"></html>`;
+    writeFileSync(join(inside, "fr/index.html"), page);
+    assert.equal(guard(inside).status, 1);
   });
 
   it("is red on a « soon » offer on the pricing page", () => {

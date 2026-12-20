@@ -1,3 +1,4 @@
+import { contactUrl } from "@/core/config/contact";
 import { CLIPS } from "@/core/clips/clips";
 import { MEDIA_REGISTRY } from "@/core/clips/media-registry";
 import { productPageWords } from "@/core/context/translations.productPage";
@@ -44,12 +45,12 @@ describe("the scenes of the page (the media registry, by role)", () => {
     "shows %s / %s recordings that may be shown",
     (locale, look) => {
       const scenes = productScenes(locale, look, productPageWords(locale).scenes);
-      expect(scenes.map((s) => s.id)).toEqual(["phone-studio", "phone-jobs"]);
+      expect(scenes.map((s) => s.id)).toEqual(["phone-jobs"]);
       for (const scene of scenes) {
         expect(blocked).not.toContain(scene.id);
         expect(scene.device).toBe("none");
         expect(scene.sources.webm).toContain(look);
-        expect(scene.width).toBe(CLIPS[scene.id as "phone-studio"].width);
+        expect(scene.width).toBe(CLIPS[scene.id as "phone-jobs"].width);
       }
     },
   );
@@ -61,13 +62,17 @@ describe("the scenes of the page (the media registry, by role)", () => {
 
 describe("the page's data", () => {
   it.each(LOCALES)("builds the %s page from the words, the registry and the template", (locale) => {
-    const data = homePageData(locale, "dark", { docs: "/docs", features: "#what" });
+    const data = homePageData(locale, "dark", { docs: "/docs", features: "#what", contact: contactUrl(locale) });
     const words = productPageWords(locale);
     expect(data.brand).toBe("sovkora");
     expect(data.hero.title).toBe(words.hero.title);
-    expect(data.hero.primary.href).toBe("/docs");
+    // The main button is « Nous contacter » / « Contact us » (founder, 2026-12-20), to Krizaka's one contact form.
+    expect(data.hero.primary).toEqual({
+      href: contactUrl(locale),
+      label: locale === "fr" ? "Nous contacter" : "Contact us",
+    });
     expect(data.hero.secondary?.href).toBe("#what");
-    expect(data.scenes?.items.length).toBe(2);
+    expect(data.scenes?.items.length).toBe(1);
     expect(data.limits?.items).toEqual(
       PRODUCT_PAGE.limits.map((id) => words.limits.items[id as keyof typeof words.limits.items]),
     );

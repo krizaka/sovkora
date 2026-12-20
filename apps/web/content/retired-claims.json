@@ -1,0 +1,37 @@
+{
+  "$comment": "Claims the public site may not make, because the product does not do them today (krizaka-internal#7446): data that never leaves (false once a hosted model is connected; the promise is « you choose where it runs »), and an agent that waits for its plan to be approved (the web plan approval is rendered nowhere). Lower-case phrases, French and English, with a plain apostrophe. Read by scripts/check-public-export.mjs on the built export and by the tests of the dev home's words.",
+  "claims": [
+    {
+      "id": "never-leaves",
+      "phrases": [
+        "nothing leaves",
+        "never leaves",
+        "never leave",
+        "does not leave",
+        "doesn't leave",
+        "left the machine",
+        "ne sortent pas",
+        "ne sort pas",
+        "ne quitte",
+        "n'a quitté",
+        "ne quittent"
+      ]
+    },
+    {
+      "id": "plan-approval",
+      "phrases": [
+        "approve its plan",
+        "approve the plan",
+        "once you approve",
+        "ask first",
+        "asks first",
+        "ask before acting",
+        "plan approuvé",
+        "approuvez son plan",
+        "une fois approuvé",
+        "demandent d'abord",
+        "demande d'abord"
+      ]
+    }
+  ]
+}

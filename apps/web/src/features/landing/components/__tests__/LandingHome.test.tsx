@@ -1,3 +1,4 @@
+import { contactUrl } from "@/core/config/contact";
 import type * as React from "react";
 import "@testing-library/jest-dom";
 import { render, screen, within } from "@testing-library/react";
@@ -53,38 +54,39 @@ describe("ProductLanding", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(h.title);
     const hero = screen.getByRole("heading", { level: 1 }).closest("header") as HTMLElement;
     const actions = within(hero).getAllByRole("link");
-    expect(actions.map((a) => a.textContent?.trim())).toEqual([translations.en.landing.cta.primary, h.secondary]);
-    expect(actions[0]).toHaveAttribute("href", "/register");
+    expect(actions.map((a) => a.textContent?.trim())).toEqual([h.contact, h.secondary]);
+    expect(h.contact).toBe("Contact us");
+    expect(actions[0]).toHaveAttribute("href", contactUrl("en"));
     expect(actions[1]).toHaveAttribute("href", "#records");
     expect(hero.querySelector("ul, [data-testid='chat-showcase']")).toBeNull();
     expect(document.body.textContent).not.toMatch(/sovereign AI platform|next-gen/i);
   });
 
-  it("shows the real product in the hero: the media the registry gives the hero, a test recording under the product's name, never a mock", () => {
+  it("shows the real product, never a mock: the records' test recording, and no blocked one (credits, the retired code name)", () => {
     renderLanding("en", <ProductLanding measured={MEASURED} />);
     const look = document.documentElement.classList.contains("light") ? "light" : "dark";
-    const clip = within(screen.getByTestId("media-home-hero")).getByTestId("clip-phone-studio") as HTMLVideoElement;
+    const clip = within(screen.getByTestId("media-home-records")).getByTestId("clip-phone-jobs") as HTMLVideoElement;
     expect(clip.muted).toBe(true);
     expect(clip.loop).toBe(true);
     expect(clip).not.toHaveAttribute("controls");
     expect(clip).toHaveAttribute(
       "poster",
-      expect.stringMatching(new RegExp(`sites/sovkora/mobile/studio-run-${look}-916-poster\\.[0-9a-f]{10}\\.webp$`)),
+      expect.stringMatching(new RegExp(`sites/sovkora/mobile/jobs-${look}-916-poster\\.[0-9a-f]{10}\\.webp$`)),
     );
-    expect(clip.querySelector("source[type='video/webm']")).toHaveAttribute(
-      "src",
-      expect.stringMatching(new RegExp(`studio-run-${look}-916\\.[0-9a-f]{10}\\.webm$`)),
-    );
-    expect(screen.getByText(translations.en.clips["phone-studio"].caption)).toBeInTheDocument();
-    // The recordings that show the retired code name on screen are never on the page (content/media-registry.json).
-    expect(document.querySelector("[data-testid='clip-take'], [data-testid='clip-phone-ask']")).toBeNull();
+    // The studio run shows credits (krizaka-internal#7446) and the others the retired code name: never on the page.
+    expect(screen.queryByTestId("media-home-hero")).toBeNull();
+    expect(
+      document.querySelector(
+        "[data-testid='clip-phone-studio'], [data-testid='clip-take'], [data-testid='clip-phone-ask']",
+      ),
+    ).toBeNull();
   });
 
   it("follows the language: the French page describes its recording in French", () => {
     renderLanding("fr", <ProductLanding measured={MEASURED} />);
-    expect(screen.getByTestId("clip-phone-studio")).toHaveAttribute(
+    expect(screen.getByTestId("clip-phone-jobs")).toHaveAttribute(
       "aria-label",
-      translations.fr.clips["phone-studio"].alt,
+      translations.fr.clips["phone-jobs"].alt,
     );
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(translations.fr.landing.hero.title);
   });
@@ -180,12 +182,12 @@ describe("ProductLanding while sign-in and sign-up are closed (the default)", ()
     signIn.forEach((a) => expect(a).toHaveAttribute("href", "/login"));
   });
 
-  it("offers the documentation as the one action, and the recorded runs as the quiet one", () => {
-    renderLanding("en", <ProductLanding measured={MEASURED} />, CLOSED);
+  it("offers « Nous contacter » as the one action (founder, 2026-12-20), and the recorded runs as the quiet one", () => {
+    renderLanding("fr", <ProductLanding measured={MEASURED} />, CLOSED);
     const hero = screen.getByRole("heading", { level: 1 }).closest("header") as HTMLElement;
     const [primary, secondary] = within(hero).getAllByRole("link");
-    expect(primary).toHaveTextContent(translations.en.landing.closed.heroPrimary);
-    expect(primary).toHaveAttribute("href", "/docs");
+    expect(primary).toHaveTextContent("Nous contacter");
+    expect(primary).toHaveAttribute("href", contactUrl("fr"));
     expect(secondary).toHaveAttribute("href", "#records");
   });
 

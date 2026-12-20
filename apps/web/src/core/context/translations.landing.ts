@@ -40,6 +40,7 @@ const WORDS = {
       "Chat, documents, images and video, with the models you choose. With a local model, the work is done on your machine; a hosted model is used only if you connect it, and your requests then go to its provider.",
       "Clavardage, documents, images et vidéo, avec les modèles que vous choisissez. Avec un modèle local, le travail se fait sur votre machine ; un modèle hébergé ne sert que si vous le branchez, et vos requêtes partent alors chez son fournisseur.",
     ),
+    contact: w("Contact us", "Nous contacter"),
     secondary: w("See it run", "Le voir tourner"),
     visualLabel: w("{brand} · chat", "{brand} · chat"),
   },
@@ -80,10 +81,13 @@ const WORDS = {
         ),
       },
       home: {
-        title: w("Chat and agents that ask first", "Un chat et des agents qui demandent d'abord"),
+        title: w(
+          "Chat and agents, with the models you choose",
+          "Un chat et des agents, avec les modèles que vous choisissez",
+        ),
         text: w(
-          "Models run on your machines; a hosted one only if you connect it. An agent shows its plan and acts once you approve it.",
-          "Les modèles tournent sur vos machines ; un modèle hébergé seulement si vous en branchez un. Un agent montre son plan et n'agit qu'une fois approuvé.",
+          "Models run on your machines; a hosted one only if you connect it.",
+          "Les modèles tournent sur vos machines ; un modèle hébergé seulement si vous en branchez un.",
         ),
       },
     },
@@ -123,11 +127,8 @@ const WORDS = {
       },
       agents: {
         tag: w("Agents · tools", "Agents · outils"),
-        title: w("Agents that use tools and ask first", "Des agents qui utilisent des outils et demandent d'abord"),
-        text: w(
-          "An agent shows its plan and acts only once you approve it.",
-          "Un agent montre son plan et n'agit qu'une fois approuvé.",
-        ),
+        title: w("Agents that use tools", "Des agents qui utilisent des outils"),
+        text: w("An agent can call the tools you connect.", "Un agent peut appeler les outils que vous branchez."),
       },
       studios: {
         tag: w("Studios", "Studios"),
@@ -211,9 +212,9 @@ const WORDS = {
     prompt: w("A winter night in Montréal", "Une nuit d'hiver à Montréal"),
     alt: w("{title}, by {model}", "{title}, par {model}"),
     where: w("Ran on", "Exécuté sur"),
-    onMac: w("One Mac (Metal) — nothing left the machine", "Un seul Mac (Metal) — rien n'a quitté la machine"),
+    onMac: w("One Mac (Metal)", "Un seul Mac (Metal)"),
     onHosted: w("DigitalOcean serverless inference", "Inférence serverless de DigitalOcean"),
-    noCost: w("None — your own machine", "Aucun — votre propre machine"),
+    noCost: w("None — no hosted provider", "Aucun — pas de fournisseur hébergé"),
     imageCost: w("${cost} an image", "{cost} $ l'image"),
     time: w("Time", "Durée"),
     timeValue: w("{seconds} s, from the command to the file", "{seconds} s, de la commande au fichier"),
@@ -248,7 +249,6 @@ const WORDS = {
     docs: w("Read the documentation", "Lire la documentation"),
     contact: w("Talk to us", "Nous parler"),
     home: w("Back to the home page", "Retour à l'accueil"),
-    heroPrimary: w("Read the documentation", "Lire la documentation"),
     signInBanner: w(
       "Sign-in opens when {brand}'s dev services run.",
       "La connexion s'ouvre quand les services de développement de {brand} tournent.",

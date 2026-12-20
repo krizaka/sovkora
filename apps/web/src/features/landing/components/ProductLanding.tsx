@@ -7,6 +7,7 @@ import { Button } from "@krizaka/ui/button";
 import { LandingPage as LandingTemplate } from "@krizaka/ui/landing-page";
 import { NumberTicker } from "@krizaka/ui/number-ticker";
 import { publicBuild } from "@/core/config/build-target";
+import { contactUrl } from "@/core/config/contact";
 import { useTranslation } from "@/core/context/LocaleContext";
 import { LandingFooter } from "@/features/landing/components/LandingFooter";
 import { LandingNav } from "@/features/landing/components/LandingNav";
@@ -16,7 +17,6 @@ import { LandingFilm } from "@/features/landing/components/LandingFilm";
 import { StudioOutputs } from "@/features/landing/components/StudioOutputs";
 import { NO_FILM_FACTS, type FilmFacts } from "@/features/landing/utils/film-records";
 import { LandingRecords } from "@/features/landing/components/LandingRecords";
-import { useEntries } from "@/features/landing/components/useEntries";
 import type { LandingDictionary } from "@/core/context/translations.landing.types";
 import type { MeasuredRuns } from "@/features/landing/utils/measured-runs";
 import "@/features/landing/landing.css";
@@ -53,8 +53,6 @@ export function ProductLanding({
   const { t, locale } = useTranslation();
   const h = t.landing.hero;
   const f = t.landing.features;
-  const entries = useEntries();
-  const primary = entries.primary(t.landing.cta.primary);
 
   return (
     <>
@@ -69,8 +67,9 @@ export function ProductLanding({
           actions={
             <>
               <Button asChild variant="primary" size="lg" className="w-full sm:w-auto">
-                <Link href={primary.href}>
-                  {primary.label}
+                {/* The main button (founder, 2026-12-20): Krizaka's one contact form, in the page's language. */}
+                <Link href={contactUrl(locale)}>
+                  {h.contact}
                   <ForwardIcon size={16} strokeWidth={2.25} />
                 </Link>
               </Button>

@@ -84,6 +84,8 @@ export function productScenes(
 export interface ProductPageLinks {
   docs: string;
   features: string;
+  /** Krizaka's one contact form (`contactUrl`): the main button (founder, 2026-12-20). */
+  contact: string;
 }
 
 /**
@@ -98,7 +100,7 @@ export function homePageData(locale: Locale, look: Look, links: ProductPageLinks
     hero: {
       title: w.hero.title,
       lead: w.hero.lead,
-      primary: { href: links.docs, label: w.hero.primary },
+      primary: { href: links.contact, label: w.hero.contact },
       secondary: { href: links.features, label: w.hero.secondary },
       ...(scenes[0] && { backdrop: scenes[0].poster }),
     },
