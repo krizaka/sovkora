@@ -128,7 +128,8 @@ public final class RuleBasedPersonalInformationMaskerAdapter implements Personal
     int remainder = 0;
     for (int i = 0; i < rearranged.length(); i++) {
       int value = Character.digit(rearranged.charAt(i), 36);
-      remainder = (value > 9) ? ((remainder * 100 + value) % 97) : ((remainder * 10 + value) % 97);
+      int scale = value > 9 ? 100 : 10;
+      remainder = ((remainder * scale) + value) % 97;
     }
     return remainder == 1;
   }
@@ -146,7 +147,7 @@ public final class RuleBasedPersonalInformationMaskerAdapter implements Personal
     int i = 0;
     while (i < groups.size()) {
       int matchedTo = matchWindowAt(text, groups, i, spans);
-      i = (matchedTo < 0) ? (i + 1) : (matchedTo + 1);
+      i = Math.max(matchedTo, i) + 1;
     }
   }
 
