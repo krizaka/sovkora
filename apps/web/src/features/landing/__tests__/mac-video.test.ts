@@ -31,7 +31,7 @@ describe("the Mac app's film on the Download page (krizaka-internal#230)", () =>
   });
 
   it("is held off every page while its recording shows the old name, the other videos kept (founder, 2026-12-20)", () => {
-    expect(HELD_VIDEOS["mac-control-panel"]).toMatch(/orazaka/);
+    expect(HELD_VIDEOS["mac-control-panel"]).toMatch(/old code name/);
     expect(macVideo([mac])).toBeUndefined();
     expect(macVideo()).toBeUndefined();
     expect(APP_VIDEOS.filter((v) => v.platform === "web").map(videoId)).toEqual(["web-chat", "web-studio"]);

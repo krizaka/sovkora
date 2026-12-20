@@ -18,6 +18,7 @@ import {
 import {
   GUARD_BIN,
   checkAmounts,
+  OLD_NAME,
   checkOldName,
   oldNameMediaUrls,
   checkCreditAmounts,
@@ -180,18 +181,19 @@ describe("checkRoutes", () => {
   });
 
   describe("the old name (founder, 2026-12-20)", () => {
-    it("fails on « orazaka » in a page's text, title, alt, meta, JSON-LD or a file name, and names the page", () => {
+    it("fails on the old name in a page's text, title, alt, meta, JSON-LD or a file name, and names the page", () => {
       cleanExport();
-      put("fr", '<html><head><title>Orazaka</title><meta property="og:title" content="orazaka"></head></html>');
-      put("en", '<html><img alt="the Orazaka app"><a href="/files/orazaka-setup.dmg" download>Get it</a></html>');
-      put("en/docs", '<html><script type="application/ld+json">{"name":"Orazaka"}</script></html>');
+      const Name = OLD_NAME[0].toUpperCase() + OLD_NAME.slice(1);
+      put("fr", `<html><head><title>${Name}</title><meta property="og:title" content="${OLD_NAME}"></head></html>`);
+      put("en", `<html><img alt="the ${Name} app"><a href="/files/${OLD_NAME}-setup.dmg" download>Get it</a></html>`);
+      put("en/docs", `<html><script type="application/ld+json">{"name":"${Name}"}</script></html>`);
       assert.deepEqual(checkOldName(dir), ["old name on /en/docs: 1", "old name on /en: 2", "old name on /fr: 2"]);
     });
 
     it("leaves out code comments and the media URLs that a separate ticket moves, and counts those URLs", () => {
       cleanExport();
-      const media = "https://krizaka-assets.b-cdn.net/sites/orazaka/compare/a--b.0123456789.webp";
-      put("fr", `<html><!-- built from orazaka-web --><img src="${media}" alt="Une image"><p>${media}</p></html>`);
+      const media = `https://krizaka-assets.b-cdn.net/sites/${OLD_NAME}/compare/a--b.0123456789.webp`;
+      put("fr", `<html><!-- built from ${OLD_NAME}-web --><img src="${media}" alt="Une image"><p>${media}</p></html>`);
       assert.deepEqual(checkOldName(dir), []);
       assert.equal(oldNameMediaUrls(dir), 2);
     });

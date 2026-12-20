@@ -219,9 +219,13 @@ export function checkCreditAmounts(dir) {
 }
 
 /** The product's old name (founder, 2026-12-20): never shown to a visitor of the public pages. */
-const OLD_NAME = "orazaka";
+const ORG = await import("@krizaka/org");
+export const OLD_NAME = Object.keys(ORG.CODE_NAMES).find((name) => ORG.CODE_NAMES[name] === "sovkora");
+if (!OLD_NAME) {
+  throw new Error("sovkora has no code name in @krizaka/org");
+}
 /** The media files still stored under the old name on the CDN: a separate ticket moves them, this check leaves them out. */
-const OLD_NAME_MEDIA = "krizaka-assets.b-cdn.net/sites/orazaka/";
+const OLD_NAME_MEDIA = `krizaka-assets.b-cdn.net/sites/${OLD_NAME}/`;
 
 /** A page without its HTML comments: the build's comments are code, not what a visitor reads. */
 function withoutComments(html) {
@@ -306,9 +310,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(1);
   }
   process.stdout.write(`old-name media URLs left for their own ticket: ${oldNameMediaUrls(dir)}\n`);
-  const org = await import("@krizaka/org");
   // The bin reads a folder inside its working directory: the app.
-  const run = spawnSync(process.execPath, [GUARD_BIN, ...guardArgs(relative(appDir, dir), org)], {
+  const run = spawnSync(process.execPath, [GUARD_BIN, ...guardArgs(relative(appDir, dir), ORG)], {
     cwd: appDir,
     stdio: "inherit",
   });

@@ -38,7 +38,7 @@ export const staleVideos = (now: Date, videos: readonly AppVideo[] = APP_VIDEOS)
  */
 export const HELD_VIDEOS: Readonly<Record<string, string>> = {
   "mac-control-panel":
-    "The recording shows the old name « orazaka » in its pixels (founder, 2026-12-20): to record again.",
+    "The recording shows the product's old code name in its pixels (founder, 2026-12-20): to record again.",
 };
 
 const isShown = (v: Pick<AppVideo, "platform" | "flow">): boolean => HELD_VIDEOS[videoId(v)] === undefined;
