@@ -86,22 +86,14 @@ class ClosedLoopFailClosedGuardTest {
   @Test
   @DisplayName("a streamed answer that fails Tier A is stopped before the stream ends")
   void streamedTierAFailureIsStopped() {
-    Flux<InternalChatResponse> stream = streamOf(deterministicTiers(), "{inva", "lid");
-
-    var collectedStream = stream.collectList();
-    assertThatThrownBy(collectedStream::block).isInstanceOf(PipelineShortCircuitException.class);
-    verify(events, never()).publish(any(ChatCompletedEvent.class));
+    assertStoppedWithoutCompletion(streamOf(deterministicTiers(), "{inva", "lid"));
   }
 
   @Test
   @DisplayName("a streamed answer that fails Tier B is stopped before the stream ends")
   void streamedTierBFailureIsStopped() {
-    Flux<InternalChatResponse> stream =
-        streamOf(deterministicTiers(), "Here:\n```json\n{oops\n", "```\n", "and more text");
-
-    var collectedStream = stream.collectList();
-    assertThatThrownBy(collectedStream::block).isInstanceOf(PipelineShortCircuitException.class);
-    verify(events, never()).publish(any(ChatCompletedEvent.class));
+    assertStoppedWithoutCompletion(
+        streamOf(deterministicTiers(), "Here:\n```json\n{oops\n", "```\n", "and more text"));
   }
 
   @Test
@@ -151,8 +143,7 @@ class ClosedLoopFailClosedGuardTest {
     Flux<InternalChatResponse> stream =
         streamOf(deterministicTiers(), "```json\n{oops\n```\n", "more").doOnNext(seen::add);
 
-    var collectedStream = stream.collectList();
-    assertThatThrownBy(collectedStream::block).isInstanceOf(PipelineShortCircuitException.class);
+    assertShortCircuits(stream);
     assertThat(seen).isEmpty();
   }
 
@@ -241,5 +232,15 @@ class ClosedLoopFailClosedGuardTest {
         .isInstanceOf(PipelineShortCircuitException.class)
         .extracting(e -> ((PipelineShortCircuitException) e).reason())
         .isEqualTo("control_escalation");
+  }
+
+  private void assertStoppedWithoutCompletion(Flux<InternalChatResponse> stream) {
+    assertShortCircuits(stream);
+    verify(events, never()).publish(any(ChatCompletedEvent.class));
+  }
+
+  private static void assertShortCircuits(Flux<InternalChatResponse> stream) {
+    var collectedStream = stream.collectList();
+    assertThatThrownBy(collectedStream::block).isInstanceOf(PipelineShortCircuitException.class);
   }
 }
