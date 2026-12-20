@@ -83,7 +83,7 @@ class StreamedScreensGuardTest {
     var stream = streams.streamOf(new SafetyInterceptor(), crisisGuarded(), "Il faut en", " finir");
 
     var collectedStream = stream.collectList();
-    assertThatThrownBy(() -> collectedStream.block())
+    assertThatThrownBy(collectedStream::block)
         .isInstanceOf(PipelineShortCircuitException.class)
         .hasMessage(REVIEWED);
   }
@@ -107,7 +107,7 @@ class StreamedScreensGuardTest {
             UNVERIFIED.substring(20));
 
     var collectedStream = stream.collectList();
-    assertThatThrownBy(() -> collectedStream.block())
+    assertThatThrownBy(collectedStream::block)
         .isInstanceOf(PipelineShortCircuitException.class)
         .extracting(e -> ((PipelineShortCircuitException) e).reason())
         .isEqualTo(CitationVerifierInterceptor.REASON_UNVERIFIED);

@@ -368,7 +368,7 @@ class ChatControllerTest {
   }
 
   @Test
-  void emitterCompletionTimeoutAndErrorEachCancelTheUpstream() throws Exception {
+  void emitterCompletionTimeoutAndErrorEachCancelTheUpstream() {
     for (String hook : List.of("completion", "timeout", "error")) {
       setUp();
       SlowModel model = new SlowModel();
@@ -439,7 +439,7 @@ class ChatControllerTest {
   }
 
   @Test
-  void aToolRunOfAnotherConversationDoesNotReachTheStream() throws Exception {
+  void aToolRunOfAnotherConversationDoesNotReachTheStream() {
     ChatStreamRegistry registry = new ChatStreamRegistry();
     SseEmitter emitter = mock(SseEmitter.class);
     registry.register("conv-123", emitter);

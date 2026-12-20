@@ -316,7 +316,7 @@ class LawWatchServiceTest {
 
     var watcher = watcher();
 
-    assertThatThrownBy(() -> watcher.run())
+    assertThatThrownBy(watcher::run)
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("no law source serves FR");
   }

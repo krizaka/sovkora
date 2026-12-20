@@ -76,8 +76,7 @@ class ImageReferenceInputsTest {
     String uploadDir = uploads.toString();
     ImageReferenceInputs.DurableOutput noOutput = id -> java.util.Optional.empty();
 
-    assertThatThrownBy(
-            () -> duckInputs.load(uploadDir, "user-1", Files::readAllBytes, noOutput))
+    assertThatThrownBy(() -> duckInputs.load(uploadDir, "user-1", Files::readAllBytes, noOutput))
         .hasMessageContaining("is not among your files");
   }
 
@@ -91,8 +90,7 @@ class ImageReferenceInputsTest {
     String uploadDir = uploads.toString();
     ImageReferenceInputs.DurableOutput noOutput = id -> java.util.Optional.empty();
 
-    assertThatThrownBy(
-            () -> owlInputs.load(uploadDir, "user-1", Files::readAllBytes, noOutput))
+    assertThatThrownBy(() -> owlInputs.load(uploadDir, "user-1", Files::readAllBytes, noOutput))
         .hasMessageContaining("PNG, JPEG or WebP");
     assertThat(ImageReferenceInputs.mediaType(new byte[] {(byte) 0xFF, (byte) 0xD8, 0}))
         .isEqualTo("image/jpeg");

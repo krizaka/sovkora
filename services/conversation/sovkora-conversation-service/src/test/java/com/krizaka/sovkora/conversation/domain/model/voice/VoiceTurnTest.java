@@ -49,10 +49,8 @@ class VoiceTurnTest {
     VoiceTurn turn = new VoiceTurn("c", "fr", null, "je veux en finir", null, null, null);
 
     assertThat(turn.toString()).doesNotContain("finir");
-    assertThat(turn)
-        .isEqualTo(new VoiceTurn("c", "fr", null, "je veux en finir", null, null, null));
-    assertThat(turn.hashCode())
-        .isEqualTo(new VoiceTurn("c", "fr", null, "je veux en finir", null, null, null).hashCode());
+    var same = new VoiceTurn("c", "fr", null, "je veux en finir", null, null, null);
+    assertThat(turn).isEqualTo(same).hasSameHashCodeAs(same);
   }
 
   @Test
