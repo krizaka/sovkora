@@ -18,9 +18,6 @@ import {
 import {
   GUARD_BIN,
   checkAmounts,
-  OLD_NAME,
-  checkOldName,
-  oldNameMediaUrls,
   checkCreditAmounts,
   checkPricingLinks,
   checkRetiredClaims,
@@ -180,25 +177,6 @@ describe("checkRoutes", () => {
     assert.deepEqual(checkAmounts(dir), []);
   });
 
-  describe("the old name (founder, 2026-12-20)", () => {
-    it("fails on the old name in a page's text, title, alt, meta, JSON-LD or a file name, and names the page", () => {
-      cleanExport();
-      const Name = OLD_NAME[0].toUpperCase() + OLD_NAME.slice(1);
-      put("fr", `<html><head><title>${Name}</title><meta property="og:title" content="${OLD_NAME}"></head></html>`);
-      put("en", `<html><img alt="the ${Name} app"><a href="/files/${OLD_NAME}-setup.dmg" download>Get it</a></html>`);
-      put("en/docs", `<html><script type="application/ld+json">{"name":"${Name}"}</script></html>`);
-      assert.deepEqual(checkOldName(dir), ["old name on /en/docs: 1", "old name on /en: 2", "old name on /fr: 2"]);
-    });
-
-    it("leaves out code comments and the media URLs that a separate ticket moves, and counts those URLs", () => {
-      cleanExport();
-      const media = `https://krizaka-assets.b-cdn.net/sites/${OLD_NAME}/compare/a--b.0123456789.webp`;
-      put("fr", `<html><!-- built from ${OLD_NAME}-web --><img src="${media}" alt="Une image"><p>${media}</p></html>`);
-      assert.deepEqual(checkOldName(dir), []);
-      assert.equal(oldNameMediaUrls(dir), 2);
-    });
-  });
-
   describe("the retired claims (krizaka-internal#7446)", () => {
     it("fails on a page or a meta tag that says data never leaves, in French or English, and names the claim", () => {
       cleanExport();
@@ -287,6 +265,13 @@ describe("the shared export guard", () => {
     const run = guard(inside);
     assert.equal(run.status, 1);
     assert.match(run.stdout + run.stderr, /sign-in/i);
+  });
+
+  it("is red on the product's old code name in a page's title, alt or meta (founder, 2026-12-20)", () => {
+    const old = Object.keys(org.CODE_NAMES).find((name) => org.CODE_NAMES[name] === "sovkora");
+    const page = `<html><head><title>${old}</title><meta property="og:title" content="${old}"></head><img alt="${old}"></html>`;
+    writeFileSync(join(inside, "fr/index.html"), page);
+    assert.equal(guard(inside).status, 1);
   });
 
   it("is red on a « soon » offer on the pricing page", () => {

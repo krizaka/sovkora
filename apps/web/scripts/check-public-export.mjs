@@ -218,49 +218,6 @@ export function checkCreditAmounts(dir) {
   return problems.sort();
 }
 
-/** The product's old name (founder, 2026-12-20): never shown to a visitor of the public pages. */
-const ORG = await import("@krizaka/org");
-export const OLD_NAME = Object.keys(ORG.CODE_NAMES).find((name) => ORG.CODE_NAMES[name] === "sovkora");
-if (!OLD_NAME) {
-  throw new Error("sovkora has no code name in @krizaka/org");
-}
-/** The media files still stored under the old name on the CDN: a separate ticket moves them, this check leaves them out. */
-const OLD_NAME_MEDIA = `krizaka-assets.b-cdn.net/sites/${OLD_NAME}/`;
-
-/** A page without its HTML comments: the build's comments are code, not what a visitor reads. */
-function withoutComments(html) {
-  return html
-    .split("<!--")
-    .map((part, at) => (at === 0 || !part.includes("-->") ? part : part.slice(part.indexOf("-->") + 3)))
-    .join(" ");
-}
-
-/** How many times `needle` occurs in `text`. */
-const occurrences = (text, needle) => text.split(needle).length - 1;
-
-/** The page, lower-cased, without its comments and with each old-name media URL cut at its prefix. */
-const oldNameView = (html) => withoutComments(html).toLowerCase().replaceAll(OLD_NAME_MEDIA, "");
-
-/** The pages that show the old name anywhere a visitor can read it (text, title, alt, meta, JSON-LD, a file name): a count per page. */
-export function checkOldName(dir) {
-  const problems = [];
-  for (const file of htmlPages(dir)) {
-    const count = occurrences(oldNameView(readFileSync(file, "utf8")), OLD_NAME);
-    if (count > 0) {
-      problems.push(`old name on ${pageName(dir, file)}: ${count}`);
-    }
-  }
-  return problems.sort();
-}
-
-/** How many old-name media URLs the pages carry (out of scope here: reported, not refused). */
-export function oldNameMediaUrls(dir) {
-  return htmlPages(dir).reduce(
-    (sum, file) => sum + occurrences(readFileSync(file, "utf8").toLowerCase(), OLD_NAME_MEDIA),
-    0,
-  );
-}
-
 /** The export folder named on the command line, bounded to the app: a path that leaves it is refused, never read. */
 export function exportDirOf(arg, appDir) {
   const dir = resolve(appDir, arg ?? "out-public");
@@ -309,9 +266,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.error(problems.map((p) => `✗ ${p}`).join("\n"));
     process.exit(1);
   }
-  process.stdout.write(`old-name media URLs left for their own ticket: ${oldNameMediaUrls(dir)}\n`);
+  const org = await import("@krizaka/org");
   // The bin reads a folder inside its working directory: the app.
-  const run = spawnSync(process.execPath, [GUARD_BIN, ...guardArgs(relative(appDir, dir), ORG)], {
+  const run = spawnSync(process.execPath, [GUARD_BIN, ...guardArgs(relative(appDir, dir), org)], {
     cwd: appDir,
     stdio: "inherit",
   });
