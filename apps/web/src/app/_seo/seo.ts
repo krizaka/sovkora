@@ -128,30 +128,30 @@ export function siteJsonLd(origin: string = SITE_URL) {
 
 // A deployed product is independent: llms.txt names its publisher and nothing else of the family — no other product.
 const familySection = () =>
-  `## Publisher\n\n- [Krizaka](${KRIZAKA_URL}): the company that publishes Sovkora, a software studio in Montréal\n\nSitemap: ${SITE_URL}/sitemap.xml\n`;
+  `## Publisher\n\n- [Krizaka](${KRIZAKA_URL}): the company that publishes Sovkora, a software studio in Montréal\n\nSitemap: ${WWW_URL}/sitemap.xml\n`;
 
 export function llmsText(): string {
-  const docs = listPages().map((d) => `- [${d.title}](${SITE_URL}/docs/${d.slug}): ${d.intro}`);
+  const docs = listPages().map((d) => `- [${d.title}](${WWW_URL}/docs/${d.slug}): ${d.intro}`);
   return `# ${SITE_NAME}
 
 > ${SITE_DESCRIPTION} A product of Krizaka (Montréal), source available under FSL-1.1-ALv2 ([licence](${LICENSE_URL})). Sign-in is closed on this development site.
 
 ## Key pages
 
-- [Home](${SITE_URL}/): what Sovkora is
-- [Mobile app](${SITE_URL}/docs/mobile): recordings and screenshots of the iOS and Android app
-- [Sovkora for Mac](${SITE_URL}/desktop): the Sovkora Desktop test build for Apple Silicon — what it does today, requirements, download
-- [Pricing and editions](${SITE_URL}/pricing): Community (the platform you run yourself, runs today), Business (soon), and Krizaka's Enterprise offer for anything custom
-- [Source code](${SITE_URL}/open-source): the public repositories, the FSL-1.1-ALv2 licence line, self-hosting and how to contribute
-- [Packs](${SITE_URL}/docs/packs): the catalogue of installable offers, what each pack adds to the Studios, and how to write one
-- [Models](${SITE_URL}/docs/models): the models Sovkora supports — what each does, where it runs, its licence and context window
+- [Home](${WWW_URL}/): what Sovkora is
+- [Mobile app](${WWW_URL}/docs/mobile): recordings and screenshots of the iOS and Android app
+- [Sovkora for Mac](${WWW_URL}/desktop): the Sovkora Desktop test build for Apple Silicon — what it does today, requirements, download
+- [Pricing and editions](${WWW_URL}/pricing): Community (the platform you run yourself, runs today), Business (soon), and Krizaka's Enterprise offer for anything custom
+- [Source code](${WWW_URL}/open-source): the public repositories, the FSL-1.1-ALv2 licence line, self-hosting and how to contribute
+- [Packs](${WWW_URL}/docs/packs): the catalogue of installable offers, what each pack adds to the Studios, and how to write one
+- [Models](${WWW_URL}/docs/models): the models Sovkora supports — what each does, where it runs, its licence and context window
 - [Talk to the team](${KRIZAKA_URL}/en/contact?topic=sovkora): the contact form lives on krizaka.com
 
 ## Documentation
 
-- [Documentation hub](${SITE_URL}/docs): architecture, packs and Studios, the API, administration, the CLI
+- [Documentation hub](${WWW_URL}/docs): architecture, packs and Studios, the API, administration, the CLI
 ${docs.join("\n")}
-- Full text of the documentation: ${SITE_URL}/llms-full.txt
+- Full text of the documentation: ${WWW_URL}/llms-full.txt
 
 ## Source
 
@@ -162,7 +162,7 @@ ${familySection()}`;
 
 export function llmsFullText(): string {
   const docs = listPages().map(
-    (d) => `\n---\n\n# ${d.title}\n\nURL: ${SITE_URL}/docs/${d.slug}\n\n${plainDoc(d.slug) ?? d.intro}\n`,
+    (d) => `\n---\n\n# ${d.title}\n\nURL: ${WWW_URL}/docs/${d.slug}\n\n${plainDoc(d.slug) ?? d.intro}\n`,
   );
   return `${llmsText().replace(/\n## Publisher[\s\S]*$/, "")}\n## Documentation (full text)\n${docs.join("")}\n---\n\n${familySection()}`;
 }

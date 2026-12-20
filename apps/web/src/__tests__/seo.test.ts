@@ -15,6 +15,7 @@ import {
   ORG_ID,
   publicPaths,
   SITE_URL,
+  WWW_URL,
   siteJsonLd,
 } from "@/app/_seo/seo";
 // eslint-disable-next-line no-restricted-imports -- the shared family guard lives in scripts/, outside src/
@@ -51,10 +52,15 @@ describe("search engines and AI assistants (the Krizaka family contract)", () =>
     expect(entries.map((e) => e.url)).toContain(`${SITE_URL}/docs/models`);
   });
 
-  it("llms.txt and llms-full.txt follow llmstxt.org, name this host and link the publisher", () => {
-    expect(auditLlms(llmsText(), { host: SITE_URL })).toEqual([]);
-    expect(auditLlms(llmsFullText(), { host: SITE_URL, full: true })).toEqual([]);
-    expect(llmsText()).toContain(`[Models](${SITE_URL}/docs/models)`);
+  it("llms.txt addresses are on the public origin, never the dev host", () => {
+    expect(llmsText()).not.toContain(SITE_URL);
+    expect(llmsFullText()).not.toContain(SITE_URL);
+  });
+
+  it("llms.txt and llms-full.txt follow llmstxt.org, name the public origin and link the publisher", () => {
+    expect(auditLlms(llmsText(), { host: WWW_URL })).toEqual([]);
+    expect(auditLlms(llmsFullText(), { host: WWW_URL, full: true })).toEqual([]);
+    expect(llmsText()).toContain(`[Models](${WWW_URL}/docs/models)`);
     expect(llmsFullText().length).toBeGreaterThan(llmsText().length * 5);
   });
 

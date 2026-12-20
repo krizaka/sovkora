@@ -36,7 +36,7 @@ test("APP_ENV must equal the target", () => {
 test("only the 8 product databases: excluded and foreign ones are refused before connecting", () => {
   for (const db of EXCLUDED_DATABASES) assert.match(refusals({ ...ok, databases: [db] }).join(), /never reset/);
   assert.match(refusals({ ...ok, databases: ["yomizaka_db"] }).join(), /not a database of orazaka/);
-  assert.match(refusals({ ...ok, product: "orochia" }).join(), /unknown product/);
+  assert.match(refusals({ ...ok, product: "not-a-product" }).join(), /unknown product/);
   assert.equal(databasesOf("all").length, 8);
   assert.ok(!databasesOf("all").some((d) => EXCLUDED_DATABASES.includes(d)));
 });

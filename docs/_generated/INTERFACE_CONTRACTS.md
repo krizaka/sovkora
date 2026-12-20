@@ -53,6 +53,7 @@ generated: true
 - `ModelCatalogProvider`
 - `ModelEndpointResolver`
 - `OutputJudge`
+- `PersonalInformationMasker`
 - `PipelineConfigProvider`
 - `PlatformMcpServerProvider`
 - `PlatformToolConfigProvider`
