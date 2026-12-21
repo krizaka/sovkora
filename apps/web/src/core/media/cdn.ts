@@ -18,7 +18,7 @@ export const MEDIA_CDN_URL = withoutTrailingSlashes(
 
 const FILES: Record<string, string> = data.files;
 
-/** `sites/orazaka/mobile/clip-ask.mp4` → `https://…/sites/orazaka/mobile/clip-ask.<hash>.mp4`; throws on an unknown file. */
+/** `sites/sovkora/mobile/clip-ask.mp4` → `https://…/sites/sovkora/mobile/clip-ask.<hash>.mp4`; throws on an unknown file. */
 export function mediaUrl(path: string): string {
   const hash = FILES[path];
   if (!hash) throw new Error(`${path} is not a known CDN file`);
@@ -28,7 +28,7 @@ export function mediaUrl(path: string): string {
 
 export const hasMedia = (path: string): boolean => path in FILES;
 
-/** Every file the manifest knows under a prefix, sorted: what a page lists when it is data-driven (`sites/orazaka/video/`). */
+/** Every file the manifest knows under a prefix, sorted: what a page lists when it is data-driven (`sites/sovkora/video/`). */
 export const mediaPaths = (prefix: string): string[] =>
   Object.keys(FILES)
     .filter((path) => path.startsWith(prefix))

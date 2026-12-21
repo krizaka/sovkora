@@ -1,7 +1,7 @@
 /**
  * @file model-compare.ts
  * @description "Compare models": one prompt per inspiration, the same for every model, each image an Sovkora run of the image-generation
- * Studio on dev.sovkora.com. The LIST of images is the media manifest (`sites/orazaka/compare/<inspiration>--<model>.webp`) — nothing
+ * Studio on dev.sovkora.com. The LIST of images is the media manifest (`sites/sovkora/compare/<inspiration>--<model>.webp`) — nothing
  * here lists a file; `model-compare.results.json` (a table, no logic) holds what each run recorded (run id, time, size), keyed by the file. A published image without its record,
  * or one whose inspiration or model is unknown, fails the build. Words: `t.gallery`.
  */
@@ -118,10 +118,10 @@ export interface CompareImage extends CompareRecord {
 
 // Each name is dash-joined runs of [a-z0-9], so the `--` between the two names cannot be read two ways (linear match).
 const NAME = "([a-z0-9]+(?:-[a-z0-9]+)*)";
-export const COMPARE_FILE = new RegExp(String.raw`^sites/orazaka/compare/${NAME}--${NAME}\.webp$`);
+export const COMPARE_FILE = new RegExp(String.raw`^sites/sovkora/compare/${NAME}--${NAME}\.webp$`);
 
 function discover(): CompareImage[] {
-  const found = mediaPaths("sites/orazaka/compare/")
+  const found = mediaPaths("sites/sovkora/compare/")
     .map((path) => COMPARE_FILE.exec(path))
     .filter((match): match is RegExpExecArray => match !== null)
     .map((match) => {

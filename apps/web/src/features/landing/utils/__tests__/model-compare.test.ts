@@ -10,7 +10,7 @@ import {
 
 describe("Compare models", () => {
   it("lists every image the media manifest publishes — no hand list — each with the record of its run", () => {
-    const published = mediaPaths("sites/orazaka/compare/");
+    const published = mediaPaths("sites/sovkora/compare/");
     expect(published.length).toBeGreaterThanOrEqual(12);
     expect(COMPARE_IMAGES.map((image) => `${image.stem}.webp`).sort()).toEqual(published);
     for (const image of COMPARE_IMAGES) {
