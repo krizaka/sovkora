@@ -34,21 +34,11 @@ class VoiceTurnTest {
   @Test
   @DisplayName("The recording and the context are bounded")
   void bounds() {
-    assertThatThrownBy(
-            () ->
-                new VoiceTurn(
-                    "c", "fr", new byte[VoiceTurn.MAX_AUDIO_BYTES + 1], null, null, null, null))
+    byte[] tooLongAudio = new byte[VoiceTurn.MAX_AUDIO_BYTES + 1];
+    String tooLongContext = "a".repeat(VoiceTurn.MAX_CONTEXT_CHARACTERS + 1);
+    assertThatThrownBy(() -> new VoiceTurn("c", "fr", tooLongAudio, null, null, null, null))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(
-            () ->
-                new VoiceTurn(
-                    "c",
-                    "fr",
-                    null,
-                    "x",
-                    null,
-                    null,
-                    "a".repeat(VoiceTurn.MAX_CONTEXT_CHARACTERS + 1)))
+    assertThatThrownBy(() -> new VoiceTurn("c", "fr", null, "x", null, null, tooLongContext))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("2 000 tokens");
   }
@@ -59,10 +49,8 @@ class VoiceTurnTest {
     VoiceTurn turn = new VoiceTurn("c", "fr", null, "je veux en finir", null, null, null);
 
     assertThat(turn.toString()).doesNotContain("finir");
-    assertThat(turn)
-        .isEqualTo(new VoiceTurn("c", "fr", null, "je veux en finir", null, null, null));
-    assertThat(turn.hashCode())
-        .isEqualTo(new VoiceTurn("c", "fr", null, "je veux en finir", null, null, null).hashCode());
+    var same = new VoiceTurn("c", "fr", null, "je veux en finir", null, null, null);
+    assertThat(turn).isEqualTo(same).hasSameHashCodeAs(same);
   }
 
   @Test

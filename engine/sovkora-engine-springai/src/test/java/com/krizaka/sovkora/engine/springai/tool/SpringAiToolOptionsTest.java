@@ -84,7 +84,9 @@ class SpringAiToolOptionsTest {
     EngineTool foreign = new EngineTool("a", "", "{}", json -> "", null);
     EngineChatOptions options = wrap(OpenAiChatOptions.builder().model("gpt-4o").build());
 
-    assertThatThrownBy(() -> toolOptions.withTools(options, List.of(foreign)))
+    List<EngineTool> tools = List.of(foreign);
+
+    assertThatThrownBy(() -> toolOptions.withTools(options, tools))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("a");
   }

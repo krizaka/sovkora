@@ -425,8 +425,8 @@ class DynamicPipelineExecutorTest {
                   List.of(),
                   List.of()));
 
-      assertThrows(
-          IllegalStateException.class, () -> executor.process("hello", 0, Context.anonymous()));
+      var context = Context.anonymous();
+      assertThrows(IllegalStateException.class, () -> executor.process("hello", 0, context));
     }
   }
 

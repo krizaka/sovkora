@@ -47,9 +47,8 @@ class UseCaseDispatcherImplTest {
   @Test
   void dispatch_noUseCaseForCapability_throwsErr410() {
     var dispatcher = new UseCaseDispatcherImpl(new SpringUseCaseRegistry(List.of()));
-    var ex =
-        assertThrows(
-            UseCaseResolutionException.class, () -> dispatcher.dispatch(chatIntention(Set.of())));
+    var intention = chatIntention(Set.of());
+    var ex = assertThrows(UseCaseResolutionException.class, () -> dispatcher.dispatch(intention));
     assertTrue(ex.getMessage().contains("ERR-410"));
   }
 
@@ -58,10 +57,8 @@ class UseCaseDispatcherImplTest {
     var dispatcher =
         new UseCaseDispatcherImpl(
             new SpringUseCaseRegistry(List.of(chatUseCase(new RbacPolicy(Set.of("ROLE_ADMIN"))))));
-    var ex =
-        assertThrows(
-            UseCaseResolutionException.class,
-            () -> dispatcher.dispatch(chatIntention(Set.of("ROLE_USER"))));
+    var intention = chatIntention(Set.of("ROLE_USER"));
+    var ex = assertThrows(UseCaseResolutionException.class, () -> dispatcher.dispatch(intention));
     assertTrue(ex.getMessage().contains("ERR-403"));
   }
 

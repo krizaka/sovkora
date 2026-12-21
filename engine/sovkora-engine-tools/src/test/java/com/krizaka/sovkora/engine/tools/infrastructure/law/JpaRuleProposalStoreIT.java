@@ -2,6 +2,7 @@ package com.krizaka.sovkora.engine.tools.infrastructure.law;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.krizaka.sovkora.engine.tools.application.port.law.RuleProposalStore.PromotionStep;
 import com.krizaka.sovkora.engine.tools.domain.model.law.*;
 import com.krizaka.sovkora.engine.tools.domain.model.law.DerivationFixtures.Planted;
 import com.krizaka.sovkora.test.support.AbstractContainerIntegrationTest;
@@ -229,13 +230,12 @@ class JpaRuleProposalStoreIT extends AbstractContainerIntegrationTest {
             .map(RuleProposal::id)
             .toList();
 
-    org.assertj.core.api.Assertions.assertThatThrownBy(
-            () ->
-                store.promote(
-                    ids,
-                    locked -> {
-                      throw new IllegalStateException("GitHub is down");
-                    }))
+    PromotionStep githubDown =
+        locked -> {
+          throw new IllegalStateException("GitHub is down");
+        };
+
+    org.assertj.core.api.Assertions.assertThatThrownBy(() -> store.promote(ids, githubDown))
         .isInstanceOf(IllegalStateException.class);
     assertThat(ids)
         .allSatisfy(id -> assertThat(store.find(id).orElseThrow().packsPrUrl()).isNull());

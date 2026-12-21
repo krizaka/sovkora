@@ -115,13 +115,17 @@ class CreditHoldChatTokenMeterTest {
     when(billing.hold(any()))
         .thenThrow(new InsufficientCreditsException(ACTOR, BillableCapability.CHAT, 30, 0));
 
-    assertThatThrownBy(() -> meter().hold(RUN, ACTOR))
+    var meter = meter();
+
+    assertThatThrownBy(() -> meter.hold(RUN, ACTOR))
         .isInstanceOf(ResearchMeter.BudgetExceededException.class);
   }
 
   @Test
   void no_actor_is_refused_before_billing_is_asked() {
-    assertThatThrownBy(() -> meter().hold(RUN, " "))
+    var meter = meter();
+
+    assertThatThrownBy(() -> meter.hold(RUN, " "))
         .isInstanceOf(ResearchMeter.BudgetExceededException.class);
 
     verifyNoInteractions(billing);

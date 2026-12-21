@@ -294,8 +294,9 @@ class RuleDerivationServiceTest {
   void a_model_with_no_ceiling_is_refused() {
     model.ceiling = 0;
 
-    assertThatThrownBy(() -> service.derive(visitNotice()))
-        .isInstanceOf(IllegalStateException.class);
+    var request = visitNotice();
+
+    assertThatThrownBy(() -> service.derive(request)).isInstanceOf(IllegalStateException.class);
     assertThat(grounded.calls).isZero();
   }
 

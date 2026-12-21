@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.krizaka.sovkora.engine.core.application.interceptor.PromptContextInterceptor;
 import com.krizaka.sovkora.engine.core.application.pipeline.ResponseScreen;
 import com.krizaka.sovkora.engine.core.domain.model.InterceptorConfig;
 import com.krizaka.sovkora.engine.core.domain.model.PromptContext;
@@ -85,7 +86,8 @@ class CitationVerifierInterceptorTest {
     PromptContext context = new PromptContext("q", java.util.Map.of());
 
     assertThat(stage.failsClosed()).isTrue();
-    assertThatThrownBy(() -> ResponseScreen.apply(List.of(stage), context, CITED))
+    List<PromptContextInterceptor> stages = List.of(stage);
+    assertThatThrownBy(() -> ResponseScreen.apply(stages, context, CITED))
         .isInstanceOf(IllegalStateException.class)
         .hasMessage("lookup down");
   }

@@ -153,10 +153,10 @@ class JobControllerTest {
   void getJobNotFound() {
     when(jobService.getJob("job-1")).thenReturn(Optional.empty());
 
+    User admin = userWithId("root", "ROLE_ADMIN");
+
     NotFoundException missing =
-        assertThrows(
-            NotFoundException.class,
-            () -> jobController.getJob("job-1", userWithId("root", "ROLE_ADMIN")));
+        assertThrows(NotFoundException.class, () -> jobController.getJob("job-1", admin));
 
     assertEquals(HttpStatus.NOT_FOUND, missing.status());
     assertEquals(JobController.JOB_NOT_FOUND, missing.code());
@@ -218,13 +218,10 @@ class JobControllerTest {
     when(jobService.getJob("job-1")).thenReturn(Optional.empty());
 
     // 404 like any unreadable job (#17): progress used to answer 200 to anyone, unauthenticated.
+    var progress = new JobController.JobProgressRequest(40);
+    User admin = userWithId("root", "ROLE_ADMIN");
     assertThrows(
-        NotFoundException.class,
-        () ->
-            jobController.updateJobProgress(
-                "job-1",
-                new JobController.JobProgressRequest(40),
-                userWithId("root", "ROLE_ADMIN")));
+        NotFoundException.class, () -> jobController.updateJobProgress("job-1", progress, admin));
     verify(jobStreamService, never()).broadcastProgress(anyString(), anyString(), anyInt());
   }
 
@@ -344,9 +341,9 @@ class JobControllerTest {
   void aUserCannotReadAnotherUsersJob() {
     jobOwnedBy("alice");
 
-    assertThrows(
-        NotFoundException.class,
-        () -> jobController.getJob("job-x", userWithId("bob", "ROLE_USER")));
+    User bob = userWithId("bob", "ROLE_USER");
+
+    assertThrows(NotFoundException.class, () -> jobController.getJob("job-x", bob));
   }
 
   @Test
@@ -361,11 +358,10 @@ class JobControllerTest {
   void aUserCannotPushProgressOnAnotherUsersJob() {
     jobOwnedBy("alice");
 
+    var progress = new JobController.JobProgressRequest(99);
+    User bob = userWithId("bob", "ROLE_USER");
     assertThrows(
-        NotFoundException.class,
-        () ->
-            jobController.updateJobProgress(
-                "job-x", new JobController.JobProgressRequest(99), userWithId("bob", "ROLE_USER")));
+        NotFoundException.class, () -> jobController.updateJobProgress("job-x", progress, bob));
     verify(jobStreamService, never()).broadcastProgress(anyString(), anyString(), anyInt());
   }
 

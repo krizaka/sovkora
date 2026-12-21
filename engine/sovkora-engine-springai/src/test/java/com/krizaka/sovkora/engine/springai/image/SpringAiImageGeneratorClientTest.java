@@ -395,8 +395,10 @@ public class SpringAiImageGeneratorClientTest {
   void aModelWithoutReferencesRefusesThem() throws IOException {
     String baseUrl = serve("{\"images\":[\"" + png(1360, 768) + "\"]}");
 
-    org.assertj.core.api.Assertions.assertThatThrownBy(
-            () -> client(baseUrl, 20, List.of(klein(null))).generateImage(withReferences(1.0)))
+    var client = client(baseUrl, 20, List.of(klein(null)));
+    var request = withReferences(1.0);
+
+    org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.generateImage(request))
         .hasMessageContaining("flux-2-klein-4b does not take reference images");
     assertThat(received.get()).as("nothing sent to the engine").isNull();
   }
@@ -406,10 +408,10 @@ public class SpringAiImageGeneratorClientTest {
   void tooManyReferencesAreRefused() throws IOException {
     String baseUrl = serve("{\"images\":[\"" + png(1360, 768) + "\"]}");
 
-    org.assertj.core.api.Assertions.assertThatThrownBy(
-            () ->
-                client(baseUrl, 20, List.of(klein("{\"maxReferences\":1}")))
-                    .generateImage(withReferences(1.0, 1.0)))
+    var client = client(baseUrl, 20, List.of(klein("{\"maxReferences\":1}")));
+    var request = withReferences(1.0, 1.0);
+
+    org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.generateImage(request))
         .hasMessageContaining("takes at most 1 reference images, got 2");
   }
 

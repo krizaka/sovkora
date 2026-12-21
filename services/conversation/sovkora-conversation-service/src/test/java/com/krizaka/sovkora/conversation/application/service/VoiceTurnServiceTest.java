@@ -356,7 +356,8 @@ class VoiceTurnServiceTest {
       "Refusals before the stream: unknown installation 404, a recording without the audio capability 403, no voice 422")
   void refusalsBeforeTheStream() {
     when(declarations.forInstallation(any(), anyString())).thenReturn(Optional.empty());
-    assertThatThrownBy(() -> service.prepare(text("x"), user))
+    var turn = text("x");
+    assertThatThrownBy(() -> service.prepare(turn, user))
         .isInstanceOfSatisfying(
             VoiceTurnRefusedException.class,
             refused -> assertThat(refused.code()).isEqualTo("installation-not-found"));
@@ -382,8 +383,8 @@ class VoiceTurnServiceTest {
                 0L,
                 Instant.now().plusSeconds(60)));
     when(voices.defaultVoice("nl-BE")).thenReturn(Optional.empty());
-    assertThatThrownBy(
-            () -> service.prepare(new VoiceTurn("c", "nl-BE", null, "x", null, null, null), user))
+    var dutchTurn = new VoiceTurn("c", "nl-BE", null, "x", null, null, null);
+    assertThatThrownBy(() -> service.prepare(dutchTurn, user))
         .isInstanceOfSatisfying(
             VoiceTurnRefusedException.class,
             refused -> assertThat(refused.code()).isEqualTo("no-voice"));

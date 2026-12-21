@@ -39,10 +39,10 @@ class GuardedChatModelTest {
   void aTrippedBudgetRefusesAPaidCallBeforeTheProviderIsReached() {
     ModelEndpoint paid = new ModelEndpoint("openai", "https://api.openai.com", "k", "m");
     GuardedChatModel model = new GuardedChatModel(provider, paid, tripped);
-    assertThatThrownBy(() -> model.call(new Prompt("hi")))
-        .isInstanceOf(SpendBudgetExceededException.class);
-    assertThatThrownBy(() -> model.stream(new Prompt("hi")).blockLast())
-        .isInstanceOf(SpendBudgetExceededException.class);
+    Prompt prompt = new Prompt("hi");
+    assertThatThrownBy(() -> model.call(prompt)).isInstanceOf(SpendBudgetExceededException.class);
+    var stream = model.stream(prompt);
+    assertThatThrownBy(stream::blockLast).isInstanceOf(SpendBudgetExceededException.class);
     assertThat(reached).hasValue(0);
   }
 

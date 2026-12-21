@@ -40,7 +40,8 @@ class ContentHashTest {
     assertThat(target.refs()).hasSize(150).first().isEqualTo("1851");
     assertThat(LawTarget.of("QC", "T-0.1", List.of("16", "201")).refs())
         .containsExactly("16", "201");
-    assertThatThrownBy(() -> LawTarget.of("QC", "CCQ-1991", List.of("2000-1851")))
+    List<String> reversed = List.of("2000-1851");
+    assertThatThrownBy(() -> LawTarget.of("QC", "CCQ-1991", reversed))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

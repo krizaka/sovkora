@@ -30,27 +30,22 @@ class VoiceControllerTest {
   @Test
   @DisplayName("A turn with neither audio nor text is a 400 before anything is prepared")
   void invalidTurnIs400() {
+    var caller = mock(User.class);
+
     assertThatThrownBy(
-            () ->
-                controller.takeTurn(
-                    "conv", "fr-CA", null, null, null, null, null, mock(User.class)))
+            () -> controller.takeTurn("conv", "fr-CA", null, null, null, null, null, caller))
         .isInstanceOfSatisfying(
             VoiceTurnRefusedException.class,
             refused -> {
               assertThat(refused.status()).isEqualTo(HttpStatus.BAD_REQUEST);
               assertThat(refused.code()).isEqualTo("invalid-voice-turn");
             });
+    var audio = new MockMultipartFile("audio", new byte[] {1});
+
     assertThatThrownBy(
             () ->
                 controller.takeTurn(
-                    "conv",
-                    "fr-CA",
-                    new MockMultipartFile("audio", new byte[] {1}),
-                    "et du texte",
-                    null,
-                    null,
-                    null,
-                    mock(User.class)))
+                    "conv", "fr-CA", audio, "et du texte", null, null, null, caller))
         .isInstanceOf(VoiceTurnRefusedException.class);
     verify(service, never()).prepare(any(), any());
   }

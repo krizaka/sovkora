@@ -110,11 +110,13 @@ class RuleDerivationConfigurationTest {
         .withPropertyValues(
             "orazaka.law.retrieval.enabled=true", "orazaka.law.derivation.enabled=true")
         .run(
-            context ->
-                assertThatThrownBy(
-                        () -> context.getBean(RuleDerivationService.class).derive(request()))
-                    .isInstanceOf(IllegalStateException.class)
-                    .hasMessageContaining("no derivation model"));
+            context -> {
+              var service = context.getBean(RuleDerivationService.class);
+              var request = request();
+              assertThatThrownBy(() -> service.derive(request))
+                  .isInstanceOf(IllegalStateException.class)
+                  .hasMessageContaining("no derivation model");
+            });
   }
 
   /** The corpus and research on, a derivation cap set. */

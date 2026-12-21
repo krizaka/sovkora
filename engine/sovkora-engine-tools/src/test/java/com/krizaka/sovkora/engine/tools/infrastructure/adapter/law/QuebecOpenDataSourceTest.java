@@ -120,11 +120,12 @@ class QuebecOpenDataSourceTest {
     QuebecOpenDataSource source =
         new QuebecOpenDataSource(builder.build(), DATED, new LawStatuteXmlParser());
     List<LawTarget> targets = List.of(LawTarget.wholeInstrument("QC", "CCQ-1991"));
+    Optional<String> noSince = Optional.empty();
 
-    assertThatThrownBy(() -> source.fetch("QC", targets, Optional.empty()))
+    assertThatThrownBy(() -> source.fetch("QC", targets, noSince))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("503");
-    assertThatThrownBy(() -> source.fetch("QC", targets, Optional.empty()))
+    assertThatThrownBy(() -> source.fetch("QC", targets, noSince))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("empty");
   }

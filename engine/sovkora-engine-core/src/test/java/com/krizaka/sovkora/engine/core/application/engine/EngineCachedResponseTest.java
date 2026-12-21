@@ -191,9 +191,8 @@ class EngineCachedResponseTest {
     pipelineAnswers(new CachedResponse("cached self-harm text", "EXACT", 1.0));
     var engine = engine(new Screen("self-harm", null));
 
-    assertThrows(
-        PipelineShortCircuitException.class,
-        () -> engine.chat(InternalChatRequest.simple("hello")));
+    var request = InternalChatRequest.simple("hello");
+    assertThrows(PipelineShortCircuitException.class, () -> engine.chat(request));
     verify(eventPublisher, never()).publish(any(Object.class));
   }
 
@@ -214,9 +213,8 @@ class EngineCachedResponseTest {
     modelAnswers("fresh self-harm text");
     var engine = engine(new Screen("self-harm", null));
 
-    assertThrows(
-        PipelineShortCircuitException.class,
-        () -> engine.chat(InternalChatRequest.simple("hello")));
+    var request = InternalChatRequest.simple("hello");
+    assertThrows(PipelineShortCircuitException.class, () -> engine.chat(request));
   }
 
   @Test
@@ -258,9 +256,8 @@ class EngineCachedResponseTest {
     modelAnswers("fresh self-harm text");
     var engine = engine(new Screen("self-harm", null), new Listener());
 
-    assertThrows(
-        PipelineShortCircuitException.class,
-        () -> engine.chat(InternalChatRequest.simple("hello")));
+    var request = InternalChatRequest.simple("hello");
+    assertThrows(PipelineShortCircuitException.class, () -> engine.chat(request));
     assertThat(served).isEmpty();
   }
 

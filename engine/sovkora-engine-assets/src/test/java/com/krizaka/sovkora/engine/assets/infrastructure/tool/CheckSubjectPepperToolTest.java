@@ -34,7 +34,8 @@ class CheckSubjectPepperToolTest {
     byte[] pepper =
         Base64.getUrlDecoder().decode(sealer.open(CheckSubjectPepperTool.SCOPE, sealed));
     assertThat(pepper).hasSize(CheckSubjectPepperTool.PEPPER_BYTES);
-    assertThatThrownBy(() -> sealer.open(UUID.randomUUID(), sealed))
+    UUID otherOwner = UUID.randomUUID();
+    assertThatThrownBy(() -> sealer.open(otherOwner, sealed))
         .isInstanceOf(IllegalStateException.class);
   }
 

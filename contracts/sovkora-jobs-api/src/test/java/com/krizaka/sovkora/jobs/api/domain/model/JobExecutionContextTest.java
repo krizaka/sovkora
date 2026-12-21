@@ -37,7 +37,8 @@ class JobExecutionContextTest {
 
     assertEquals("premium", context.preferences().get("tone"));
     assertFalse(context.hasAuthority("ROLE_ADMIN"));
-    assertThrows(UnsupportedOperationException.class, () -> context.preferences().put("x", "y"));
+    Map<String, Object> preferences = context.preferences();
+    assertThrows(UnsupportedOperationException.class, () -> preferences.put("x", "y"));
   }
 
   @Test

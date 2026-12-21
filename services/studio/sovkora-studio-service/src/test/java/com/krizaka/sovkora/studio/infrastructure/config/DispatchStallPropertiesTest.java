@@ -21,18 +21,21 @@ class DispatchStallPropertiesTest {
   @Test
   @DisplayName("a timeout under the floor or over the ceiling is refused")
   void refusesATimeoutOutsideTheBounds() {
-    assertThatThrownBy(() -> new DispatchStallProperties(Duration.ofSeconds(5), 50))
+    Duration tooShort = Duration.ofSeconds(5);
+    Duration tooLong = Duration.ofHours(2);
+    assertThatThrownBy(() -> new DispatchStallProperties(tooShort, 50))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new DispatchStallProperties(Duration.ofHours(2), 50))
+    assertThatThrownBy(() -> new DispatchStallProperties(tooLong, 50))
         .isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   @DisplayName("an empty or unbounded batch is refused")
   void refusesABatchOutsideTheBounds() {
-    assertThatThrownBy(() -> new DispatchStallProperties(Duration.ofMinutes(5), 0))
+    Duration timeout = Duration.ofMinutes(5);
+    assertThatThrownBy(() -> new DispatchStallProperties(timeout, 0))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new DispatchStallProperties(Duration.ofMinutes(5), 501))
+    assertThatThrownBy(() -> new DispatchStallProperties(timeout, 501))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

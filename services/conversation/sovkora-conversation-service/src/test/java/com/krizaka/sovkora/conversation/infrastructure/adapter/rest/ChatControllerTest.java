@@ -279,16 +279,15 @@ class ChatControllerTest {
     var bob = userNamed("bob");
     sessionOf(alice);
 
+    var shortPost = post("hi");
+    var fullPost = new ChatStreamRequest("hi", List.of(), null, null, null, null, "default");
+
     org.junit.jupiter.api.Assertions.assertThrows(
         com.krizaka.web.problem.NotFoundException.class,
-        () -> controller.streamChatPost("sess-a", post("hi"), bob));
+        () -> controller.streamChatPost("sess-a", shortPost, bob));
     org.junit.jupiter.api.Assertions.assertThrows(
         com.krizaka.web.problem.NotFoundException.class,
-        () ->
-            controller.streamChatPost(
-                "sess-a",
-                new ChatStreamRequest("hi", List.of(), null, null, null, null, "default"),
-                bob));
+        () -> controller.streamChatPost("sess-a", fullPost, bob));
     verify(aiClient, org.mockito.Mockito.never()).stream(any(ChatRequest.class));
     verify(contextService, org.mockito.Mockito.never()).resolve(any(), any());
   }
@@ -369,7 +368,7 @@ class ChatControllerTest {
   }
 
   @Test
-  void emitterCompletionTimeoutAndErrorEachCancelTheUpstream() throws Exception {
+  void emitterCompletionTimeoutAndErrorEachCancelTheUpstream() {
     for (String hook : List.of("completion", "timeout", "error")) {
       setUp();
       SlowModel model = new SlowModel();
@@ -440,7 +439,7 @@ class ChatControllerTest {
   }
 
   @Test
-  void aToolRunOfAnotherConversationDoesNotReachTheStream() throws Exception {
+  void aToolRunOfAnotherConversationDoesNotReachTheStream() {
     ChatStreamRegistry registry = new ChatStreamRegistry();
     SseEmitter emitter = mock(SseEmitter.class);
     registry.register("conv-123", emitter);

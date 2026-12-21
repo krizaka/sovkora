@@ -36,9 +36,8 @@ class ImageDirectionTest {
         .isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> new ImageDirection(null, null, ImageDirection.MAX_STEPS + 1))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(
-            () ->
-                new ImageDirection("x".repeat(ImageDirection.MAX_NEGATIVE_PROMPT + 1), null, null))
+    String endlessPrompt = "x".repeat(ImageDirection.MAX_NEGATIVE_PROMPT + 1);
+    assertThatThrownBy(() -> new ImageDirection(endlessPrompt, null, null))
         .isInstanceOf(IllegalArgumentException.class);
   }
 

@@ -102,8 +102,9 @@ class LawCorpusRecordsTest {
     assertThat(file.content()).isEqualTo("<xml/>".getBytes());
     assertThat(file.sha256()).isEqualTo(Sha256.hex("<xml/>".getBytes()));
     assertThat(file.toString()).doesNotContain("xml/");
+    byte[] bytes = "x".getBytes();
     assertThatThrownBy(
-            () -> new ManualLawFile("QC", "CCQ-1991", "de", "x".getBytes(), "u", "me", null, null))
+            () -> new ManualLawFile("QC", "CCQ-1991", "de", bytes, "u", "me", null, null))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

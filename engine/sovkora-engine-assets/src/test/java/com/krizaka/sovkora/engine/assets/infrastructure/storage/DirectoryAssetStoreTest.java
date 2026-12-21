@@ -16,7 +16,8 @@ class DirectoryAssetStoreTest extends DurableAssetStoreContract {
   @Test
   void aKeyCannotClimbOutOfTheStore() throws IOException {
     DurableAssetStore store = store();
-    assertThatThrownBy(() -> store.put("../escape", file("a", "x")))
+    var asset = file("a", "x");
+    assertThatThrownBy(() -> store.put("../escape", asset))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

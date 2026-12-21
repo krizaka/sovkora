@@ -48,14 +48,18 @@ class ImageGenerationPayloadTest {
   @Test
   @DisplayName("a malformed size or seed is refused, never replaced by a default")
   void malformedValuesAreRefused() {
-    assertThatThrownBy(() -> ImageGenerationPayload.from(Map.of("size", "big")))
+    Map<String, Object> big = Map.of("size", "big");
+    Map<String, Object> offGrid = Map.of("size", "1000x1000");
+    Map<String, Object> tooLarge = Map.of("size", "4096x4096");
+    Map<String, Object> lucky = Map.of("seed", "lucky");
+    assertThatThrownBy(() -> ImageGenerationPayload.from(big))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> ImageGenerationPayload.from(Map.of("size", "1000x1000")))
+    assertThatThrownBy(() -> ImageGenerationPayload.from(offGrid))
         .as("off the 16-pixel latent grid")
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> ImageGenerationPayload.from(Map.of("size", "4096x4096")))
+    assertThatThrownBy(() -> ImageGenerationPayload.from(tooLarge))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> ImageGenerationPayload.from(Map.of("seed", "lucky")))
+    assertThatThrownBy(() -> ImageGenerationPayload.from(lucky))
         .isInstanceOf(IllegalArgumentException.class);
   }
 

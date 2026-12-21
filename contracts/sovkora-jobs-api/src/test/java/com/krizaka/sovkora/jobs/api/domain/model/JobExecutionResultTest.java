@@ -35,7 +35,8 @@ class JobExecutionResultTest {
     output.put("content", "tampered");
 
     assertEquals("hello", result.output().get("content"));
-    assertThrows(UnsupportedOperationException.class, () -> result.output().put("x", "y"));
+    Map<String, Object> frozenOutput = result.output();
+    assertThrows(UnsupportedOperationException.class, () -> frozenOutput.put("x", "y"));
   }
 
   @Test

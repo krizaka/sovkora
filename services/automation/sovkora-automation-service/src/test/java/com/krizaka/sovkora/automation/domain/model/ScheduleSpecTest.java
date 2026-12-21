@@ -62,7 +62,8 @@ class ScheduleSpecTest {
         .isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> ScheduleSpec.parse("08:00", "Mars/Olympus", null))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> ScheduleSpec.parse("08:00", "UTC", List.of("someday")))
+    List<String> someday = List.of("someday");
+    assertThatThrownBy(() -> ScheduleSpec.parse("08:00", "UTC", someday))
         .isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> ScheduleSpec.parse(null, "UTC", null))
         .isInstanceOf(IllegalArgumentException.class);

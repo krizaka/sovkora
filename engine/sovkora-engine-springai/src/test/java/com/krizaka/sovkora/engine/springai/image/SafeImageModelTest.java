@@ -16,10 +16,11 @@ class SafeImageModelTest {
     ImageModel engine = mock(ImageModel.class);
     when(engine.call(any(ImagePrompt.class))).thenThrow(new RuntimeException("Request failed"));
 
+    var safe = new SafeImageModel(engine);
+    var prompt = new ImagePrompt("a lamp");
+
     IllegalStateException failure =
-        assertThrows(
-            IllegalStateException.class,
-            () -> new SafeImageModel(engine).call(new ImagePrompt("a lamp")));
+        assertThrows(IllegalStateException.class, () -> safe.call(prompt));
 
     assertTrue(failure.getMessage().contains("did not return an image"));
     assertNotNull(failure.getCause());

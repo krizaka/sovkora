@@ -15,9 +15,11 @@ class RunMeasuresPropertiesTest {
   void bounded() {
     assertThat(new RunMeasuresProperties(Duration.ofMinutes(30)).stuckAfter())
         .isEqualTo(Duration.ofMinutes(30));
-    assertThatThrownBy(() -> new RunMeasuresProperties(Duration.ofSeconds(10)))
+    Duration tooSoon = Duration.ofSeconds(10);
+    Duration tooLate = Duration.ofHours(5);
+    assertThatThrownBy(() -> new RunMeasuresProperties(tooSoon))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new RunMeasuresProperties(Duration.ofHours(5)))
+    assertThatThrownBy(() -> new RunMeasuresProperties(tooLate))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

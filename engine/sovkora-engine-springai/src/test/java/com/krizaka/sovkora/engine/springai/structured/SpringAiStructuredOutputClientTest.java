@@ -100,7 +100,10 @@ class SpringAiStructuredOutputClientTest {
   void alwaysInvalidFailsWithTheTypedErrorAfterTheBoundNeverADefault() {
     var model = new ScriptedModel("not json at all");
 
-    assertThatThrownBy(() -> client(model, 2).generate(ask()))
+    var client = client(model, 2);
+    var request = ask();
+
+    assertThatThrownBy(() -> client.generate(request))
         .isInstanceOfSatisfying(
             StructuredOutputInvalidException.class,
             e -> {
@@ -115,7 +118,10 @@ class SpringAiStructuredOutputClientTest {
   void aBoundOfOneAsksOnce() {
     var model = new ScriptedModel("not json at all");
 
-    assertThatThrownBy(() -> client(model, 1).generate(ask()))
+    var client = client(model, 1);
+    var request = ask();
+
+    assertThatThrownBy(() -> client.generate(request))
         .isInstanceOf(StructuredOutputInvalidException.class);
     assertThat(model.prompts).hasSize(1);
   }
@@ -126,18 +132,17 @@ class SpringAiStructuredOutputClientTest {
     var bounds = (StructuredOutputBounds) key -> "agent.code.review".equals(key) ? 3 : 1;
     var client = new SpringAiStructuredOutputClient(model, bounds, ObservationRegistry.NOOP);
 
-    assertThatThrownBy(
-            () ->
-                client.generate(
-                    new StructuredOutputRequest<>(
-                        "", "Is it fine?", Verdict.class, "agent.code.review")))
+    var request =
+        new StructuredOutputRequest<>("", "Is it fine?", Verdict.class, "agent.code.review");
+    assertThatThrownBy(() -> client.generate(request))
         .isInstanceOfSatisfying(
             StructuredOutputInvalidException.class, e -> assertThat(e.attempts()).isEqualTo(3));
     assertThat(model.prompts).hasSize(3);
 
     var other = new ScriptedModel("not json at all");
     var otherClient = new SpringAiStructuredOutputClient(other, bounds, ObservationRegistry.NOOP);
-    assertThatThrownBy(() -> otherClient.generate(ask()))
+    var otherRequest = ask();
+    assertThatThrownBy(() -> otherClient.generate(otherRequest))
         .isInstanceOf(StructuredOutputInvalidException.class);
     assertThat(other.prompts).hasSize(1);
   }

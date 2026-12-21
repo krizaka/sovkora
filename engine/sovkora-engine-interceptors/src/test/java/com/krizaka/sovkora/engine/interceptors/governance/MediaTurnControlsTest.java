@@ -81,8 +81,8 @@ class MediaTurnControlsTest {
   void theOrchestrationSwitchIsHonoured() {
     Engine engine = engine(orchestration(false), new SecurityProperties(false));
 
-    assertThatThrownBy(() -> engine.chat(mediaTurn(Map.of())))
-        .isInstanceOf(PipelineDisabledException.class);
+    var turn = mediaTurn(Map.of());
+    assertThatThrownBy(() -> engine.chat(turn)).isInstanceOf(PipelineDisabledException.class);
     verify(model, never()).call(any(Prompt.class));
   }
 
@@ -91,7 +91,8 @@ class MediaTurnControlsTest {
   void disableAiIsHonoured() {
     Engine engine = engine(orchestration(true), new SecurityProperties(true));
 
-    assertThatThrownBy(() -> engine.chat(mediaTurn(Map.of())))
+    var turn = mediaTurn(Map.of());
+    assertThatThrownBy(() -> engine.chat(turn))
         .isInstanceOf(SecurityException.class)
         .hasMessageContaining("RefinerInterceptor");
     verify(model, never()).call(any(Prompt.class));
@@ -107,7 +108,8 @@ class MediaTurnControlsTest {
 
     // Refused as unexamined, not as out of scope: the words match nothing, so only a guard that
     // knew an image was in the turn can have stopped it.
-    assertThatThrownBy(() -> engine.chat(mediaTurn(declared)))
+    var turn = mediaTurn(declared);
+    assertThatThrownBy(() -> engine.chat(turn))
         .isInstanceOf(PipelineShortCircuitException.class)
         .hasMessage(SCOPE_REFUSAL)
         .satisfies(
@@ -127,7 +129,8 @@ class MediaTurnControlsTest {
     declared.put(JobCommand.SAFETY_CRISIS_TERMS_KEY, "en finir, plus vivre");
     declared.put(JobCommand.SAFETY_RESPONSE_KEY, CRISIS_RESPONSE);
 
-    assertThatThrownBy(() -> engine.chat(mediaTurn(declared)))
+    var turn = mediaTurn(declared);
+    assertThatThrownBy(() -> engine.chat(turn))
         .isInstanceOf(PipelineShortCircuitException.class)
         .hasMessage(CRISIS_RESPONSE)
         .satisfies(

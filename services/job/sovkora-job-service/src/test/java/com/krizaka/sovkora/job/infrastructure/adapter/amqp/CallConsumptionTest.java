@@ -45,9 +45,11 @@ class CallConsumptionTest {
   @Test
   @DisplayName("a negative or fractional count of calls is refused, never settled")
   void invalidCallsAreRefused() {
-    assertThatThrownBy(() -> CallConsumption.toSettle(Map.of("calls", -1)))
+    Map<String, Object> negative = Map.of("calls", -1);
+    Map<String, Object> fractional = Map.of("calls", new BigDecimal("0.5"));
+    assertThatThrownBy(() -> CallConsumption.toSettle(negative))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> CallConsumption.toSettle(Map.of("calls", new BigDecimal("0.5"))))
+    assertThatThrownBy(() -> CallConsumption.toSettle(fractional))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

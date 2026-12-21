@@ -67,7 +67,8 @@ class FeatureCachePolicyManagerImplTest {
     assertThrows(IllegalArgumentException.class, () -> manager.upsert("chat.support", "ALL"));
     assertThrows(IllegalArgumentException.class, () -> manager.upsert("chat.support", null));
     assertThrows(IllegalArgumentException.class, () -> manager.upsert(" ", "NONE"));
-    assertThrows(IllegalArgumentException.class, () -> manager.upsert("x".repeat(121), "NONE"));
+    String tooLong = "x".repeat(121);
+    assertThrows(IllegalArgumentException.class, () -> manager.upsert(tooLong, "NONE"));
     verify(repository, never()).save(any());
   }
 

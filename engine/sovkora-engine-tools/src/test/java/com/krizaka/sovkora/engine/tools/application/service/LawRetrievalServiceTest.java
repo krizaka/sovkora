@@ -369,7 +369,9 @@ class LawRetrievalServiceTest {
     model.failure = new IllegalStateException("model down");
     meter.releaseFails = true;
 
-    assertThatThrownBy(() -> service.retrieve(visitNotice()))
+    var request = visitNotice();
+
+    assertThatThrownBy(() -> service.retrieve(request))
         .isInstanceOf(IllegalStateException.class)
         .hasMessage("model down")
         .hasSuppressedException(new IllegalStateException("ledger down"));
@@ -463,10 +465,11 @@ class LawRetrievalServiceTest {
         .extracting(GroundedClaimsModel.Passage::text)
         .containsExactly(old.text());
     assertThat(result.outcome()).isEqualTo(Outcome.RETRIEVED);
+    var noticeTargets = visitNotice().targets();
     assertThatThrownBy(
             () ->
                 new LawRetrievalRequest(
-                    "QC", VISIT_KIND, "q", "fr", null, visitNotice().targets(), RUN, "actor-1"))
+                    "QC", VISIT_KIND, "q", "fr", null, noticeTargets, RUN, "actor-1"))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("asOf is required");
   }

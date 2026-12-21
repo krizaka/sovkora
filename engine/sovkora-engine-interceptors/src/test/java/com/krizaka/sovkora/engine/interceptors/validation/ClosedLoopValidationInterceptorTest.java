@@ -109,7 +109,9 @@ class ClosedLoopValidationInterceptorTest {
             null,
             Clock.fixed(Instant.parse("2026-10-26T12:00:00Z"), ZoneOffset.UTC));
 
-    assertThatThrownBy(() -> advisor.screenResponse(CTX, "def foo(): return None"))
+    String response = "def foo(): return None";
+
+    assertThatThrownBy(() -> advisor.screenResponse(CTX, response))
         .isInstanceOf(PipelineShortCircuitException.class);
 
     var records = ArgumentCaptor.forClass(ControlVerdictRecord.class);

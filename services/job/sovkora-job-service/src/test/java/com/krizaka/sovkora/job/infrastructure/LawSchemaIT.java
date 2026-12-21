@@ -228,7 +228,8 @@ class LawSchemaIT extends AbstractContainerIntegrationTest {
             + " content_hash, import_id) SELECT id, '1931', 'fr', ?::date, ?, ?, ?::uuid FROM"
             + " law_instrument WHERE code = 'CCQ-1991'";
     jdbc.update(insertVersion, "2020-01-01", "v1", HASH_A, imports.getFirst());
-    assertThatThrownBy(() -> jdbc.update(insertVersion, "2024-06-01", "v2", HASH_B, imports.get(1)))
+    String secondImport = imports.get(1);
+    assertThatThrownBy(() -> jdbc.update(insertVersion, "2024-06-01", "v2", HASH_B, secondImport))
         .as("a second open version of the same article")
         .isInstanceOf(DataIntegrityViolationException.class);
 
@@ -414,7 +415,8 @@ class LawSchemaIT extends AbstractContainerIntegrationTest {
     assertThat(count("SELECT count(*) FROM law_retrieval WHERE kind_id = 'visit-notice'"))
         .as("the same kind and bucket in the other language is another row")
         .isEqualTo(2);
-    assertThatThrownBy(() -> jdbc.update(insertRetrieval.replace("'fr'", "'de'")))
+    String insertGerman = insertRetrieval.replace("'fr'", "'de'");
+    assertThatThrownBy(() -> jdbc.update(insertGerman))
         .as("a retrieval is in French or English")
         .isInstanceOf(DataIntegrityViolationException.class);
     assertThatThrownBy(

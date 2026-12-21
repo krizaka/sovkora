@@ -27,8 +27,8 @@ class NewAutomationTest {
     NewAutomation draft = new NewAutomation("n", "k", mutable, true);
     mutable.put("b", 2);
     assertThat(draft.inputs()).containsOnlyKeys("a");
-    assertThatThrownBy(() -> draft.inputs().put("c", 3))
-        .isInstanceOf(UnsupportedOperationException.class);
+    Map<String, Object> inputs = draft.inputs();
+    assertThatThrownBy(() -> inputs.put("c", 3)).isInstanceOf(UnsupportedOperationException.class);
   }
 
   @ParameterizedTest
@@ -45,8 +45,8 @@ class NewAutomationTest {
   void nameBounds() {
     assertThatThrownBy(() -> new NewAutomation(null, "k", null, null))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(
-            () -> new NewAutomation("x".repeat(NewAutomation.NAME_MAX + 1), "k", null, null))
+    String tooLong = "x".repeat(NewAutomation.NAME_MAX + 1);
+    assertThatThrownBy(() -> new NewAutomation(tooLong, "k", null, null))
         .isInstanceOf(IllegalArgumentException.class);
     assertThat(new NewAutomation("x".repeat(NewAutomation.NAME_MAX), "k", null, null).name())
         .hasSize(NewAutomation.NAME_MAX);

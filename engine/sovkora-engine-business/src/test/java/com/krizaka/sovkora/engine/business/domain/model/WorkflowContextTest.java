@@ -69,7 +69,8 @@ class WorkflowContextTest {
 
       mutable.add("RouterInterceptor");
       assertThat(ctx.forcedInterceptors()).containsExactly("RefinerInterceptor");
-      assertThatThrownBy(() -> ctx.forcedInterceptors().add("illegal"))
+      var interceptors = ctx.forcedInterceptors();
+      assertThatThrownBy(() -> interceptors.add("illegal"))
           .isInstanceOf(UnsupportedOperationException.class);
     }
 
@@ -82,7 +83,8 @@ class WorkflowContextTest {
 
       mutable.add("RagInterceptor");
       assertThat(ctx.skippedInterceptors()).containsExactly("MemoryInterceptor");
-      assertThatThrownBy(() -> ctx.skippedInterceptors().add("illegal"))
+      var interceptors = ctx.skippedInterceptors();
+      assertThatThrownBy(() -> interceptors.add("illegal"))
           .isInstanceOf(UnsupportedOperationException.class);
     }
 
@@ -95,7 +97,8 @@ class WorkflowContextTest {
 
       mutable.put("rogue", "data");
       assertThat(ctx.metadata()).containsOnlyKeys("key");
-      assertThatThrownBy(() -> ctx.metadata().put("illegal", "value"))
+      var metadata = ctx.metadata();
+      assertThatThrownBy(() -> metadata.put("illegal", "value"))
           .isInstanceOf(UnsupportedOperationException.class);
     }
 

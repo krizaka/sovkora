@@ -76,10 +76,12 @@ class ValidationDomainRecordsTest {
     @Test
     @DisplayName("Null id throws NullPointerException")
     void nullIdThrows() {
+      Map<String, Object> noPayload = Map.of();
+
       assertThatThrownBy(
               () ->
                   new ValidationPipelineConfiguration(
-                      null, ValidationStepType.TDR_D, true, 1, Map.of()))
+                      null, ValidationStepType.TDR_D, true, 1, noPayload))
           .isInstanceOf(NullPointerException.class)
           .hasMessageContaining("id");
     }
@@ -88,8 +90,10 @@ class ValidationDomainRecordsTest {
     @DisplayName("Null stepType throws NullPointerException")
     void nullStepTypeThrows() {
       UUID randomId = UUID.randomUUID();
+      Map<String, Object> noPayload = Map.of();
+
       assertThatThrownBy(
-              () -> new ValidationPipelineConfiguration(randomId, null, true, 1, Map.of()))
+              () -> new ValidationPipelineConfiguration(randomId, null, true, 1, noPayload))
           .isInstanceOf(NullPointerException.class)
           .hasMessageContaining("stepType");
     }
@@ -98,10 +102,12 @@ class ValidationDomainRecordsTest {
     @DisplayName("Negative executionOrder throws IllegalArgumentException")
     void negativeOrderThrows() {
       UUID randomId = UUID.randomUUID();
+      Map<String, Object> noPayload = Map.of();
+
       assertThatThrownBy(
               () ->
                   new ValidationPipelineConfiguration(
-                      randomId, ValidationStepType.STRUCTURAL_A, true, -1, Map.of()))
+                      randomId, ValidationStepType.STRUCTURAL_A, true, -1, noPayload))
           .isInstanceOf(IllegalArgumentException.class)
           .hasMessageContaining("executionOrder");
     }
@@ -171,7 +177,9 @@ class ValidationDomainRecordsTest {
     @Test
     @DisplayName("Null schemaName throws NullPointerException")
     void nullSchemaNameThrows() {
-      assertThatThrownBy(() -> new AssertionContract(null, List.of(), "now"))
+      List<String> noAssertions = List.of();
+
+      assertThatThrownBy(() -> new AssertionContract(null, noAssertions, "now"))
           .isInstanceOf(NullPointerException.class)
           .hasMessageContaining("schemaName");
     }
@@ -179,7 +187,9 @@ class ValidationDomainRecordsTest {
     @Test
     @DisplayName("Null generatedAt throws NullPointerException")
     void nullGeneratedAtThrows() {
-      assertThatThrownBy(() -> new AssertionContract("schema", List.of(), null))
+      List<String> noAssertions = List.of();
+
+      assertThatThrownBy(() -> new AssertionContract("schema", noAssertions, null))
           .isInstanceOf(NullPointerException.class)
           .hasMessageContaining("generatedAt");
     }

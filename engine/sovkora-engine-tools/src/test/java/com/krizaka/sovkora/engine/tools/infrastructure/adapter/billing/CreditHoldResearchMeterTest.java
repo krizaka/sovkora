@@ -94,7 +94,9 @@ class CreditHoldResearchMeterTest {
     when(billing.hold(any()))
         .thenThrow(new InsufficientCreditsException(ACTOR, BillableCapability.RESEARCH, 10, 0));
 
-    assertThatThrownBy(() -> meter().hold(RUN, ACTOR, "law-corpus"))
+    var meter = meter();
+
+    assertThatThrownBy(() -> meter.hold(RUN, ACTOR, "law-corpus"))
         .isInstanceOf(ResearchMeter.BudgetExceededException.class)
         .hasNoCause()
         .satisfies(refusal -> assertThat(refusal.getMessage()).doesNotContain(ACTOR));
@@ -102,7 +104,9 @@ class CreditHoldResearchMeterTest {
 
   @Test
   void a_call_with_no_billable_actor_is_refused_before_billing_is_asked() {
-    assertThatThrownBy(() -> meter().hold(RUN, null, "law-corpus"))
+    var meter = meter();
+
+    assertThatThrownBy(() -> meter.hold(RUN, null, "law-corpus"))
         .isInstanceOf(ResearchMeter.BudgetExceededException.class);
 
     verifyNoInteractions(billing);

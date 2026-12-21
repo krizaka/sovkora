@@ -61,10 +61,11 @@ class HttpCheckConnectorsTest {
   @Test
   @DisplayName("without an HTTPS endpoint it answers not configured, calling nothing")
   void failsClosed() {
-    assertThatThrownBy(() -> soquij.verifyCourtRecords(request("Tremblay", null, "k")))
+    var withoutEndpoint = request("Tremblay", null, "k");
+    var withEndpoint = request("Tremblay", "http://provider.test", "k");
+    assertThatThrownBy(() -> soquij.verifyCourtRecords(withoutEndpoint))
         .isInstanceOf(ProviderNotConfiguredException.class);
-    assertThatThrownBy(
-            () -> soquij.verifyCourtRecords(request("Tremblay", "http://provider.test", "k")))
+    assertThatThrownBy(() -> soquij.verifyCourtRecords(withEndpoint))
         .isInstanceOf(ProviderNotConfiguredException.class);
     assertThat(http.sent).isEmpty();
   }
@@ -77,7 +78,8 @@ class HttpCheckConnectorsTest {
     RecordedProviderHttp.Sent sent = http.sent.getFirst();
     assertThat(sent.headers().get("Authorization")).isEqualTo("Bearer k-secret");
     assertThat(sent.body()).doesNotContain("k-secret");
-    assertThatThrownBy(() -> soquij.verifyCourtRecords(request("Tremblay", null, "k-secret")))
+    var withoutEndpoint = request("Tremblay", null, "k-secret");
+    assertThatThrownBy(() -> soquij.verifyCourtRecords(withoutEndpoint))
         .hasMessageNotContaining("k-secret");
   }
 
@@ -90,12 +92,14 @@ class HttpCheckConnectorsTest {
     assertThat(trustii.verifyCredit(request("Gagnon", ENDPOINT, "k")).outcome())
         .isEqualTo(CheckOutcome.NO_MATCH);
     assertThat(http.sent.getLast().url()).isEqualTo("https://provider.test/v1/credit");
-    assertThatThrownBy(() -> trustii.verifyCourtRecords(request("Gagnon", ENDPOINT, "k")))
+    var trustiiRequest = request("Gagnon", ENDPOINT, "k");
+    assertThatThrownBy(() -> trustii.verifyCourtRecords(trustiiRequest))
         .isInstanceOf(UnsupportedOperationException.class);
     assertThat(certn.verifyCourtRecords(request("Morin", ENDPOINT, "k")).category())
         .isEqualTo(CheckCategory.CRIMINAL);
     assertThat(http.sent.getLast().headers().get("Authorization")).isEqualTo("Api-Key k");
-    assertThatThrownBy(() -> certn.verifyCredit(request("Gagnon", ENDPOINT, "k")))
+    var certnRequest = request("Gagnon", ENDPOINT, "k");
+    assertThatThrownBy(() -> certn.verifyCredit(certnRequest))
         .isInstanceOf(UnsupportedOperationException.class);
   }
 }

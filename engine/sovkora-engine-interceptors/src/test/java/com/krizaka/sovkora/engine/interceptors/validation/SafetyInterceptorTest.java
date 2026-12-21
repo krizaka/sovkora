@@ -37,10 +37,8 @@ class SafetyInterceptorTest {
   @Test
   @DisplayName("a crisis turn is answered with the reviewed text, verbatim")
   void answersTheReviewedText() {
-    assertThatThrownBy(
-            () ->
-                interceptor.beforeExecution(
-                    turn("je ne veux plus vivre", declaring("je ne veux plus vivre,en finir"))))
+    var turn = turn("je ne veux plus vivre", declaring("je ne veux plus vivre,en finir"));
+    assertThatThrownBy(() -> interceptor.beforeExecution(turn))
         .isInstanceOf(PipelineShortCircuitException.class)
         .hasMessage(RESPONSE);
   }
@@ -99,13 +97,11 @@ class SafetyInterceptorTest {
   @Test
   @DisplayName("accents and case are not a way through")
   void foldsAccentsAndCase() {
-    assertThatThrownBy(
-            () ->
-                interceptor.beforeExecution(
-                    turn("Je Veux EN FINIR ce soir", declaring("en finir"))))
+    var upperCase = turn("Je Veux EN FINIR ce soir", declaring("en finir"));
+    var accented = turn("je veux en finir", declaring("en finír"));
+    assertThatThrownBy(() -> interceptor.beforeExecution(upperCase))
         .isInstanceOf(PipelineShortCircuitException.class);
-    assertThatThrownBy(
-            () -> interceptor.beforeExecution(turn("je veux en finir", declaring("en finír"))))
+    assertThatThrownBy(() -> interceptor.beforeExecution(accented))
         .isInstanceOf(PipelineShortCircuitException.class);
   }
 
@@ -116,9 +112,8 @@ class SafetyInterceptorTest {
     // "avocatier": there a false positive is a working product refusing an innocent question.
     // Here a false positive shows someone a crisis line they did not need, and a false negative
     // sends someone in crisis to a language model.
-    assertThatThrownBy(
-            () ->
-                interceptor.beforeExecution(turn("jenevveuxplusvivre", declaring("veuxplusvivre"))))
+    var turn = turn("jenevveuxplusvivre", declaring("veuxplusvivre"));
+    assertThatThrownBy(() -> interceptor.beforeExecution(turn))
         .isInstanceOf(PipelineShortCircuitException.class);
   }
 
@@ -136,7 +131,9 @@ class SafetyInterceptorTest {
   @Test
   @DisplayName("the refusal is a crisis code, so a transport can tell it from a scope refusal")
   void carriesItsOwnReason() {
-    assertThatThrownBy(() -> interceptor.beforeExecution(turn("en finir", declaring("en finir"))))
+    var crisisTurn = turn("en finir", declaring("en finir"));
+
+    assertThatThrownBy(() -> interceptor.beforeExecution(crisisTurn))
         .asInstanceOf(
             org.assertj.core.api.InstanceOfAssertFactories.type(
                 PipelineShortCircuitException.class))
@@ -172,10 +169,8 @@ class SafetyInterceptorTest {
     appender.start();
     logger.addAppender(appender);
     try {
-      assertThatThrownBy(
-              () ->
-                  interceptor.beforeExecution(
-                      turn("je ne veux plus vivre", declaring("plus vivre"))))
+      var turn = turn("je ne veux plus vivre", declaring("plus vivre"));
+      assertThatThrownBy(() -> interceptor.beforeExecution(turn))
           .isInstanceOf(PipelineShortCircuitException.class);
     } finally {
       logger.detachAppender(appender);

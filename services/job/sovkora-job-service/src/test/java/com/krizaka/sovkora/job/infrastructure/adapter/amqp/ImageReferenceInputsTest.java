@@ -39,19 +39,19 @@ class ImageReferenceInputsTest {
   @Test
   @DisplayName("a value that is not an asset id, a bad weight or too many references is refused")
   void malformedInputsAreRefused() {
-    assertThatThrownBy(() -> ImageReferenceInputs.from(Map.of("references", "../etc/passwd")))
+    Map<String, Object> traversal = Map.of("references", "../etc/passwd");
+    Map<String, Object> weightAboveOne = Map.of("references", OWL, "referenceWeight", "2");
+    Map<String, Object> weightNotANumber = Map.of("references", OWL, "referenceWeight", "high");
+    Map<String, Object> nine =
+        Map.of("references", String.join("\n", java.util.Collections.nCopies(9, OWL)));
+
+    assertThatThrownBy(() -> ImageReferenceInputs.from(traversal))
         .hasMessageContaining("must be an asset id");
-    assertThatThrownBy(
-            () -> ImageReferenceInputs.from(Map.of("references", OWL, "referenceWeight", "2")))
+    assertThatThrownBy(() -> ImageReferenceInputs.from(weightAboveOne))
         .hasMessageContaining("between 0 and 1");
-    assertThatThrownBy(
-            () -> ImageReferenceInputs.from(Map.of("references", OWL, "referenceWeight", "high")))
+    assertThatThrownBy(() -> ImageReferenceInputs.from(weightNotANumber))
         .hasMessageContaining("must be a number");
-    assertThatThrownBy(
-            () ->
-                ImageReferenceInputs.from(
-                    Map.of("references", String.join("\n", java.util.Collections.nCopies(9, OWL)))))
-        .hasMessageContaining("at most 8");
+    assertThatThrownBy(() -> ImageReferenceInputs.from(nine)).hasMessageContaining("at most 8");
   }
 
   @Test
@@ -72,14 +72,11 @@ class ImageReferenceInputsTest {
     assertThat(loaded).hasSize(1);
     assertThat(loaded.getFirst().mediaType()).isEqualTo("image/png");
 
-    assertThatThrownBy(
-            () ->
-                ImageReferenceInputs.from(Map.of("references", DUCK))
-                    .load(
-                        uploads.toString(),
-                        "user-1",
-                        Files::readAllBytes,
-                        id -> java.util.Optional.empty()))
+    var duckInputs = ImageReferenceInputs.from(Map.of("references", DUCK));
+    String uploadDir = uploads.toString();
+    ImageReferenceInputs.DurableOutput noOutput = id -> java.util.Optional.empty();
+
+    assertThatThrownBy(() -> duckInputs.load(uploadDir, "user-1", Files::readAllBytes, noOutput))
         .hasMessageContaining("is not among your files");
   }
 
@@ -89,14 +86,11 @@ class ImageReferenceInputsTest {
     Path mine = Files.createDirectories(uploads.resolve("user-1"));
     Files.write(mine.resolve(OWL + ".png"), "not a picture".getBytes());
 
-    assertThatThrownBy(
-            () ->
-                ImageReferenceInputs.from(Map.of("references", OWL))
-                    .load(
-                        uploads.toString(),
-                        "user-1",
-                        Files::readAllBytes,
-                        id -> java.util.Optional.empty()))
+    var owlInputs = ImageReferenceInputs.from(Map.of("references", OWL));
+    String uploadDir = uploads.toString();
+    ImageReferenceInputs.DurableOutput noOutput = id -> java.util.Optional.empty();
+
+    assertThatThrownBy(() -> owlInputs.load(uploadDir, "user-1", Files::readAllBytes, noOutput))
         .hasMessageContaining("PNG, JPEG or WebP");
     assertThat(ImageReferenceInputs.mediaType(new byte[] {(byte) 0xFF, (byte) 0xD8, 0}))
         .isEqualTo("image/jpeg");

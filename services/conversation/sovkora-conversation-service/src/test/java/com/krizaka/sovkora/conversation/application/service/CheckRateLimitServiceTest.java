@@ -64,7 +64,8 @@ class CheckRateLimitServiceTest {
   @Test
   @DisplayName("a limit that is not positive is refused")
   void limitMustBePositive() {
-    assertThatThrownBy(() -> new CheckRateLimitService(0, new Moving()))
+    Moving clock = new Moving();
+    assertThatThrownBy(() -> new CheckRateLimitService(0, clock))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

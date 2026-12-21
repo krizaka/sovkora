@@ -163,10 +163,11 @@ class StudioRuntimeConfigAdminIT {
   @Test
   @DisplayName("[SOV-105 d] the re-issue maximum is a bounded setting: out of range is refused")
   void theReissueMaximumIsBounded() throws Exception {
-    assertThatThrownBy(() -> service.update("run.step-max-reissues", JSON.readTree("6"), "admin-1"))
+    var tooMany = JSON.readTree("6");
+    var negative = JSON.readTree("-1");
+    assertThatThrownBy(() -> service.update("run.step-max-reissues", tooMany, "admin-1"))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(
-            () -> service.update("run.step-max-reissues", JSON.readTree("-1"), "admin-1"))
+    assertThatThrownBy(() -> service.update("run.step-max-reissues", negative, "admin-1"))
         .isInstanceOf(IllegalArgumentException.class);
     assertThat(service.intValue("run.step-max-reissues", 99)).isEqualTo(2);
 

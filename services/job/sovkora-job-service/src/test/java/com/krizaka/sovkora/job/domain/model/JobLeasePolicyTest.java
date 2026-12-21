@@ -13,11 +13,14 @@ class JobLeasePolicyTest {
   @Test
   @DisplayName("a lease under 30s or over 1h is refused")
   void leaseBounds() {
-    assertThatThrownBy(() -> new JobLeasePolicy(Duration.ofSeconds(29), Duration.ofSeconds(5), 1))
+    Duration tooShort = Duration.ofSeconds(29);
+    Duration tooLong = Duration.ofSeconds(3601);
+    Duration five = Duration.ofSeconds(5);
+    Duration thirty = Duration.ofSeconds(30);
+    assertThatThrownBy(() -> new JobLeasePolicy(tooShort, five, 1))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("lease");
-    assertThatThrownBy(
-            () -> new JobLeasePolicy(Duration.ofSeconds(3601), Duration.ofSeconds(30), 1))
+    assertThatThrownBy(() -> new JobLeasePolicy(tooLong, thirty, 1))
         .isInstanceOf(IllegalArgumentException.class);
     assertThat(new JobLeasePolicy(Duration.ofSeconds(30), Duration.ofSeconds(10), 0).lease())
         .isEqualTo(Duration.ofSeconds(30));
@@ -29,21 +32,24 @@ class JobLeasePolicyTest {
   @DisplayName(
       "a renewal slower than a third of the lease is refused: one missed beat would fail a live job")
   void renewalBound() {
-    assertThatThrownBy(() -> new JobLeasePolicy(Duration.ofSeconds(120), Duration.ofSeconds(41), 1))
+    Duration lease = Duration.ofSeconds(120);
+    Duration tooSlow = Duration.ofSeconds(41);
+    assertThatThrownBy(() -> new JobLeasePolicy(lease, tooSlow, 1))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("renew-interval");
-    assertThatThrownBy(() -> new JobLeasePolicy(Duration.ofSeconds(120), Duration.ZERO, 1))
+    assertThatThrownBy(() -> new JobLeasePolicy(lease, Duration.ZERO, 1))
         .isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   @DisplayName("the retry cap is 0 to 5")
   void retryBounds() {
-    assertThatThrownBy(
-            () -> new JobLeasePolicy(Duration.ofSeconds(120), Duration.ofSeconds(30), -1))
+    Duration lease = Duration.ofSeconds(120);
+    Duration renew = Duration.ofSeconds(30);
+    assertThatThrownBy(() -> new JobLeasePolicy(lease, renew, -1))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("max-retries");
-    assertThatThrownBy(() -> new JobLeasePolicy(Duration.ofSeconds(120), Duration.ofSeconds(30), 6))
+    assertThatThrownBy(() -> new JobLeasePolicy(lease, renew, 6))
         .isInstanceOf(IllegalArgumentException.class);
     assertThat(new JobLeasePolicy(Duration.ofSeconds(120), Duration.ofSeconds(30), 5).maxRetries())
         .isEqualTo(5);

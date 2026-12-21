@@ -122,8 +122,7 @@ class SpendLedgerStoreIT extends AbstractContainerIntegrationTest {
                 "SELECT count(*) FROM provider_spend_cap_change WHERE new_action = 'DOWNGRADE'",
                 Long.class))
         .isEqualTo(1L);
-    assertThatThrownBy(
-            () -> store.put(new SpendCap(SCOPE, BigDecimal.TEN, SpendCapAction.DOWNGRADE, "nope")))
-        .isInstanceOf(IllegalArgumentException.class);
+    var invalidCap = new SpendCap(SCOPE, BigDecimal.TEN, SpendCapAction.DOWNGRADE, "nope");
+    assertThatThrownBy(() -> store.put(invalidCap)).isInstanceOf(IllegalArgumentException.class);
   }
 }

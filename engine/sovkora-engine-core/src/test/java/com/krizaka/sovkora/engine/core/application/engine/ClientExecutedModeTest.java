@@ -176,8 +176,8 @@ class ClientExecutedModeTest {
   void noSilentFallbackWithoutTools() {
     failure = new IllegalStateException("tools not supported");
 
-    assertThatThrownBy(() -> engine.chat(turn(List.of(READ))))
-        .isInstanceOf(IllegalStateException.class);
+    var request = turn(List.of(READ));
+    assertThatThrownBy(() -> engine.chat(request)).isInstanceOf(IllegalStateException.class);
   }
 
   @Test

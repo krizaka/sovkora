@@ -23,8 +23,10 @@ class PodTokenPolicyTest {
   @DisplayName("the pod role is never SERVICE, and the maximum is bounded at boot")
   void bounds() {
     assertThat(PodTokenPolicy.ROLE).isNotEqualTo("SERVICE");
-    assertThatIllegalArgumentException().isThrownBy(() -> new PodTokenPolicy(Duration.ofDays(2)));
-    assertThatIllegalArgumentException()
-        .isThrownBy(() -> new PodTokenPolicy(Duration.ofMinutes(1)));
+    Duration twoDays = Duration.ofDays(2);
+    Duration oneMinute = Duration.ofMinutes(1);
+
+    assertThatIllegalArgumentException().isThrownBy(() -> new PodTokenPolicy(twoDays));
+    assertThatIllegalArgumentException().isThrownBy(() -> new PodTokenPolicy(oneMinute));
   }
 }

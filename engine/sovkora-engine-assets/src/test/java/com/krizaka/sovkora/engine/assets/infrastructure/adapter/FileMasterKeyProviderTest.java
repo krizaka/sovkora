@@ -49,7 +49,8 @@ class FileMasterKeyProviderTest {
   @Test
   @DisplayName("a missing keyring names what to run, and never falls back to plaintext")
   void refusesAMissingKeyring(@TempDir Path dir) {
-    assertThatThrownBy(() -> new FileMasterKeyProvider(dir.resolve("absent.key")))
+    Path absent = dir.resolve("absent.key");
+    assertThatThrownBy(() -> new FileMasterKeyProvider(absent))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("sovkora assets keygen");
   }

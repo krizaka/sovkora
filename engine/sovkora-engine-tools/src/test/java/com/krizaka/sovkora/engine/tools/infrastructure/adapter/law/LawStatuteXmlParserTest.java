@@ -55,13 +55,9 @@ class LawStatuteXmlParserTest {
         "<LegislativeDocument><Statute><Body>"
             + "<Section Code=\"se:1942\"><Label>1942</Label><Text>Texte.</Text></Section>"
             + "</Body></Statute></LegislativeDocument>";
+    var in = new java.io.ByteArrayInputStream(xml.getBytes());
     org.assertj.core.api.Assertions.assertThatThrownBy(
-            () ->
-                parser.parseQuebec(
-                    new java.io.ByteArrayInputStream(xml.getBytes()),
-                    "CCQ-1991",
-                    "fr",
-                    "https://donnees.test/x"))
+            () -> parser.parseQuebec(in, "CCQ-1991", "fr", "https://donnees.test/x"))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("date-eev");
   }

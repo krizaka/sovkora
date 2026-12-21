@@ -49,7 +49,9 @@ class RulesetPromotionServiceTest {
   @Test
   @DisplayName("a missing kind id is refused before anything is read")
   void a_missing_kind_is_refused() {
-    assertThatThrownBy(() -> promotion.promote(null, List.of(), IN_FORCE, null))
+    List<UUID> noIds = List.of();
+
+    assertThatThrownBy(() -> promotion.promote(null, noIds, IN_FORCE, null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("kind id");
   }
@@ -194,7 +196,9 @@ class RulesetPromotionServiceTest {
     List<UUID> approved = ids(law.approvedVisitNotice());
     List<UUID> twice = List.of(approved.getFirst(), approved.getFirst());
 
-    assertThatThrownBy(() -> promotion.promote(KIND, List.of(), IN_FORCE, null))
+    List<UUID> none = List.of();
+
+    assertThatThrownBy(() -> promotion.promote(KIND, none, IN_FORCE, null))
         .isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> promotion.promote(KIND, approved, null, null))
         .isInstanceOf(IllegalArgumentException.class);

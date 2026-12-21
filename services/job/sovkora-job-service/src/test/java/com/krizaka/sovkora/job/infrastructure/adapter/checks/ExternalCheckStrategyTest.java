@@ -216,8 +216,9 @@ class ExternalCheckStrategyTest {
   void noPepperFailsClosed() {
     ExternalCheckStrategy unsealed = strategy(Optional::empty);
 
-    assertThatThrownBy(
-            () -> unsealed.execute(studioStep(COURTS, "Tremblay", List.of("COURT_RECORDS")), ACTOR))
+    var step = studioStep(COURTS, "Tremblay", List.of("COURT_RECORDS"));
+
+    assertThatThrownBy(() -> unsealed.execute(step, ACTOR))
         .isInstanceOf(JobExecutionException.class)
         .hasMessageContaining("external checks are off");
     assertThat(providerCalls).hasValue(0);
@@ -252,7 +253,9 @@ class ExternalCheckStrategyTest {
             };
     broken.apply(breakage);
 
-    assertThatThrownBy(() -> strategy.execute(command(COURTS, payload), ACTOR))
+    var command = command(COURTS, payload);
+
+    assertThatThrownBy(() -> strategy.execute(command, ACTOR))
         .isInstanceOf(InvalidJobInputException.class)
         .hasMessageContaining(message)
         .satisfies(failure -> assertThat(failure.getMessage()).doesNotContain("Tremblay", "Marie"));

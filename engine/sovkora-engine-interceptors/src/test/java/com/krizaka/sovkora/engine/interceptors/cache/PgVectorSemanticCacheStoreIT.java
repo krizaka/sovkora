@@ -158,9 +158,11 @@ class PgVectorSemanticCacheStoreIT extends AbstractContainerIntegrationTest {
   void wrongDimension() throws Exception {
     PgVectorSemanticCacheStore s = store();
     float[] small = Arrays.copyOf(vector(0), 8);
-    assertThatThrownBy(() -> s.put(acme(), "k".repeat(64), small, "", "x", LATER))
+    var tenant = acme();
+    String key = "k".repeat(64);
+    assertThatThrownBy(() -> s.put(tenant, key, small, "", "x", LATER))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> s.nearest(acme(), small, 1, NOW))
+    assertThatThrownBy(() -> s.nearest(tenant, small, 1, NOW))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

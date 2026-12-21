@@ -9,6 +9,7 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.Map;
+import org.assertj.core.api.AbstractThrowableAssert;
 import org.junit.jupiter.api.*;
 
 @DisplayName("SpendCapInterceptor — the monthly provider-spend cap")
@@ -54,10 +55,8 @@ class SpendCapInterceptorTest {
   void atTheCapRefuses() {
     ledger.spend.put("dev/verikora@" + NOVEMBER, new BigDecimal("10"));
 
-    assertThatThrownBy(() -> interceptor(IN_NOVEMBER).beforeExecution(turn()))
-        .isInstanceOfSatisfying(
-            PipelineShortCircuitException.class,
-            refusal -> assertThat(refusal.reason()).isEqualTo("provider_spend_cap_reached"));
+    assertRefusedInNovember(turn())
+        .hasFieldOrPropertyWithValue("reason", "provider_spend_cap_reached");
     assertThat(registry.get("spend.cap.refused").counter().count()).isEqualTo(1.0);
   }
 
@@ -79,11 +78,8 @@ class SpendCapInterceptorTest {
   void unreadableCounterRefuses() {
     ledger.unreadable = true;
 
-    assertThatThrownBy(() -> interceptor(IN_NOVEMBER).beforeExecution(turn()))
-        .isInstanceOfSatisfying(
-            PipelineShortCircuitException.class,
-            refusal ->
-                assertThat(refusal.reason()).isEqualTo("provider_spend_counter_unavailable"));
+    assertRefusedInNovember(turn())
+        .hasFieldOrPropertyWithValue("reason", "provider_spend_counter_unavailable");
     assertThat(interceptor(IN_NOVEMBER).failsClosed()).isTrue();
   }
 
@@ -92,8 +88,7 @@ class SpendCapInterceptorTest {
   void noCapRowRefuses() {
     ledger.caps.clear();
 
-    assertThatThrownBy(() -> interceptor(IN_NOVEMBER).beforeExecution(turn()))
-        .isInstanceOf(PipelineShortCircuitException.class);
+    assertRefusedInNovember(turn());
   }
 
   @Test
@@ -102,8 +97,7 @@ class SpendCapInterceptorTest {
     ledger.spend.put("dev/verikora@" + NOVEMBER, new BigDecimal("10"));
     Clock inDecember = Clock.fixed(Instant.parse("2026-12-01T00:00:01Z"), ZoneOffset.UTC);
 
-    assertThatThrownBy(() -> interceptor(IN_NOVEMBER).beforeExecution(turn()))
-        .isInstanceOf(PipelineShortCircuitException.class);
+    assertRefusedInNovember(turn());
     assertThat(interceptor(inDecember).beforeExecution(turn())).isEqualTo(turn());
   }
 
@@ -115,9 +109,7 @@ class SpendCapInterceptorTest {
         unattributed, new SpendCap(unattributed, BigDecimal.ONE, SpendCapAction.REFUSE, null));
     ledger.spend.put("dev/unattributed@" + NOVEMBER, BigDecimal.ONE);
 
-    assertThatThrownBy(
-            () -> interceptor(IN_NOVEMBER).beforeExecution(new PromptContext("hello", Map.of())))
-        .isInstanceOf(PipelineShortCircuitException.class);
+    assertRefusedInNovember(new PromptContext("hello", Map.of()));
   }
 
   @Test
@@ -129,5 +121,12 @@ class SpendCapInterceptorTest {
         .isEqualTo(Context.PLATFORM_NAMESPACE + "spend.downgraded");
     assertThat(SpendScope.PRODUCT_DECLARATION)
         .isEqualTo(Context.PLATFORM_NAMESPACE + "spend.product");
+  }
+
+  private AbstractThrowableAssert<?, ? extends Throwable> assertRefusedInNovember(
+      PromptContext turn) {
+    var novemberInterceptor = interceptor(IN_NOVEMBER);
+    return assertThatThrownBy(() -> novemberInterceptor.beforeExecution(turn))
+        .isInstanceOf(PipelineShortCircuitException.class);
   }
 }

@@ -175,10 +175,9 @@ class JpaLawRetrievalCacheIT extends AbstractContainerIntegrationTest {
     cache.save(retrieval(kind, "1934"));
 
     // The new text does not take effect after the one it replaces: refused.
+    LawArticle earlier = article("1934", "Deux.", LocalDate.of(2019, 1, 1));
     org.assertj.core.api.Assertions.assertThatThrownBy(
-            () ->
-                corpus.replace(
-                    importId, v1, article("1934", "Deux.", LocalDate.of(2019, 1, 1)), T0))
+            () -> corpus.replace(importId, v1, earlier, T0))
         .isInstanceOf(IllegalStateException.class);
 
     assertThat(cache.find("QC", kind, "fr", BUCKET))

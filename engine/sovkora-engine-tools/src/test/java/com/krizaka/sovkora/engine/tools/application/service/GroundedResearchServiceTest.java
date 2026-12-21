@@ -251,8 +251,9 @@ class GroundedResearchServiceTest {
   @DisplayName("a model failure releases the hold and rethrows the original error")
   void a_model_failure_releases_the_hold() {
     model.failure = new IllegalStateException("model down");
+    var request = ask(null, "1932");
 
-    assertThatThrownBy(() -> service.research(ask(null, "1932")))
+    assertThatThrownBy(() -> service.research(request))
         .isInstanceOf(IllegalStateException.class)
         .hasMessage("model down");
     assertThat(meter.released).isEqualTo(1);
@@ -409,9 +410,9 @@ class GroundedResearchServiceTest {
   @DisplayName("a model failure releases both holds: nothing is settled")
   void a_failure_releases_both_holds() {
     model.failure = new IllegalStateException("model down");
+    var request = ask(null, "1932");
 
-    assertThatThrownBy(() -> service.research(ask(null, "1932")))
-        .isInstanceOf(IllegalStateException.class);
+    assertThatThrownBy(() -> service.research(request)).isInstanceOf(IllegalStateException.class);
     assertThat(meter.released).isEqualTo(1);
     assertThat(tokens.released).isEqualTo(1);
     assertThat(tokens.settled).isEmpty();

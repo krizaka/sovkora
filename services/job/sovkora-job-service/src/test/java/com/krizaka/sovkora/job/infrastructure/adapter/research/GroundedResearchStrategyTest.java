@@ -128,7 +128,9 @@ class GroundedResearchStrategyTest {
   void off_when_not_wired() {
     GroundedResearchStrategy off = new GroundedResearchStrategy(() -> null);
 
-    assertThatThrownBy(() -> off.execute(command(payload()), context))
+    var command = command(payload());
+
+    assertThatThrownBy(() -> off.execute(command, context))
         .isInstanceOf(JobExecutionException.class)
         .hasMessageContaining("off");
   }
@@ -139,7 +141,9 @@ class GroundedResearchStrategyTest {
     Map<String, Object> bad = new java.util.HashMap<>(payload());
     bad.put("asOf", "20th of October");
 
-    assertThatThrownBy(() -> strategy.execute(command(bad), context))
+    var command = command(bad);
+
+    assertThatThrownBy(() -> strategy.execute(command, context))
         .isInstanceOf(JobExecutionException.class)
         .hasMessageContaining("asOf")
         .hasMessageNotContaining("20th");
@@ -153,7 +157,9 @@ class GroundedResearchStrategyTest {
     noDay.remove("asOf");
     when(engine.research(any())).thenThrow(new IllegalArgumentException("asOf is required"));
 
-    assertThatThrownBy(() -> strategy.execute(command(noDay), context))
+    var command = command(noDay);
+
+    assertThatThrownBy(() -> strategy.execute(command, context))
         .isInstanceOf(JobExecutionException.class)
         .hasMessageContaining("asOf is required");
   }
