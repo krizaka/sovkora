@@ -91,7 +91,7 @@ export function mergeMedia(placed, known, moved = {}) {
   }
   if (twinProblems.length) {
     throw new Error(
-      `${twinProblems.length} old copies have no sites/sovkora/ twin with the same sha-256 in the krizaka-com manifest: ${sample(twinProblems)}…`,
+      `${twinProblems.length} old copies have no sites/sovkora/ twin with the same content hash in the krizaka-com manifest: ${sample(twinProblems)}…`,
     );
   }
   const frozenProblems = Object.entries(moved)
@@ -99,7 +99,7 @@ export function mergeMedia(placed, known, moved = {}) {
     .map(([key]) => `${key} → ${NEW}${key.slice(OLD.length)}`);
   if (frozenProblems.length) {
     throw new Error(
-      `${frozenProblems.length} frozen old copies have no sites/sovkora/ twin with the same sha-256 in the krizaka-com manifest: ${sample(frozenProblems)}…`,
+      `${frozenProblems.length} frozen old copies have no sites/sovkora/ twin with the same content hash in the krizaka-com manifest: ${sample(frozenProblems)}…`,
     );
   }
   const keptFresh = Object.fromEntries(
@@ -124,6 +124,11 @@ export function mergeMedia(placed, known, moved = {}) {
   return { files, compared: compared.size };
 }
 
+/** The frozen old copies (`scripts/moved-media.json`): old path → hash. */
+export function readMoved(root) {
+  return JSON.parse(fs.readFileSync(path.join(root, "scripts/moved-media.json"), "utf8")).files;
+}
+
 function main() {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const site = process.argv[2];
@@ -138,10 +143,12 @@ function main() {
   const placed = Object.fromEntries(
     Object.entries(manifest.files).map(([k, hash]) => [k.replace(/^products\//, "sites/"), hash]),
   );
-  const moved = JSON.parse(fs.readFileSync(path.join(root, "scripts/moved-media.json"), "utf8")).files;
+  const moved = readMoved(root);
   const { files, compared } = mergeMedia(placed, known, moved);
   fs.writeFileSync(out, `${JSON.stringify({ files }, null, 2)}\n`);
-  process.stdout.write(`${Object.keys(files).length} media recorded; ${compared} old copies compared, same sha-256\n`);
+  process.stdout.write(
+    `${Object.keys(files).length} media recorded; ${compared} old copies compared, same content hash\n`,
+  );
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {

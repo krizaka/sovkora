@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { mergeMedia, mirrorToSovkora } from "./sync-media.mjs";
+import { mergeMedia, mirrorToSovkora, readMoved } from "./sync-media.mjs";
 
 test("an old file with its twin is compared and recorded under sites/sovkora with the same hash", () => {
   const { files, compared, unbacked } = mirrorToSovkora({
@@ -71,7 +71,7 @@ test("mergeMedia stops when an old key of the known file has no twin in the mani
 test("mergeMedia stops when the twin of an old key has another hash", () => {
   assert.throws(
     () => mergeMedia({ "sites/sovkora/home/a.webp": H2 }, { "sites/orazaka/home/a.webp": H1 }),
-    /same sha-256/,
+    /same content hash/,
   );
 });
 
@@ -138,11 +138,13 @@ test("mergeMedia stops when a frozen old copy has no twin in the manifest", () =
 test("mergeMedia stops when the twin of a frozen old copy has another hash", () => {
   assert.throws(
     () => mergeMedia({ "sites/sovkora/home/a.webp": H2 }, {}, { "sites/orazaka/home/a.webp": H1 }),
-    /frozen old copies.*same sha-256/,
+    /frozen old copies.*same content hash/,
   );
 });
 
-test("the frozen list of moved media is read by the sync", () => {
-  const source = fs.readFileSync(fileURLToPath(new URL("./sync-media.mjs", import.meta.url)), "utf8");
-  assert.equal(source.includes("moved-media.json"), true);
+test("readMoved returns the frozen old copies of the repository, each with its hash", () => {
+  const moved = readMoved(fileURLToPath(new URL("..", import.meta.url)));
+  const keys = Object.keys(moved);
+  assert.ok(keys.length > 0);
+  assert.ok(keys.every((k) => k.startsWith("sites/orazaka/")));
 });
