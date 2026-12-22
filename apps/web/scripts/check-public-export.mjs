@@ -218,6 +218,34 @@ export function checkCreditAmounts(dir) {
   return problems.sort();
 }
 
+/** The attributes that carry a media URL (krizaka-internal#7455). */
+const MEDIA_ATTRIBUTES = ["src", "href", "srcset", "poster"];
+/** The retired code name, written in two parts so this file never holds it whole. */
+const OLD_MEDIA_NAME = ["ora", "zaka"].join("");
+
+/** The values of every `<attr>="…"` of a page. */
+function attributeValues(html, attr) {
+  return html
+    .split(` ${attr}="`)
+    .slice(1)
+    .map((rest) => rest.slice(0, Math.max(rest.indexOf('"'), 0)));
+}
+
+/** The pages whose media URLs (src, href, srcset, poster) still name the old code name: the public media live under sites/sovkora/. */
+export function checkMediaPaths(dir) {
+  const problems = [];
+  for (const file of htmlPages(dir)) {
+    const html = readFileSync(file, "utf8");
+    const bad = MEDIA_ATTRIBUTES.flatMap((attr) => attributeValues(html, attr)).filter((v) =>
+      v.toLowerCase().includes(OLD_MEDIA_NAME),
+    );
+    for (const value of new Set(bad)) {
+      problems.push(`old media path on ${pageName(dir, file)}: ${value}`);
+    }
+  }
+  return problems.sort();
+}
+
 /** The export folder named on the command line, bounded to the app: a path that leaves it is refused, never read. */
 export function exportDirOf(arg, appDir) {
   const dir = resolve(appDir, arg ?? "out-public");
@@ -261,6 +289,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ...checkAmounts(dir),
     ...checkRetiredClaims(dir),
     ...checkCreditAmounts(dir),
+    ...checkMediaPaths(dir),
   ];
   if (problems.length) {
     console.error(problems.map((p) => `✗ ${p}`).join("\n"));

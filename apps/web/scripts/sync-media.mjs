@@ -20,30 +20,31 @@ const OLD = ["sites", "orazaka"].join("/") + "/";
 const NEW = "sites/sovkora/";
 
 /**
- * Moves each old-name entry to its `sites/sovkora/` twin, with the same hash.
+ * Moves each old-name entry to its `sites/sovkora/` twin, with the same hash. An old entry whose twin is not in
+ * `entries` is not invented: it is listed in `unbacked` (the copy to the CDN has not been recorded).
  * @param {Record<string, string>} entries path → hash, both names allowed
- * @returns {{ files: Record<string, string>, checked: number }} `checked` counts the files whose hash was compared with an existing twin or carried over.
+ * @returns {{ files: Record<string, string>, compared: number, unbacked: string[] }} `compared` counts the old files whose hash was compared with an existing twin.
  */
 export function mirrorToSovkora(entries) {
   const files = {};
-  let checked = 0;
-  for (const [key, hash] of Object.entries(entries)) {
-    if (!key.startsWith(OLD)) {
-      continue;
-    }
-    const twin = NEW + key.slice(OLD.length);
-    if (twin in entries && entries[twin] !== hash) {
-      throw new Error(`${twin} differs from its old copy ${key} (${entries[twin]} ≠ ${hash})`);
-    }
-    files[twin] = hash;
-    checked += 1;
-  }
+  const unbacked = [];
+  let compared = 0;
   for (const [key, hash] of Object.entries(entries)) {
     if (!key.startsWith(OLD)) {
       files[key] = hash;
+      continue;
     }
+    const twin = NEW + key.slice(OLD.length);
+    if (!(twin in entries)) {
+      unbacked.push(key);
+      continue;
+    }
+    if (entries[twin] !== hash) {
+      throw new Error(`${twin} differs from its old copy ${key} (${entries[twin]} ≠ ${hash})`);
+    }
+    compared += 1;
   }
-  return { files, checked };
+  return { files, compared, unbacked };
 }
 
 /** Every product's clips: sites/<product>/{gallery-video,video}/<clip>.{mp4,webm}, <clip>-poster.webp. */
@@ -75,19 +76,29 @@ function main() {
   const placed = Object.fromEntries(
     Object.entries(manifest.files).map(([k, hash]) => [k.replace(/^products\//, "sites/"), hash]),
   );
-  const { files: fresh } = mirrorToSovkora(placed);
+  const { files: fresh, compared, unbacked } = mirrorToSovkora(placed);
+  if (unbacked.length) {
+    throw new Error(
+      `${unbacked.length} old files have no sites/sovkora/ copy recorded in the krizaka-com manifest (copy them to the CDN first): ${unbacked.slice(0, 5).join(", ")}…`,
+    );
+  }
   const keptFresh = Object.fromEntries(
     Object.entries(fresh).filter(([k]) => AREAS.some((a) => k.startsWith(a)) || VIDEO.test(k)),
   );
-  const { files: carried, checked } = mirrorToSovkora({ ...known, ...keptFresh });
-  const files = Object.fromEntries(Object.entries(carried).sort(([a], [b]) => a.localeCompare(b)));
+  const files = Object.fromEntries(Object.entries({ ...known, ...keptFresh }).sort(([a], [b]) => a.localeCompare(b)));
+  const unrecorded = Object.keys(files).filter((k) => placed[k] !== files[k]);
+  if (unrecorded.length) {
+    throw new Error(
+      `${unrecorded.length} media have no matching upload in the krizaka-com manifest (copy them to the CDN and record them first): ${unrecorded.slice(0, 5).join(", ")}…`,
+    );
+  }
   if (!Object.keys(files).length) {
     throw new Error("no Sovkora media in the manifest");
   }
   fs.writeFileSync(out, `${JSON.stringify({ files }, null, 2)}\n`);
-  process.stdout.write(`${Object.keys(files).length} media recorded; ${checked} old copies checked, same sha-256\n`);
+  process.stdout.write(`${Object.keys(files).length} media recorded; ${compared} old copies compared, same sha-256\n`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   main();
 }

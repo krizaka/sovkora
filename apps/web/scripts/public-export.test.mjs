@@ -19,6 +19,7 @@ import {
   GUARD_BIN,
   checkAmounts,
   checkCreditAmounts,
+  checkMediaPaths,
   checkPricingLinks,
   checkRetiredClaims,
   checkRoutes,
@@ -224,6 +225,30 @@ describe("checkRoutes", () => {
       cleanExport();
       put("en", "<html><p>Credits are not sold. 12 pages.</p></html>");
       assert.deepEqual(checkCreditAmounts(dir), []);
+    });
+  });
+
+  describe("the media paths (krizaka-internal#7455)", () => {
+    const OLD = ["sites", "ora" + "zaka"].join("/");
+
+    it("fails on a src, srcset or poster that names the old path, and names the page", () => {
+      cleanExport();
+      put(
+        "fr",
+        `<html><img src="https://cdn.example/${OLD}/home/a.webp"/><video poster="/${OLD}/b.webp"></video></html>`,
+      );
+      put("en", `<html><img srcset="https://cdn.example/${OLD}/c.webp 2x"/></html>`);
+      assert.deepEqual(checkMediaPaths(dir), [
+        `old media path on /en: https://cdn.example/${OLD}/c.webp 2x`,
+        `old media path on /fr: /${OLD}/b.webp`,
+        `old media path on /fr: https://cdn.example/${OLD}/home/a.webp`,
+      ]);
+    });
+
+    it("passes media under sites/sovkora", () => {
+      cleanExport();
+      put("en", '<html><img src="https://cdn.example/sites/sovkora/home/a.webp"/></html>');
+      assert.deepEqual(checkMediaPaths(dir), []);
     });
   });
 });
