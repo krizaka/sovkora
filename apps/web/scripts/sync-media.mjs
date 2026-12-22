@@ -116,7 +116,11 @@ export function mergeMedia(placed, known, moved = {}) {
     throw new Error("no Sovkora media in the manifest");
   }
   // Every old key of either side was compared above (or the sync stopped): a file the two sides hold counts once.
-  const compared = new Set([...Object.keys(placed).filter((k) => k.startsWith(OLD)), ...oldKnown.map(([k]) => k), ...Object.keys(moved)]);
+  const compared = new Set([
+    ...Object.keys(placed).filter((k) => k.startsWith(OLD)),
+    ...oldKnown.map(([k]) => k),
+    ...Object.keys(moved),
+  ]);
   return { files, compared: compared.size };
 }
 
