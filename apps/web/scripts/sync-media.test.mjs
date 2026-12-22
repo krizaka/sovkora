@@ -17,7 +17,10 @@ test("a twin that already exists with another hash stops the sync", () => {
 });
 
 test("a twin with the same hash passes the check", () => {
-  const { files, checked } = mirrorToSovkora({ "sites/orazaka/home/a.webp": "aaaaaaaaaa", "sites/sovkora/home/a.webp": "aaaaaaaaaa" });
+  const { files, checked } = mirrorToSovkora({
+    "sites/orazaka/home/a.webp": "aaaaaaaaaa",
+    "sites/sovkora/home/a.webp": "aaaaaaaaaa",
+  });
   assert.deepEqual(files, { "sites/sovkora/home/a.webp": "aaaaaaaaaa" });
   assert.equal(checked, 1);
 });

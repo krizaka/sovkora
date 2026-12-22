@@ -2,7 +2,7 @@ import { translations } from "@/core/context/translations";
 import { APPEARANCES, STEPS, clipUrls } from "@/core/mobile/mobile";
 import { mediaPaths } from "@/core/media/cdn";
 
-const CDN = /^https:\/\/krizaka-assets\.b-cdn\.net\/sites\/orazaka\/mobile\/[a-z0-9-]+\.[0-9a-f]{10}\.(webm|mp4|webp)$/;
+const CDN = /^https:\/\/krizaka-assets\.b-cdn\.net\/sites\/sovkora\/mobile\/[a-z0-9-]+\.[0-9a-f]{10}\.(webm|mp4|webp)$/;
 
 describe("the mobile journey", () => {
   it("is a few clear steps, in the order a person lives them", () => {

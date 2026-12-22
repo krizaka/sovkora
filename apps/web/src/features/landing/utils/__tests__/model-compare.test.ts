@@ -19,7 +19,7 @@ describe("Compare models", () => {
       expect(image.width * image.height).toBeGreaterThan(0);
       expect(hasMedia(`${image.stem}.webp`)).toBe(true);
       expect(image.src).toMatch(
-        /^https:\/\/krizaka-assets\.b-cdn\.net\/sites\/orazaka\/compare\/[a-z0-9-]+--[a-z0-9-]+\.[0-9a-f]{10}\.webp$/,
+        /^https:\/\/krizaka-assets\.b-cdn\.net\/sites\/sovkora\/compare\/[a-z0-9-]+--[a-z0-9-]+\.[0-9a-f]{10}\.webp$/,
       );
     }
   });

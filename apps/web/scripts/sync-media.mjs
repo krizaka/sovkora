@@ -70,7 +70,9 @@ function main() {
     Object.entries(manifest.files).map(([k, hash]) => [k.replace(/^products\//, "sites/"), hash]),
   );
   const { files: fresh } = mirrorToSovkora(placed);
-  const keptFresh = Object.fromEntries(Object.entries(fresh).filter(([k]) => AREAS.some((a) => k.startsWith(a)) || VIDEO.test(k)));
+  const keptFresh = Object.fromEntries(
+    Object.entries(fresh).filter(([k]) => AREAS.some((a) => k.startsWith(a)) || VIDEO.test(k)),
+  );
   const { files: carried, checked } = mirrorToSovkora({ ...known, ...keptFresh });
   const files = Object.fromEntries(Object.entries(carried).sort(([a], [b]) => a.localeCompare(b)));
   if (!Object.keys(files).length) {
