@@ -118,3 +118,31 @@ test("mergeMedia keeps a known entry of another site that the manifest does not 
   );
   assert.equal(files["sites/yomizaka/video/x.mp4"], "c3c3c3c3c3");
 });
+
+test("mergeMedia compares every frozen old copy with its twin and counts it", () => {
+  const { compared } = mergeMedia(
+    { "sites/sovkora/home/a.webp": H1, "sites/sovkora/home/b.webp": H2 },
+    { "sites/sovkora/home/a.webp": H1 },
+    { "sites/orazaka/home/a.webp": H1, "sites/orazaka/home/b.webp": H2 },
+  );
+  assert.equal(compared, 2);
+});
+
+test("mergeMedia stops when a frozen old copy has no twin in the manifest", () => {
+  assert.throws(
+    () => mergeMedia({ "sites/sovkora/home/a.webp": H1 }, {}, { "sites/orazaka/home/zz.webp": H2 }),
+    /frozen old copies.*no sites\/sovkora\/ twin/,
+  );
+});
+
+test("mergeMedia stops when the twin of a frozen old copy has another hash", () => {
+  assert.throws(
+    () => mergeMedia({ "sites/sovkora/home/a.webp": H2 }, {}, { "sites/orazaka/home/a.webp": H1 }),
+    /frozen old copies.*same sha-256/,
+  );
+});
+
+test("the frozen list of moved media is read by the sync", () => {
+  const source = fs.readFileSync(fileURLToPath(new URL("./sync-media.mjs", import.meta.url)), "utf8");
+  assert.equal(source.includes("moved-media.json"), true);
+});

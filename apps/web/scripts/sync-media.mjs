@@ -70,9 +70,10 @@ const sample = (keys) => keys.slice(0, 5).join(", ");
  * match an upload of the manifest.
  * @param {Record<string, string>} placed
  * @param {Record<string, string>} known
+ * @param {Record<string, string>} moved the frozen old copies (`scripts/moved-media.json`): each must have its twin with the same hash
  * @returns {{ files: Record<string, string>, compared: number }} `compared` counts the distinct old files whose twin was compared.
  */
-export function mergeMedia(placed, known) {
+export function mergeMedia(placed, known, moved = {}) {
   const { files: fresh, unbacked } = mirrorToSovkora(placed);
   if (unbacked.length) {
     throw new Error(
@@ -93,6 +94,14 @@ export function mergeMedia(placed, known) {
       `${twinProblems.length} old copies have no sites/sovkora/ twin with the same sha-256 in the krizaka-com manifest: ${sample(twinProblems)}…`,
     );
   }
+  const frozenProblems = Object.entries(moved)
+    .filter(([key, hash]) => placed[NEW + key.slice(OLD.length)] !== hash)
+    .map(([key]) => `${key} → ${NEW}${key.slice(OLD.length)}`);
+  if (frozenProblems.length) {
+    throw new Error(
+      `${frozenProblems.length} frozen old copies have no sites/sovkora/ twin with the same sha-256 in the krizaka-com manifest: ${sample(frozenProblems)}…`,
+    );
+  }
   const keptFresh = Object.fromEntries(
     Object.entries(fresh).filter(([k]) => AREAS.some((a) => k.startsWith(a)) || VIDEO.test(k)),
   );
@@ -107,7 +116,7 @@ export function mergeMedia(placed, known) {
     throw new Error("no Sovkora media in the manifest");
   }
   // Every old key of either side was compared above (or the sync stopped): a file the two sides hold counts once.
-  const compared = new Set([...Object.keys(placed).filter((k) => k.startsWith(OLD)), ...oldKnown.map(([k]) => k)]);
+  const compared = new Set([...Object.keys(placed).filter((k) => k.startsWith(OLD)), ...oldKnown.map(([k]) => k), ...Object.keys(moved)]);
   return { files, compared: compared.size };
 }
 
@@ -125,7 +134,8 @@ function main() {
   const placed = Object.fromEntries(
     Object.entries(manifest.files).map(([k, hash]) => [k.replace(/^products\//, "sites/"), hash]),
   );
-  const { files, compared } = mergeMedia(placed, known);
+  const moved = JSON.parse(fs.readFileSync(path.join(root, "scripts/moved-media.json"), "utf8")).files;
+  const { files, compared } = mergeMedia(placed, known, moved);
   fs.writeFileSync(out, `${JSON.stringify({ files }, null, 2)}\n`);
   process.stdout.write(`${Object.keys(files).length} media recorded; ${compared} old copies compared, same sha-256\n`);
 }
