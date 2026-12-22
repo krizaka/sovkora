@@ -18,7 +18,9 @@ import { backendToken } from "@/core/auth/backend-token";
  * so a segment that still holds `%` after that would be decoded again downstream.
  */
 function isSafeSegment(segment: string): boolean {
-  if (segment === "" || segment === "." || segment === "..") return false;
+  if (segment === "" || segment === "." || segment === "..") {
+    return false;
+  }
   return !/[/\\%\u0000-\u001f]/.test(segment);
 }
 
