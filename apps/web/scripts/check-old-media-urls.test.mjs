@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assertSomeUrls, newUrls, notAnswering, oldUrls, parseSample } from "./check-old-media-urls.mjs";
+import {
+  assertBothSets,
+  newUrls,
+  notAnswering,
+  oldUrls,
+  parseSample,
+  sampleEach,
+  summary,
+} from "./check-old-media-urls.mjs";
 
 const CDN = "https://cdn.example";
 
@@ -39,7 +47,22 @@ test("a sample that is not a positive integer is refused", () => {
   assert.equal(parseSample("3"), 3);
 });
 
-test("a run that checks no URL is refused", () => {
-  assert.throws(() => assertSomeUrls([]), /0 URLs/);
-  assert.doesNotThrow(() => assertSomeUrls(["a"]));
+test("a run with no old copy is refused, even when new URLs are there (main after the move records none)", () => {
+  assert.throws(() => assertBothSets({ old: [], fresh: ["n"] }), /0 old URLs/);
+});
+
+test("a run with no new URL is refused", () => {
+  assert.throws(() => assertBothSets({ old: ["o"], fresh: [] }), /0 new URLs/);
+  assert.doesNotThrow(() => assertBothSets({ old: ["o"], fresh: ["n"] }));
+});
+
+test("a sample takes n of each set, so a small sample still checks new URLs", () => {
+  const old = ["o1", "o2", "o3"];
+  const fresh = ["n1", "n2", "n3"];
+  assert.deepEqual(sampleEach({ old, fresh }, 2), { old: ["o1", "o2"], fresh: ["n1", "n2"] });
+  assert.deepEqual(sampleEach({ old, fresh }, Infinity), { old, fresh });
+});
+
+test("the last line counts the old copies and the new URLs apart", () => {
+  assert.equal(summary({ old: ["o1", "o2"], fresh: ["n1"] }), "2 old URLs and 1 new URLs checked, all 200");
 });

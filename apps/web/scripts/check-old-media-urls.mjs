@@ -44,10 +44,28 @@ export function parseSample(raw) {
   return n;
 }
 
-export function assertSomeUrls(urls) {
-  if (urls.length === 0) {
-    throw new Error("0 URLs to check: refusing a run that proves nothing");
+/**
+ * Each set must hold a URL: a run with no old copy proves nothing for the old URLs (the base after the move records none: give the
+ * `--base` the move started from), one with no new URL proves nothing for what visitors load.
+ * @param {{ old: string[], fresh: string[] }} sets
+ */
+export function assertBothSets({ old, fresh }) {
+  if (old.length === 0) {
+    throw new Error("0 old URLs on the base: no old copy would be checked (give --base the commit before the move)");
   }
+  if (fresh.length === 0) {
+    throw new Error("0 new URLs under sites/sovkora/: no URL visitors load would be checked");
+  }
+}
+
+/** The first `limit` URLs of each set: a sample always checks old copies and new URLs. */
+export function sampleEach({ old, fresh }, limit) {
+  return { old: old.slice(0, limit), fresh: fresh.slice(0, limit) };
+}
+
+/** The last line of a green run, the two counts apart. */
+export function summary({ old, fresh }) {
+  return `${old.length} old URLs and ${fresh.length} new URLs checked, all 200`;
 }
 
 /** HEAD each URL through `head` (injected); returns the ones that did not answer 200. */
@@ -77,13 +95,15 @@ async function main() {
   }
   const at = process.argv.indexOf("--sample");
   const limit = at > 0 ? parseSample(process.argv[at + 1]) : Infinity;
-  const urls = [...oldUrls(JSON.parse(recorded).files, cdn), ...newUrls(files, cdn)].slice(0, limit);
-  assertSomeUrls(urls);
+  const all = { old: oldUrls(JSON.parse(recorded).files, cdn), fresh: newUrls(files, cdn) };
+  assertBothSets(all);
+  const sets = sampleEach(all, limit);
+  const urls = [...sets.old, ...sets.fresh];
   const failures = await notAnswering(urls, async (url) => (await fetch(url, { method: "HEAD" })).status);
   if (failures.length) {
     throw new Error(`${failures.length} of ${urls.length} URLs do not answer 200:\n${failures.join("\n")}`);
   }
-  process.stdout.write(`${urls.length} URLs checked (old copies and new), all 200\n`);
+  process.stdout.write(`${summary(sets)}\n`);
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {

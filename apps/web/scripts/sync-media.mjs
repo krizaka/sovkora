@@ -70,10 +70,10 @@ const sample = (keys) => keys.slice(0, 5).join(", ");
  * match an upload of the manifest.
  * @param {Record<string, string>} placed
  * @param {Record<string, string>} known
- * @returns {{ files: Record<string, string>, compared: number }}
+ * @returns {{ files: Record<string, string>, compared: number }} `compared` counts the distinct old files whose twin was compared.
  */
 export function mergeMedia(placed, known) {
-  const { files: fresh, compared: comparedInManifest, unbacked } = mirrorToSovkora(placed);
+  const { files: fresh, unbacked } = mirrorToSovkora(placed);
   if (unbacked.length) {
     throw new Error(
       `${unbacked.length} old files have no sites/sovkora/ copy recorded in the krizaka-com manifest (copy them to the CDN first): ${sample(unbacked)}…`,
@@ -106,7 +106,9 @@ export function mergeMedia(placed, known) {
   if (!Object.keys(files).length) {
     throw new Error("no Sovkora media in the manifest");
   }
-  return { files, compared: comparedInManifest + oldKnown.length };
+  // Every old key of either side was compared above (or the sync stopped): a file the two sides hold counts once.
+  const compared = new Set([...Object.keys(placed).filter((k) => k.startsWith(OLD)), ...oldKnown.map(([k]) => k)]);
+  return { files, compared: compared.size };
 }
 
 function main() {

@@ -53,6 +53,14 @@ test("mergeMedia compares each old key of the known file with its twin, drops it
   assert.equal(compared, 1);
 });
 
+test("mergeMedia counts an old file once when both the manifest and the known file hold it", () => {
+  const { compared } = mergeMedia(
+    { "sites/orazaka/home/a.webp": H1, "sites/sovkora/home/a.webp": H1 },
+    { "sites/orazaka/home/a.webp": H1 },
+  );
+  assert.equal(compared, 1);
+});
+
 test("mergeMedia stops when an old key of the known file has no twin in the manifest", () => {
   assert.throws(
     () => mergeMedia({ "sites/sovkora/home/b.webp": H2 }, { "sites/orazaka/home/a.webp": H1 }),
