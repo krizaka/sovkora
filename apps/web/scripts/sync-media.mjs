@@ -61,6 +61,54 @@ const AREAS = [
   "sites/sovkora/films/",
 ];
 
+const sample = (keys) => keys.slice(0, 5).join(", ");
+
+/**
+ * The merge-and-check step. `placed` is the manifest (already in `sites/<site>/…` form), `known` is what this site
+ * records today. Each old-name key of `known` is compared with its `sites/sovkora/` twin in the manifest (a missing
+ * twin or another hash stops the sync) and then dropped; the rest of `known` is kept, and every kept entry must
+ * match an upload of the manifest.
+ * @param {Record<string, string>} placed
+ * @param {Record<string, string>} known
+ * @returns {{ files: Record<string, string>, compared: number }}
+ */
+export function mergeMedia(placed, known) {
+  const { files: fresh, compared: comparedInManifest, unbacked } = mirrorToSovkora(placed);
+  if (unbacked.length) {
+    throw new Error(
+      `${unbacked.length} old files have no sites/sovkora/ copy recorded in the krizaka-com manifest (copy them to the CDN first): ${sample(unbacked)}…`,
+    );
+  }
+  const oldKnown = Object.entries(known).filter(([k]) => k.startsWith(OLD));
+  const kept = Object.fromEntries(Object.entries(known).filter(([k]) => !k.startsWith(OLD)));
+  const twinProblems = [];
+  for (const [key, hash] of oldKnown) {
+    const twin = NEW + key.slice(OLD.length);
+    if (placed[twin] !== hash) {
+      twinProblems.push(`${key} → ${twin}`);
+    }
+  }
+  if (twinProblems.length) {
+    throw new Error(
+      `${twinProblems.length} old copies have no sites/sovkora/ twin with the same sha-256 in the krizaka-com manifest: ${sample(twinProblems)}…`,
+    );
+  }
+  const keptFresh = Object.fromEntries(
+    Object.entries(fresh).filter(([k]) => AREAS.some((a) => k.startsWith(a)) || VIDEO.test(k)),
+  );
+  const files = Object.fromEntries(Object.entries({ ...kept, ...keptFresh }).sort(([a], [b]) => a.localeCompare(b)));
+  const unrecorded = Object.keys(files).filter((k) => placed[k] !== files[k]);
+  if (unrecorded.length) {
+    throw new Error(
+      `${unrecorded.length} media have no matching upload in the krizaka-com manifest (copy them to the CDN and record them first): ${sample(unrecorded)}…`,
+    );
+  }
+  if (!Object.keys(files).length) {
+    throw new Error("no Sovkora media in the manifest");
+  }
+  return { files, compared: comparedInManifest + oldKnown.length };
+}
+
 function main() {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const site = process.argv[2];
@@ -69,36 +117,17 @@ function main() {
     process.exit(1);
   }
   const manifest = JSON.parse(fs.readFileSync(path.join(site, "lib/cdn-manifest.json"), "utf8"));
-  // Merge over what this site already records instead of replacing it, so a sync of one new capture never forgets the others.
   const out = path.join(root, "src/core/media/media.generated.json");
   const known = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, "utf8")).files : {};
   // The manifest records the logical path (`products/<site>/…`), which lands in layout v2 as `sites/<site>/…` (ADR-014).
   const placed = Object.fromEntries(
     Object.entries(manifest.files).map(([k, hash]) => [k.replace(/^products\//, "sites/"), hash]),
   );
-  const { files: fresh, compared, unbacked } = mirrorToSovkora(placed);
-  if (unbacked.length) {
-    throw new Error(
-      `${unbacked.length} old files have no sites/sovkora/ copy recorded in the krizaka-com manifest (copy them to the CDN first): ${unbacked.slice(0, 5).join(", ")}…`,
-    );
-  }
-  const keptFresh = Object.fromEntries(
-    Object.entries(fresh).filter(([k]) => AREAS.some((a) => k.startsWith(a)) || VIDEO.test(k)),
-  );
-  const files = Object.fromEntries(Object.entries({ ...known, ...keptFresh }).sort(([a], [b]) => a.localeCompare(b)));
-  const unrecorded = Object.keys(files).filter((k) => placed[k] !== files[k]);
-  if (unrecorded.length) {
-    throw new Error(
-      `${unrecorded.length} media have no matching upload in the krizaka-com manifest (copy them to the CDN and record them first): ${unrecorded.slice(0, 5).join(", ")}…`,
-    );
-  }
-  if (!Object.keys(files).length) {
-    throw new Error("no Sovkora media in the manifest");
-  }
+  const { files, compared } = mergeMedia(placed, known);
   fs.writeFileSync(out, `${JSON.stringify({ files }, null, 2)}\n`);
   process.stdout.write(`${Object.keys(files).length} media recorded; ${compared} old copies compared, same sha-256\n`);
 }
 
-if (fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   main();
 }

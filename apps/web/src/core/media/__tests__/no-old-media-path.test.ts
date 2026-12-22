@@ -14,7 +14,11 @@ function sources(dir: string): string[] {
     if (e.isDirectory()) {
       return e.name === "node_modules" ? [] : sources(full);
     }
-    return /\.(tsx?|mts|mjs|json)$/.test(e.name) && !full.endsWith("no-old-media-path.test.ts") ? [full] : [];
+    // Every text file (css included); only the images and fonts are binary.
+    return !/\.(png|jpe?g|webp|gif|ico|avif|woff2?|ttf|mp4|webm)$/i.test(e.name) &&
+      !full.endsWith("no-old-media-path.test.ts")
+      ? [full]
+      : [];
   });
 }
 
