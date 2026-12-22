@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { mergeMedia, mirrorToSovkora } from "./sync-media.mjs";
 
 test("an old file with its twin is compared and recorded under sites/sovkora with the same hash", () => {
@@ -86,4 +88,17 @@ test("mergeMedia records a new capture of an area and keeps the known ones", () 
     { "sites/sovkora/home/a.webp": H1 },
   );
   assert.deepEqual(Object.keys(files), ["sites/sovkora/home/a.webp", "sites/sovkora/home/b.webp"]);
+});
+
+test("the old objects are never deleted by the sync (expand, then contract)", () => {
+  const source = fs.readFileSync(fileURLToPath(new URL("./sync-media.mjs", import.meta.url)), "utf8");
+  // The only file the script writes is the generated hash list; it holds no delete, no network call, no CDN client.
+  assert.equal(/\b(unlink|unlinkSync|rmSync|rm|rmdir|rmdirSync)\s*\(/.test(source), false);
+  assert.equal(/\bfetch\s*\(|DELETE|AccessKey|storage\.bunnycdn/.test(source), false);
+  assert.equal(source.match(/writeFileSync\(/g)?.length, 1);
+  // Merging never mutates the manifest it reads: the old objects stay recorded there, so an old URL keeps answering.
+  const placed = { "sites/orazaka/home/a.webp": "a1a1a1a1a1", "sites/sovkora/home/a.webp": "a1a1a1a1a1" };
+  const before = JSON.stringify(placed);
+  mergeMedia(placed, {});
+  assert.equal(JSON.stringify(placed), before);
 });
