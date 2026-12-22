@@ -22,7 +22,6 @@
     "test:scripts": "node --test --test-timeout=120000 scripts/*.test.mjs",
     "build:public": "node scripts/build-public.mjs",
     "check:public": "node scripts/check-public-export.mjs",
-    "check:old-media": "node scripts/check-old-media-urls.mjs",
     "capture:public": "node scripts/capture-public.mjs",
     "test:console": "node --test --test-timeout=120000 src/console/test/*.test.mts",
     "record:tour": "node scripts/record-tour.mjs",

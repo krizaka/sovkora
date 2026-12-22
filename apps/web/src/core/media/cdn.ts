@@ -18,12 +18,19 @@ export const MEDIA_CDN_URL = withoutTrailingSlashes(
 
 const FILES: Record<string, string> = data.files;
 
+/** The CDN URL of a file and its content hash: `<cdn>/<path>.<hash>.<ext>`. */
+export function cdnUrl(path: string, hash: string): string {
+  const dot = path.lastIndexOf(".");
+  return `${MEDIA_CDN_URL}/${path.slice(0, dot)}.${hash}${path.slice(dot)}`;
+}
+
 /** `sites/sovkora/mobile/clip-ask.mp4` → `https://…/sites/sovkora/mobile/clip-ask.<hash>.mp4`; throws on an unknown file. */
 export function mediaUrl(path: string): string {
   const hash = FILES[path];
-  if (!hash) throw new Error(`${path} is not a known CDN file`);
-  const dot = path.lastIndexOf(".");
-  return `${MEDIA_CDN_URL}/${path.slice(0, dot)}.${hash}${path.slice(dot)}`;
+  if (!hash) {
+    throw new Error(`${path} is not a known CDN file`);
+  }
+  return cdnUrl(path, hash);
 }
 
 export const hasMedia = (path: string): boolean => path in FILES;
