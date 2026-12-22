@@ -9,7 +9,10 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
@@ -26,6 +29,22 @@ class HttpWebhookSenderAdapter implements WebhookSender {
           .connectTimeout(Duration.ofSeconds(5))
           .build();
 
+  private final HostResolver resolver;
+
+  HttpWebhookSenderAdapter() {
+    this(InetAddress::getAllByName);
+  }
+
+  HttpWebhookSenderAdapter(HostResolver resolver) {
+    this.resolver = resolver;
+  }
+
+  /** Resolves a host name; the seam that lets a test play a rebinding DNS answer. */
+  @FunctionalInterface
+  interface HostResolver {
+    InetAddress[] resolve(String host) throws IOException;
+  }
+
   @Override
   public int post(String url, Map<String, String> headers, String body, Duration timeout)
       throws IOException {
@@ -36,7 +55,13 @@ class HttpWebhookSenderAdapter implements WebhookSender {
       throw new IOException("the webhook address is not a URL", malformed);
     }
     String host = uri.getHost();
-    WebhookTargetPolicy.check(uri, host == null ? null : InetAddress.getAllByName(host));
+    InetAddress[] checked = host == null ? null : resolver.resolve(host);
+    WebhookTargetPolicy.check(uri, checked);
+    // Pin the checked answer: the connection resolves again, so an answer that moved since the
+    // check (DNS rebinding to an internal address) is refused here, right before the send.
+    if (!sameAddresses(checked, resolver.resolve(host))) {
+      throw new IOException("the webhook host answer changed after the check");
+    }
     HttpRequest.Builder request =
         HttpRequest.newBuilder(uri)
             .timeout(timeout)
@@ -49,5 +74,10 @@ class HttpWebhookSenderAdapter implements WebhookSender {
       Thread.currentThread().interrupt();
       throw new IOException("interrupted while sending the webhook", interrupted);
     }
+  }
+
+  private static boolean sameAddresses(InetAddress[] checked, InetAddress[] again) {
+    Set<InetAddress> before = new HashSet<>(Arrays.asList(checked));
+    return before.containsAll(Arrays.asList(again));
   }
 }

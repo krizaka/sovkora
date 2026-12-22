@@ -12,6 +12,20 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { backendToken } from "@/core/auth/backend-token";
 
+/**
+ * A path segment is one plain name: never empty, `.` or `..`, never a separator, a control
+ * character or a leftover percent escape (a double-encoded `..` or `/`). The router decodes once,
+ * so a segment that still holds `%` after that would be decoded again downstream.
+ */
+function isSafeSegment(segment: string): boolean {
+  if (segment === "" || segment === "." || segment === "..") return false;
+  return !/[/\\%\u0000-\u001f]/.test(segment);
+}
+
+function badRequest() {
+  return NextResponse.json({ error: "Invalid request path" }, { status: 400 });
+}
+
 async function proxyRequest(req: NextRequest, segments: string[], method: string) {
   const edgeUrl = process.env.ROUTER_URL || process.env.GATEWAY_URL || "http://localhost:8088";
 
@@ -21,7 +35,10 @@ async function proxyRequest(req: NextRequest, segments: string[], method: string
       return NextResponse.json({ error: "Unauthorized: Missing active security context" }, { status: 401 });
     }
 
-    const pathStr = segments.join("/");
+    if (!segments.every(isSafeSegment)) {
+      return badRequest();
+    }
+    const pathStr = segments.map(encodeURIComponent).join("/");
     const { search } = new URL(req.url);
     const targetUrl = `${edgeUrl}/api/v1/${pathStr}${search}`;
 
@@ -92,9 +109,10 @@ async function proxyRequest(req: NextRequest, segments: string[], method: string
       });
     }
   } catch (error: unknown) {
-    console.error(`[BFF Proxy] Error proxying ${method} to /api/v1/${segments.join("/")}:`, error);
-    const message = error instanceof Error ? error.message : "BFF API Proxy Error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    // The cause stays in the server log under an id; the client gets the id, never the message.
+    const id = crypto.randomUUID();
+    console.error(`[BFF Proxy] ${id} error proxying ${method} to /api/v1/:`, error);
+    return NextResponse.json({ error: "Upstream request failed", id }, { status: 500 });
   }
 }
 

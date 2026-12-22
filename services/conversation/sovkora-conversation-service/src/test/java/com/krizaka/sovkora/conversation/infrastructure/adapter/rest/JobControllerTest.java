@@ -251,7 +251,8 @@ class JobControllerTest {
       verify(jobService).purgeJobsByUserId(userId);
       verify(chatSessionService).purgeSessionsByUserId(userId);
     }
-    verify(redisCommands).flushdb();
+    // Only the test accounts' keys go: a whole-database flush would wipe every tenant's state.
+    verify(redisCommands, never()).flushdb();
     verify(redisCommands, times(2)).keys(anyString());
     verify(redisCommands, times(2)).del(any(String[].class));
     verify(jobStreamService).purgeAllEmitters();
