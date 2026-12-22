@@ -41,3 +41,19 @@ def test_docopt_is_the_one_package_built_from_source():
     )
     assert "--only-binary :all:" in install
     assert re.findall(r"--no-binary (\S+)", install) == ["docopt"]
+
+
+def _version(text: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in text.split("."))
+
+
+def test_transformers_is_at_or_above_its_patched_version():
+    """Dependabot high advisory (krizaka-internal#7671): transformers stays at or above 5.25.0 in every lock."""
+    root = Path(__file__).parent
+    floor = (5, 25, 0)
+    uv_lock = re.search(r'name = "transformers"\nversion = "([\d.]+)"', (root / "uv.lock").read_text())
+    cuda_txt = re.search(r"^transformers==([\d.]+)$", (root / "requirements-cuda.txt").read_text(), re.M)
+    cuda_lock = re.search(r"^transformers==([\d.]+) \\$", (root / "requirements-cuda.lock").read_text(), re.M)
+    for name, found in (("uv.lock", uv_lock), ("requirements-cuda.txt", cuda_txt), ("requirements-cuda.lock", cuda_lock)):
+        assert found, f"transformers is not pinned in {name}"
+        assert _version(found.group(1)) >= floor, f"{name} pins transformers {found.group(1)} < 5.25.0"
