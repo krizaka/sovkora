@@ -23,12 +23,11 @@ const NEW = "sites/sovkora/";
  * Moves each old-name entry to its `sites/sovkora/` twin, with the same hash. An old entry whose twin is not in
  * `entries` is not invented: it is listed in `unbacked` (the copy to the CDN has not been recorded).
  * @param {Record<string, string>} entries path → hash, both names allowed
- * @returns {{ files: Record<string, string>, compared: number, unbacked: string[] }} `compared` counts the old files whose hash was compared with an existing twin.
+ * @returns {{ files: Record<string, string>, unbacked: string[] }}
  */
 export function mirrorToSovkora(entries) {
   const files = {};
   const unbacked = [];
-  let compared = 0;
   for (const [key, hash] of Object.entries(entries)) {
     if (!key.startsWith(OLD)) {
       files[key] = hash;
@@ -42,9 +41,8 @@ export function mirrorToSovkora(entries) {
     if (entries[twin] !== hash) {
       throw new Error(`${twin} differs from its old copy ${key} (${entries[twin]} ≠ ${hash})`);
     }
-    compared += 1;
   }
-  return { files, compared, unbacked };
+  return { files, unbacked };
 }
 
 /** Every product's clips: sites/<product>/{gallery-video,video}/<clip>.{mp4,webm}, <clip>-poster.webp. */
@@ -147,7 +145,7 @@ function main() {
   const { files, compared } = mergeMedia(placed, known, moved);
   fs.writeFileSync(out, `${JSON.stringify({ files }, null, 2)}\n`);
   process.stdout.write(
-    `${Object.keys(files).length} media recorded; ${compared} old copies compared, same content hash\n`,
+    `${Object.keys(files).length} media recorded; ${compared} old copies compared, same recorded content hash (the 10-hex hash of lib/cdn-manifest.json)\n`,
   );
 }
 
