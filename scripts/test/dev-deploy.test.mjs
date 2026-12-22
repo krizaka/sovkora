@@ -749,3 +749,26 @@ test("the persona seed is refused outside the dev cluster (production never carr
   assert.throws(() => assertDevCluster(undefined), /refused/);
   assert.throws(() => assertDevCluster("evil.example.com/krizaka-dev-pg"), /refused/);
 });
+
+const brokerInit = () => readFileSync(new URL("../../infra/deploy/broker/cloud-init.yaml", import.meta.url), "utf8");
+const fileMode = (yaml, path) => new RegExp(String.raw`- path: ${path.replaceAll(".", String.raw`\.`)}\n\s+permissions: "(\d+)"`).exec(yaml)?.[1];
+
+test("the broker's TLS private key is not world-readable and belongs to the container's rabbitmq user", () => {
+  const yaml = brokerInit();
+  assert.match(fileMode(yaml, "/etc/orazaka-broker/tls/server.key") ?? "", /^06[04]0$/);
+  assert.match(yaml, /chown 100:101 \/etc\/orazaka-broker\/tls\/server\.key/, "the rabbitmq user (uid 100, gid 101) reads it, set before the container starts");
+  assert.ok(yaml.indexOf("chown 100:101") < yaml.indexOf("docker run"), "the owner is set before the container starts");
+});
+
+test("the broker keeps loopback users and pins its image by digest", () => {
+  const yaml = brokerInit();
+  assert.doesNotMatch(yaml, /^\s*loopback_users\b/m);
+  assert.match(yaml, /^\s+rabbitmq:[\w.-]+@sha256:[0-9a-f]{64}$/m);
+});
+
+test("the rendered broker user-data keeps the key mode, the loopback rule and the digest", () => {
+  const out = render(brokerInit(), { BROKER_USERS_SCRIPT_B64: "a", BROKER_CA_PEM_B64: "b", BROKER_SERVER_PEM_B64: "c", BROKER_SERVER_KEY_B64: "d" });
+  assert.match(fileMode(out, "/etc/orazaka-broker/tls/server.key") ?? "", /^06[04]0$/);
+  assert.doesNotMatch(out, /loopback_users/);
+  assert.match(out, /@sha256:[0-9a-f]{64}/);
+});
