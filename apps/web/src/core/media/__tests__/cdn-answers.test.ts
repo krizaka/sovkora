@@ -57,6 +57,9 @@ const MovedMedia = z.object({ files: z.record(z.string(), z.string()) });
 const movedFiles = (): Record<string, string> =>
   MovedMedia.parse(JSON.parse(readFileSync(path.join(process.cwd(), "scripts/moved-media.json"), "utf8"))).files;
 
+// The CDN is asked a few hundred times, PARALLEL at a time, each request bounded by TIMEOUT_MS.
+jest.setTimeout(NETWORK_MS);
+
 describe("the media the pages load are on the CDN (krizaka-internal#7455)", () => {
   it("lists every URL that does not answer 200, a network failure as 0", async () => {
     const answers: Record<string, number> = { a: 200, b: 404 };
@@ -64,23 +67,15 @@ describe("the media the pages load are on the CDN (krizaka-internal#7455)", () =
     expect(await notAnswering(["a", "b", "c"], head)).toEqual(["404 b", "0 c"]);
   });
 
-  it(
-    "answers 200 for every recorded media URL",
-    async () => {
-      const urls = mediaPaths("sites/").map(mediaUrl);
-      expect(urls.length).toBeGreaterThan(0);
-      expect(await notAnswering(urls, headOnCdn)).toEqual([]);
-    },
-    NETWORK_MS,
-  );
+  it("answers 200 for every recorded media URL", async () => {
+    const urls = mediaPaths("sites/").map(mediaUrl);
+    expect(urls.length).toBeGreaterThan(0);
+    expect(await notAnswering(urls, headOnCdn)).toEqual([]);
+  });
 
-  it(
-    "still answers 200 for every old copy (expand, then contract)",
-    async () => {
-      const urls = Object.entries(movedFiles()).map(([file, hash]) => cdnUrl(file, hash));
-      expect(urls.length).toBeGreaterThan(0);
-      expect(await notAnswering(urls, headOnCdn)).toEqual([]);
-    },
-    NETWORK_MS,
-  );
+  it("still answers 200 for every old copy (expand, then contract)", async () => {
+    const urls = Object.entries(movedFiles()).map(([file, hash]) => cdnUrl(file, hash));
+    expect(urls.length).toBeGreaterThan(0);
+    expect(await notAnswering(urls, headOnCdn)).toEqual([]);
+  });
 });
