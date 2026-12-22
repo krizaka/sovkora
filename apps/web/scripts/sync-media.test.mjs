@@ -102,3 +102,11 @@ test("the old objects are never deleted by the sync (expand, then contract)", ()
   mergeMedia(placed, {});
   assert.equal(JSON.stringify(placed), before);
 });
+
+test("mergeMedia keeps a known entry of another site that the manifest does not record (yomizaka)", () => {
+  const { files } = mergeMedia(
+    { "sites/sovkora/home/a.webp": H1 },
+    { "sites/sovkora/home/a.webp": H1, "sites/yomizaka/video/x.mp4": "c3c3c3c3c3" },
+  );
+  assert.equal(files["sites/yomizaka/video/x.mp4"], "c3c3c3c3c3");
+});

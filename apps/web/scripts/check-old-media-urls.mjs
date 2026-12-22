@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * Expand, then contract (krizaka-internal#7455): asks the CDN, with a HEAD request, for the OLD-name copy of each media
- * recorded under `sites/sovkora/`, and fails unless every one answers 200 (the old objects are deleted by a later ticket).
+ * Expand, then contract (krizaka-internal#7455): asks the CDN, with a HEAD request, for each OLD-name copy recorded on the base
+ * branch and for each file now recorded under `sites/sovkora/`, and fails unless every one answers 200 (the old objects are deleted by a later ticket).
  *
- *   node scripts/check-old-media-urls.mjs [--sample <n>]
+ *   node scripts/check-old-media-urls.mjs [--base <ref>] [--sample <n>]
  *
  * Needs the network: run it where the CDN is reachable and paste its last line in the PR.
  */
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,15 +15,39 @@ import { fileURLToPath } from "node:url";
 const OLD = ["sites", "orazaka"].join("/") + "/";
 const NEW = "sites/sovkora/";
 
-/** The old URL of a recorded file: `<cdn>/sites/<old>/<path>.<hash>.<ext>`. */
-export function oldUrls(files, cdn) {
+/** `<cdn>/<path>.<hash>.<ext>` of a recorded key. */
+function urlOf(cdn, key, hash) {
+  const dot = key.lastIndexOf(".");
+  return `${cdn}/${key.slice(0, dot)}.${hash}${key.slice(dot)}`;
+}
+
+/** The URLs of the OLD entries only (`base` is the file as recorded before the move): a new film never had an old copy. */
+export function oldUrls(base, cdn) {
+  return Object.entries(base)
+    .filter(([key]) => key.startsWith(OLD))
+    .map(([key, hash]) => urlOf(cdn, key, hash));
+}
+
+/** The URLs visitors load: every file recorded under `sites/sovkora/`. */
+export function newUrls(files, cdn) {
   return Object.entries(files)
     .filter(([key]) => key.startsWith(NEW))
-    .map(([key, hash]) => {
-      const old = OLD + key.slice(NEW.length);
-      const dot = old.lastIndexOf(".");
-      return `${cdn}/${old.slice(0, dot)}.${hash}${old.slice(dot)}`;
-    });
+    .map(([key, hash]) => urlOf(cdn, key, hash));
+}
+
+/** `--sample` must be a positive integer: a NaN would slice to nothing and print a false green. */
+export function parseSample(raw) {
+  const n = Number(raw);
+  if (raw === undefined || !Number.isInteger(n) || n < 1) {
+    throw new Error(`--sample needs a positive integer, got ${raw}`);
+  }
+  return n;
+}
+
+export function assertSomeUrls(urls) {
+  if (urls.length === 0) {
+    throw new Error("0 URLs to check: refusing a run that proves nothing");
+  }
 }
 
 /** HEAD each URL through `head` (injected); returns the ones that did not answer 200. */
@@ -40,18 +65,25 @@ export async function notAnswering(urls, head) {
 async function main() {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const { files } = JSON.parse(fs.readFileSync(path.join(root, "src/core/media/media.generated.json"), "utf8"));
+  // The old entries are the ones the base branch recorded: `git show <base>:<file>`.
+  const base = process.argv.includes("--base") ? process.argv[process.argv.indexOf("--base") + 1] : "origin/main";
+  const recorded = execFileSync("/usr/bin/git", ["show", `${base}:apps/web/src/core/media/media.generated.json`], {
+    cwd: root,
+    encoding: "utf8",
+  });
   let cdn = process.env.NEXT_PUBLIC_MEDIA_CDN_URL || "https://krizaka-assets.b-cdn.net";
   while (cdn.endsWith("/")) {
     cdn = cdn.slice(0, -1);
   }
   const at = process.argv.indexOf("--sample");
-  const limit = at > 0 ? Number(process.argv[at + 1]) : Infinity;
-  const urls = oldUrls(files, cdn).slice(0, limit);
+  const limit = at > 0 ? parseSample(process.argv[at + 1]) : Infinity;
+  const urls = [...oldUrls(JSON.parse(recorded).files, cdn), ...newUrls(files, cdn)].slice(0, limit);
+  assertSomeUrls(urls);
   const failures = await notAnswering(urls, async (url) => (await fetch(url, { method: "HEAD" })).status);
   if (failures.length) {
-    throw new Error(`${failures.length} of ${urls.length} old URLs do not answer 200:\n${failures.join("\n")}`);
+    throw new Error(`${failures.length} of ${urls.length} URLs do not answer 200:\n${failures.join("\n")}`);
   }
-  process.stdout.write(`${urls.length} old URLs checked, all 200\n`);
+  process.stdout.write(`${urls.length} URLs checked (old copies and new), all 200\n`);
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {

@@ -97,7 +97,7 @@ export function mergeMedia(placed, known) {
     Object.entries(fresh).filter(([k]) => AREAS.some((a) => k.startsWith(a)) || VIDEO.test(k)),
   );
   const files = Object.fromEntries(Object.entries({ ...kept, ...keptFresh }).sort(([a], [b]) => a.localeCompare(b)));
-  const unrecorded = Object.keys(files).filter((k) => placed[k] !== files[k]);
+  const unrecorded = Object.keys(files).filter((k) => k.startsWith(NEW) && placed[k] !== files[k]);
   if (unrecorded.length) {
     throw new Error(
       `${unrecorded.length} media have no matching upload in the krizaka-com manifest (copy them to the CDN and record them first): ${sample(unrecorded)}…`,
