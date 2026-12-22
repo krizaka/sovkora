@@ -28,7 +28,9 @@ export function mirrorToSovkora(entries) {
   const files = {};
   let checked = 0;
   for (const [key, hash] of Object.entries(entries)) {
-    if (!key.startsWith(OLD)) continue;
+    if (!key.startsWith(OLD)) {
+      continue;
+    }
     const twin = NEW + key.slice(OLD.length);
     if (twin in entries && entries[twin] !== hash) {
       throw new Error(`${twin} differs from its old copy ${key} (${entries[twin]} ≠ ${hash})`);
@@ -36,7 +38,11 @@ export function mirrorToSovkora(entries) {
     files[twin] = hash;
     checked += 1;
   }
-  for (const [key, hash] of Object.entries(entries)) if (!key.startsWith(OLD)) files[key] = hash;
+  for (const [key, hash] of Object.entries(entries)) {
+    if (!key.startsWith(OLD)) {
+      files[key] = hash;
+    }
+  }
   return { files, checked };
 }
 
@@ -82,4 +88,6 @@ function main() {
   process.stdout.write(`${Object.keys(files).length} media recorded; ${checked} old copies checked, same sha-256\n`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main();
+}
