@@ -24,7 +24,7 @@ const FILES = [
 describe("« Made with Sovkora »: the home film and the real outputs on the Studios card (krizaka-internal#138)", () => {
   it("serves every file from Sovkora's own site path on the CDN, hashed, never from pr-assets", () => {
     for (const file of FILES) {
-      expect(hasMedia(`sites/orazaka/films/${file}`)).toBe(true);
+      expect(hasMedia(`sites/sovkora/films/${file}`)).toBe(true);
     }
     for (const src of ["LandingFilm", "FilmPlayer", "StudioOutputs"]) {
       expect(read(`src/features/landing/components/${src}.tsx`)).not.toMatch(/pr-assets|b-cdn\.net/);

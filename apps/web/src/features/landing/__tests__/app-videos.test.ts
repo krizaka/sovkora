@@ -6,8 +6,8 @@ import path from "node:path";
 import { desktop } from "@/core/context/translations.desktop";
 import { APP_VIDEOS, staleVideos, videoId } from "@/features/landing/utils/app-videos";
 
-/** The product's download folder; the recordings published before 2026-12-10 stay under the code name's (immutable objects, never moved). */
-const PATH = /^sites\/(sovkora|orazaka)\/download\/(web|android|ios|mac)-[a-z0-9-]+\.[0-9a-f]{10}\.(webm|mp4|jpg)$/;
+/** The product's download folder: every recording is served under sites/sovkora/ (krizaka-internal#7455). */
+const PATH = /^sites\/sovkora\/download\/(web|android|ios|mac)-[a-z0-9-]+\.[0-9a-f]{10}\.(webm|mp4|jpg)$/;
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
 describe("the download page's videos (krizaka/.github#315)", () => {
@@ -33,7 +33,7 @@ describe("the download page's videos (krizaka/.github#315)", () => {
   it("the page reads the manifest only: no address of a video is typed in it", () => {
     const section = read("src/features/landing/components/AppVideosSection.tsx");
     expect(section).toContain("APP_VIDEOS");
-    expect(section).not.toMatch(/b-cdn|sites\/orazaka|\.(mp4|webm|jpg)["'`]/);
+    expect(section).not.toMatch(/b-cdn|orazaka|\.(mp4|webm|jpg)["'`]/);
   });
 
   it("staleVideos tells a fresh recording from an old one", () => {
