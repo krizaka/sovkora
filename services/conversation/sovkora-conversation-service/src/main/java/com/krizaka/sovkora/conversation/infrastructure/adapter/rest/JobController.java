@@ -252,7 +252,7 @@ public class JobController {
               }
             }
           } catch (RuntimeException e) {
-            logger.warn("Failed to evict rate-limiting keys/flush from Redis", e);
+            logger.warn("Failed to evict the test accounts' rate-limiting keys from Redis", e);
           }
         });
 

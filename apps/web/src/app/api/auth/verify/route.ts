@@ -7,6 +7,7 @@
  */
 
 import { NextResponse } from "next/server";
+import { upstreamFailure } from "@/core/server/bff-boundary";
 
 const ROUTER_URL = process.env.ROUTER_URL || process.env.GATEWAY_URL || "http://localhost:8080";
 
@@ -26,7 +27,6 @@ export async function POST(req: Request) {
       },
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "BFF verify proxy error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return upstreamFailure("POST /api/v1/auth/verify", error);
   }
 }
