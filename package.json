@@ -1,6 +1,7 @@
 {
   "name": "sovkora-workspace",
   "private": true,
+  "packageManager": "pnpm@12.10.1",
   "description": "Workspace root: only the scripts krizaka-precheck calls. No dependency, no build (every deploy builds from a Dockerfile).",
   "scripts": {
     "check": "pnpm -r run --if-present lint && pnpm -r run --if-present typecheck && pnpm -r run --if-present test",
