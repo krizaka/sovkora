@@ -187,6 +187,12 @@ public class SecurityConfig {
                     // The law read API (#89): a person's session, or an oz_ key the edge
                     // exchanged for one; never a bare service token.
                     .requestMatchers("/api/v1/law/**")
+                    .hasAnyAuthority(ADMIN, USER)
+                    // The closing rule: every other user route of the service asks for a person
+                    // (ADMIN or USER), so a machine token (SERVICE only) is refused with 403 and
+                    // a new route is never open by omission (krizaka-internal#7546). It stays
+                    // after every public and admin exception above: the first match wins.
+                    .requestMatchers("/api/v1/**")
                     .hasAnyAuthority(ADMIN, USER))
         .cors(Customizer.withDefaults())
         .oauth2ResourceServer(
