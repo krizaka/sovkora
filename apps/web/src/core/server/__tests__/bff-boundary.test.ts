@@ -2,23 +2,15 @@
 import { getRouteMatcher } from "next/dist/shared/lib/router/utils/route-matcher";
 import { getRouteRegex } from "next/dist/shared/lib/router/utils/route-regex";
 import { backendPath, upstreamFailure } from "@/core/server/bff-boundary";
+import { INTERNAL_ADDRESS, UNSAFE_SEGMENTS, internalFailure } from "@/__tests__/helpers/bff-proxy";
 
 describe("backendPath", () => {
-  it.each([
-    [[".."]],
-    [["jobs", "..", "..", "admin"]],
-    [["."]],
-    [["a/b"]],
-    [["a\\b"]],
-    [["%2e%2e"]],
-    [["%2E%2e", "x"]],
-    [["a%2fb"]],
-    [["a%5Cb"]],
-    [["a\u0000b"]],
-    [[""]],
-  ])("refuses %j: a parent step, a separator or an escape left after the router's decoding", (segments) => {
-    expect(backendPath(segments)).toBeNull();
-  });
+  it.each(UNSAFE_SEGMENTS.map((segments) => [segments]))(
+    "refuses %j: a parent step, a separator or an escape left after the router's decoding",
+    (segments) => {
+      expect(backendPath(segments)).toBeNull();
+    },
+  );
 
   it("encodes each plain segment once", () => {
     expect(backendPath(["jobs", "j-1"])).toBe("jobs/j-1");
@@ -42,11 +34,11 @@ describe("upstreamFailure", () => {
 
   it("logs the cause under an id and gives the client the id only", async () => {
     const log = jest.spyOn(console, "error").mockImplementation(() => undefined);
-    const res = upstreamFailure("GET /api/v1/jobs", new Error("connect ECONNREFUSED 10.1.2.3:8088"));
+    const res = upstreamFailure("GET /api/v1/jobs", internalFailure());
     const body = await res.json();
     expect(res.status).toBe(500);
     expect(body).toEqual({ error: "Upstream request failed", id: expect.stringMatching(/^[0-9a-f-]{36}$/) });
-    expect(JSON.stringify(body)).not.toContain("10.1.2.3");
+    expect(JSON.stringify(body)).not.toContain(INTERNAL_ADDRESS);
     const [line, cause] = log.mock.calls[0];
     expect(line).toContain(body.id);
     expect(line).toContain("GET /api/v1/jobs");

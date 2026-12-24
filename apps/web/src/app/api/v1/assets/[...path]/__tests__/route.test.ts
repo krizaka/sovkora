@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { NextRequest } from "next/server";
 import { GET } from "@/app/api/v1/assets/[...path]/route";
+import { UNSAFE_SEGMENTS, expectHiddenFailure, upstreamDown } from "@/__tests__/helpers/bff-proxy";
 
 jest.mock("@/core/auth/backend-token", () => ({ backendToken: jest.fn().mockResolvedValue("u1") }));
 
@@ -12,17 +13,14 @@ describe("BFF assets proxy: path segments", () => {
     global.fetch = jest.fn().mockResolvedValue(new Response("bytes", { status: 206 })) as never;
   });
 
-  it.each([
-    [[".."]],
-    [["j-1", "..", "..", "..", "internal", "v1"]],
-    [["%2e%2e", "f.mp4"]],
-    [["j-1", "a%2fb"]],
-    [["j-1", ""]],
-  ])("refuses %j with a 400 and never calls the edge with the session token", async (path) => {
-    const res = await get(path);
-    expect(res.status).toBe(400);
-    expect(global.fetch).not.toHaveBeenCalled();
-  });
+  it.each(UNSAFE_SEGMENTS.map((path) => [["j-1", ...path]]))(
+    "refuses %j with a 400 and never calls the edge with the session token",
+    async (path) => {
+      const res = await get(path);
+      expect(res.status).toBe(400);
+      expect(global.fetch).not.toHaveBeenCalled();
+    },
+  );
 
   it("still streams a job's file with its range", async () => {
     const res = await get(["j-1", "clip 1.mp4"], { range: "bytes=0-" });
@@ -35,16 +33,7 @@ describe("BFF assets proxy: path segments", () => {
 
 describe("BFF assets proxy: errors to the client", () => {
   it("hides the internal message and gives a log id", async () => {
-    global.fetch = jest.fn().mockRejectedValue(new Error("connect ECONNREFUSED 10.1.2.3:8080")) as never;
-    const log = jest.spyOn(console, "error").mockImplementation(() => undefined);
-    const res = await get(["j-1", "f.mp4"]);
-    const text = await res.text();
-    log.mockRestore();
-    expect(res.status).toBe(502);
-    expect(text).not.toContain("10.1.2.3");
-    expect(JSON.parse(text)).toEqual({
-      error: "Upstream request failed",
-      id: expect.stringMatching(/^[0-9a-f-]{36}$/),
-    });
+    upstreamDown();
+    await expectHiddenFailure(() => get(["j-1", "f.mp4"]), 502);
   });
 });
