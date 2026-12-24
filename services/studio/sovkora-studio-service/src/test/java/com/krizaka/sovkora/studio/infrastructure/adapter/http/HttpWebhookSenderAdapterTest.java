@@ -53,8 +53,7 @@ class HttpWebhookSenderAdapterTest {
               throw new AssertionError("must not resolve");
             });
 
-    assertThatThrownBy(
-            () -> adapter.post("https:///in", Map.of(), "{}", Duration.ofSeconds(1)))
+    assertThatThrownBy(() -> adapter.post("https:///in", Map.of(), "{}", Duration.ofSeconds(1)))
         .isInstanceOf(java.io.IOException.class)
         .hasMessageContaining("needs a host");
   }

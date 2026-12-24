@@ -4,8 +4,7 @@ import { GET } from "@/app/api/v1/[...path]/route";
 
 jest.mock("@/core/auth/backend-token", () => ({ backendToken: jest.fn().mockResolvedValue("u1") }));
 
-const get = (path: string[]) =>
-  GET(new NextRequest("http://web/api/v1/x"), { params: Promise.resolve({ path }) });
+const get = (path: string[]) => GET(new NextRequest("http://web/api/v1/x"), { params: Promise.resolve({ path }) });
 
 describe("BFF proxy: path segments", () => {
   beforeEach(() => {
@@ -45,6 +44,9 @@ describe("BFF proxy: errors to the client", () => {
     const text = await res.text();
     expect(res.status).toBe(500);
     expect(text).not.toContain("10.1.2.3");
-    expect(JSON.parse(text)).toEqual({ error: "Upstream request failed", id: expect.stringMatching(/^[0-9a-f-]{36}$/) });
+    expect(JSON.parse(text)).toEqual({
+      error: "Upstream request failed",
+      id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    });
   });
 });
