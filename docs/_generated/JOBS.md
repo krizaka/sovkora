@@ -70,7 +70,7 @@ Service-to-service (`SERVICE` token): how a pack registers a capability and a wo
 
 | Method | Path | Access | Summary |
 |:---|:---|:---|:---|
-| GET | `/api/v1/jobs` | authenticated | Retrieves a paginated list of jobs for the authenticated user (or all jobs for admins). |
+| GET | `/api/v1/jobs` | ADMIN + USER | Retrieves a paginated list of jobs for the authenticated user (or all jobs for admins). |
 | DELETE | `/api/v1/jobs/{id}` | ADMIN + USER | Deletes a finished job's result: files out of every store, row marked deleted (sovkora-web#86). |
 | GET | `/api/v1/jobs/{id}` | ADMIN + USER | Fetches the single, atomic state of a specific job. |
 | POST | `/api/v1/jobs/{id}/progress` | ADMIN + USER | Updates progress of a running job and broadcasts it to connected users. |
@@ -142,5 +142,5 @@ sovkora agent listen   # Start CLI agent listener and reverse tunnel
 
 | Method | Path | Access | Summary |
 |:---|:---|:---|:---|
-| POST | `/api/v1/agent/report` | authenticated | Receives execution reports from the CLI agent after local task completion. |
-| GET | `/api/v1/agent/stream` | authenticated | Establishes a persistent SSE stream for the CLI agent. |
+| POST | `/api/v1/agent/report` | ADMIN + USER | Receives execution reports from the CLI agent after local task completion. |
+| GET | `/api/v1/agent/stream` | ADMIN + USER | Establishes a persistent SSE stream for the CLI agent. |

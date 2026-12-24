@@ -7,6 +7,7 @@ import com.krizaka.users.domain.model.User;
 import com.krizaka.users.domain.port.UserDirectoryClient;
 import jakarta.servlet.Filter;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -38,6 +39,9 @@ public class SecurityChainFixture {
 
   /** The administrator's session token. */
   public static final String ADMIN_TOKEN = "an-administrator-session-jwt";
+
+  /** A machine caller's token: its {@code roles} claim carries {@code SERVICE}. */
+  public static final String SERVICE_TOKEN = "a-service-to-service-jwt";
 
   private static final UUID USER_ID = UUID.randomUUID();
   private static final UUID ADMIN_ID = UUID.randomUUID();
@@ -71,6 +75,15 @@ public class SecurityChainFixture {
   @Bean
   JwtDecoder sessionJwtDecoder() {
     return token -> {
+      if (SERVICE_TOKEN.equals(token)) {
+        return Jwt.withTokenValue(token)
+            .header("alg", "HS256")
+            .subject("sovkora-studio-service")
+            .claim("roles", List.of("SERVICE"))
+            .issuedAt(Instant.now())
+            .expiresAt(Instant.now().plusSeconds(60))
+            .build();
+      }
       UUID subject;
       if (TOKEN.equals(token)) {
         subject = USER_ID;
