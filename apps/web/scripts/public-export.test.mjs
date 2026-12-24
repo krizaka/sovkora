@@ -19,6 +19,7 @@ import {
   GUARD_BIN,
   checkAmounts,
   checkCreditAmounts,
+  checkMediaPaths,
   checkPricingLinks,
   checkRetiredClaims,
   checkRoutes,
@@ -224,6 +225,59 @@ describe("checkRoutes", () => {
       cleanExport();
       put("en", "<html><p>Credits are not sold. 12 pages.</p></html>");
       assert.deepEqual(checkCreditAmounts(dir), []);
+    });
+  });
+
+  describe("the media paths (krizaka-internal#7455)", () => {
+    const OLD = ["sites", "ora" + "zaka"].join("/");
+
+    it("fails on a src, srcset or poster that names the old path, and names the page", () => {
+      cleanExport();
+      put(
+        "fr",
+        `<html><img src="https://cdn.example/${OLD}/home/a.webp"/><video poster="/${OLD}/b.webp"></video></html>`,
+      );
+      put("en", `<html><img srcset="https://cdn.example/${OLD}/c.webp 2x"/></html>`);
+      assert.deepEqual(checkMediaPaths(dir), [
+        `old media path on /en: https://cdn.example/${OLD}/c.webp`,
+        `old media path on /fr: /${OLD}/b.webp`,
+        `old media path on /fr: https://cdn.example/${OLD}/home/a.webp`,
+      ]);
+    });
+
+    it("finds the old path anywhere in the export: quotes, imagesrcset, the inline payload, a style and a payload file", () => {
+      cleanExport();
+      put(
+        "fr",
+        `<html><img src='https://cdn.example/${OLD}/a.webp'/><link imagesrcset="https://cdn.example/${OLD}/b.webp 2x"/>` +
+          `<script>self.__next_f.push([1,"{\\"src\\":\\"https://cdn.example/${OLD}/c.webp\\"}"])</script></html>`,
+      );
+      mkdirSync(join(dir, "_next/static/css"), { recursive: true });
+      writeFileSync(join(dir, "_next/static/css/app.css"), `.hero{background:url(https://cdn.example/${OLD}/d.webp)}`);
+      writeFileSync(
+        join(dir, "en.txt"),
+        `1:["$","video",null,{"poster":"https://cdn.example/${OLD.toUpperCase()}/e.webp"}]`,
+      );
+      assert.deepEqual(checkMediaPaths(dir), [
+        `old media path on /fr: https://cdn.example/${OLD}/a.webp`,
+        `old media path on /fr: https://cdn.example/${OLD}/b.webp`,
+        `old media path on /fr: https://cdn.example/${OLD}/c.webp`,
+        `old media path on _next/static/css/app.css: https://cdn.example/${OLD}/d.webp`,
+        `old media path on en.txt: https://cdn.example/${OLD.toUpperCase()}/e.webp`,
+      ]);
+    });
+
+    it("fails on a media attribute that names the old name outside the old folder", () => {
+      cleanExport();
+      const name = "ora" + "zaka";
+      put("en", `<html><img src="https://cdn.example/products/${name}/a.webp"/></html>`);
+      assert.deepEqual(checkMediaPaths(dir), [`old media path on /en: https://cdn.example/products/${name}/a.webp`]);
+    });
+
+    it("passes media under sites/sovkora", () => {
+      cleanExport();
+      put("en", '<html><img src="https://cdn.example/sites/sovkora/home/a.webp"/></html>');
+      assert.deepEqual(checkMediaPaths(dir), []);
     });
   });
 });
