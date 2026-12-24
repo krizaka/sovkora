@@ -64,13 +64,13 @@ A Next.js console served by `orazaka-web-client` on the admin host (`admin.sovko
 |:---|:---|:---|:---|
 | PUT | `/api/v1/features/{featureKey}` | ADMIN | Admin: toggles an existing capability's enabled state. |
 | GET | `/api/v1/features/all` | ADMIN | Admin: all capabilities (enabled or not) from the database. |
-| GET | `/api/v1/jobs` | authenticated | Retrieves a paginated list of jobs for the authenticated user (or all jobs for admins). |
+| GET | `/api/v1/jobs` | ADMIN + USER | Retrieves a paginated list of jobs for the authenticated user (or all jobs for admins). |
 | GET | `/api/v1/jobs/active-connections` | ADMIN | Retrieves the current active SSE connection count. |
 | GET | `/api/v1/models/admin/audit` | ADMIN | — |
-| GET | `/api/v1/models/catalog` | authenticated | Retrieves the complete AI model catalog definitions from the database. |
-| GET | `/api/v1/models/providers` | authenticated | Retrieves all available AI provider names from the database. |
+| GET | `/api/v1/models/catalog` | ADMIN + USER | Retrieves the complete AI model catalog definitions from the database. |
+| GET | `/api/v1/models/providers` | ADMIN + USER | Retrieves all available AI provider names from the database. |
 | GET | `/api/v1/status/health` | ADMIN | Returns sovereign readiness health details (administrators only). |
-| GET | `/api/v1/status/infrastructure` | authenticated | Returns the current online/offline snapshot of the local inference engines. |
+| GET | `/api/v1/status/infrastructure` | ADMIN + USER | Returns the current online/offline snapshot of the local inference engines. |
 | GET | `/api/v1/studios` | authenticated | The catalogue, optionally narrowed to one profession. |
 | GET | `/api/v1/studios/{studioKey}` | authenticated | One Studio's detail, including the schemas its forms are generated from. |
 | GET | `/api/v1/studios/{studioKey}/blueprints` | ADMIN | Every version of a Studio, drafts included — the Builder's version list. |

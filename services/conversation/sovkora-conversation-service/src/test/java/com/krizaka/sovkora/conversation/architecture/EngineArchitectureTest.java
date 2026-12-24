@@ -3,9 +3,17 @@ package com.krizaka.sovkora.conversation.architecture;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import com.krizaka.test.architecture.FrozenRules;
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.properties.CanBeAnnotated;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.conditions.ArchConditions;
+import com.tngtech.archunit.lang.syntax.ArchRuleDefinition;
+import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -116,5 +124,53 @@ class EngineArchitectureTest {
         .because(
             "Controllers must not bypass the DynamicPipelineExecutor/AiClient layer to interact with the engine directly")
         .check(allAppClasses);
+  }
+
+  /** The annotations that make a route carry its own rule (the kit's AuthzRules, from 0.14). */
+  private static final List<String> AUTHZ_ANNOTATIONS =
+      List.of(
+          "org.springframework.security.access.prepost.PreAuthorize",
+          "org.springframework.security.access.annotation.Secured",
+          "jakarta.annotation.security.RolesAllowed");
+
+  private static final List<String> MAPPING_ANNOTATIONS =
+      List.of(
+          "org.springframework.web.bind.annotation.GetMapping",
+          "org.springframework.web.bind.annotation.PostMapping",
+          "org.springframework.web.bind.annotation.PutMapping",
+          "org.springframework.web.bind.annotation.DeleteMapping",
+          "org.springframework.web.bind.annotation.PatchMapping",
+          "org.springframework.web.bind.annotation.RequestMapping");
+
+  private static boolean carriesAny(CanBeAnnotated element, List<String> annotations) {
+    return annotations.stream().anyMatch(element::isAnnotatedWith);
+  }
+
+  @Test
+  @DisplayName("Every endpoint carries an authorization rule (existing debt frozen)")
+  void endpointsCarryAuthorizationRule() {
+    // Today the routes are protected by the matcher list of SecurityConfig, closed by one final
+    // /api/v1/** rule. The kit's AuthzRules (krizaka-test-support 0.14+, this build is on 0.12)
+    // asks for an annotation on each endpoint; the debt is frozen in archunit_store/
+    // (krizaka-internal#7546) and can only shrink: a new unprotected endpoint fails the build.
+    ArchRule rule =
+        ArchRuleDefinition.methods()
+            .that(
+                DescribedPredicate.describe(
+                    "are annotated with a Spring MVC request mapping",
+                    (JavaMethod method) -> carriesAny(method, MAPPING_ANNOTATIONS)))
+            .and()
+            .areDeclaredInClassesThat()
+            .areAnnotatedWith("org.springframework.web.bind.annotation.RestController")
+            .should(
+                ArchConditions.have(
+                    DescribedPredicate.describe(
+                        "@PreAuthorize, @Secured or @RolesAllowed at method or class level",
+                        (JavaMethod method) ->
+                            carriesAny(method, AUTHZ_ANNOTATIONS)
+                                || carriesAny(method.getOwner(), AUTHZ_ANNOTATIONS))))
+            .as("every @RestController endpoint carries an authorization annotation")
+            .because("an endpoint with no rule is open to every caller (krizaka-internal#7546)");
+    FrozenRules.check(rule, allAppClasses);
   }
 }
