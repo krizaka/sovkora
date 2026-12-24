@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.net.InetAddress;
 import java.time.Duration;
-import java.util.ArrayDeque;
-import java.util.Deque;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -20,10 +20,9 @@ class HttpWebhookSenderAdapterTest {
 
   @Test
   void aHostThatRebindsToAPrivateAddressAfterTheCheckIsRefused() throws Exception {
-    Deque<InetAddress[]> answers = new ArrayDeque<>();
-    answers.add(address(8, 8, 8, 8));
-    answers.add(address(127, 0, 0, 1));
-    HttpWebhookSenderAdapter adapter = new HttpWebhookSenderAdapter(host -> answers.remove());
+    Iterator<InetAddress[]> answers =
+        List.of(address(8, 8, 8, 8), address(127, 0, 0, 1)).iterator();
+    HttpWebhookSenderAdapter adapter = new HttpWebhookSenderAdapter(host -> answers.next());
 
     assertThatThrownBy(
             () ->
@@ -56,5 +55,18 @@ class HttpWebhookSenderAdapterTest {
     assertThatThrownBy(() -> adapter.post("https:///in", Map.of(), "{}", Duration.ofSeconds(1)))
         .isInstanceOf(java.io.IOException.class)
         .hasMessageContaining("needs a host");
+  }
+
+  @Test
+  void thePolicyStaysTheOneJudgeOfAnAddressWithoutAHost() {
+    HttpWebhookSenderAdapter adapter =
+        new HttpWebhookSenderAdapter(
+            host -> {
+              throw new AssertionError("must not resolve");
+            });
+
+    assertThatThrownBy(() -> adapter.post("http:///in", Map.of(), "{}", Duration.ofSeconds(1)))
+        .isInstanceOf(java.io.IOException.class)
+        .hasMessage("a webhook address must be https");
   }
 }
