@@ -250,6 +250,8 @@ class JobControllerTest {
     for (String userId : testUserIds) {
       verify(jobService).purgeJobsByUserId(userId);
       verify(chatSessionService).purgeSessionsByUserId(userId);
+      // Only this account's keys: a pattern widened back to "*" would wipe every tenant's state.
+      verify(redisCommands).keys(userId + "*");
     }
     // Only the test accounts' keys go: a whole-database flush would wipe every tenant's state.
     verify(redisCommands, never()).flushdb();
