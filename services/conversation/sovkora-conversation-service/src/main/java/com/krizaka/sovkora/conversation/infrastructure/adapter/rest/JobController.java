@@ -242,8 +242,8 @@ public class JobController {
         connection -> {
           try {
             var commands = connection.sync();
-            commands.flushdb();
-            logger.info("Successfully executed FLUSHDB on Redis test database.");
+            // Scoped to the test accounts' keys: never a database-wide flush, which would wipe
+            // every tenant's sessions and rate limits in any environment.
             for (String userId : testUserIds) {
               var keys = commands.keys(userId + "*");
               if (keys != null && !keys.isEmpty()) {

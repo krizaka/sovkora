@@ -42,24 +42,24 @@ no matcher covers the path — the service has no security on it whatsoever.
 | ANY | `/` | authenticated | LawReviewController | The review queue of ADR-089 (§5, §8): the proposals and their decisions, the golden cases and the promotion of a kind, the derivations, and the demand. |
 | GET | `/api/v1/admin/spend-caps` | ADMIN | SpendCapController | Every cap, with the actions on offer and the price table. |
 | PUT | `/api/v1/admin/spend-caps/{environment}/{productKey}` | ADMIN | SpendCapController | Creates or changes the cap of one environment and product key. |
-| POST | `/api/v1/agent/report` | authenticated | AgentController | Receives execution reports from the CLI agent after local task completion. |
-| GET | `/api/v1/agent/stream` | authenticated | AgentController | Establishes a persistent SSE stream for the CLI agent. |
+| POST | `/api/v1/agent/report` | ADMIN + USER | AgentController | Receives execution reports from the CLI agent after local task completion. |
+| GET | `/api/v1/agent/stream` | ADMIN + USER | AgentController | Establishes a persistent SSE stream for the CLI agent. |
 | GET | `/api/v1/assets/{jobId}/{filename}` | ADMIN + USER | AssetController | Streams one asset to its owner, or to an administrator. |
-| GET | `/api/v1/chat/sessions` | authenticated | ChatController |  |
-| POST | `/api/v1/chat/sessions` | authenticated | ChatController |  |
-| DELETE | `/api/v1/chat/sessions/{sessionId}` | authenticated | ChatController |  |
-| PATCH | `/api/v1/chat/sessions/{sessionId}` | authenticated | ChatController |  |
+| GET | `/api/v1/chat/sessions` | ADMIN + USER | ChatController |  |
+| POST | `/api/v1/chat/sessions` | ADMIN + USER | ChatController |  |
+| DELETE | `/api/v1/chat/sessions/{sessionId}` | ADMIN + USER | ChatController |  |
+| PATCH | `/api/v1/chat/sessions/{sessionId}` | ADMIN + USER | ChatController |  |
 | POST | `/api/v1/chat/stream/{conversationId}` | ADMIN + USER | ChatController | Streams chat via SSE using POST. |
-| GET | `/api/v1/checks/{providerRef}` | authenticated | ChecksController | Collects a check that came back PENDING. |
-| POST | `/api/v1/checks/{purpose}` | authenticated | ChecksController | Starts a check. |
-| POST | `/api/v1/code` | authenticated | CodeController | Streams code generation via SSE using POST. |
-| POST | `/api/v1/document-reads` | authenticated | DocumentReadController | Reads document pages: one reading per page, in order. |
+| GET | `/api/v1/checks/{providerRef}` | ADMIN + USER | ChecksController | Collects a check that came back PENDING. |
+| POST | `/api/v1/checks/{purpose}` | ADMIN + USER | ChecksController | Starts a check. |
+| POST | `/api/v1/code` | ADMIN + USER | CodeController | Streams code generation via SSE using POST. |
+| POST | `/api/v1/document-reads` | ADMIN + USER | DocumentReadController | Reads document pages: one reading per page, in order. |
 | POST | `/api/v1/embeddings` | ADMIN + USER | EmbeddingController |  |
 | GET | `/api/v1/features` | ADMIN + USER | FeatureController | What this deployment can currently run: every enabled capability with its live degraded-mode state. |
 | PUT | `/api/v1/features/{featureKey}` | ADMIN | FeatureController | Admin: toggles an existing capability's enabled state. |
 | GET | `/api/v1/features/all` | ADMIN | FeatureController | Admin: all capabilities (enabled or not) from the database. |
-| POST | `/api/v1/intent` | authenticated | IntentController | Dispatches a synchronous user intention through the App Factory and returns the result. |
-| GET | `/api/v1/jobs` | authenticated | JobController | Retrieves a paginated list of jobs for the authenticated user (or all jobs for admins). |
+| POST | `/api/v1/intent` | ADMIN + USER | IntentController | Dispatches a synchronous user intention through the App Factory and returns the result. |
+| GET | `/api/v1/jobs` | ADMIN + USER | JobController | Retrieves a paginated list of jobs for the authenticated user (or all jobs for admins). |
 | DELETE | `/api/v1/jobs/{id}` | ADMIN + USER | JobController | Deletes a finished job's result: files out of every store, row marked deleted (sovkora-web#86). |
 | GET | `/api/v1/jobs/{id}` | ADMIN + USER | JobController | Fetches the single, atomic state of a specific job. |
 | POST | `/api/v1/jobs/{id}/progress` | ADMIN + USER | JobController | Updates progress of a running job and broadcasts it to connected users. |
@@ -72,14 +72,14 @@ no matcher covers the path — the service has no security on it whatsoever.
 | GET | `/api/v1/mcp/servers/platform` | ADMIN | McpController |  |
 | POST | `/api/v1/mcp/servers/platform` | ADMIN | McpController |  |
 | DELETE | `/api/v1/mcp/servers/platform/{id}` | ADMIN | McpController |  |
-| GET | `/api/v1/mcp/servers/user` | authenticated | McpController |  |
-| POST | `/api/v1/mcp/servers/user` | authenticated | McpController |  |
-| DELETE | `/api/v1/mcp/servers/user/{id}` | authenticated | McpController |  |
-| GET | `/api/v1/mcp/tools` | authenticated | McpController | Retrieves the registered tools the caller may use, with their schemas. |
-| POST | `/api/v1/mcp/tools/{name}/execute` | authenticated | McpController | Executes a tool by name with the provided arguments, for the authenticated caller: a tool the caller may not use answers 403 and leaves an audit line (ADR-091). |
-| DELETE | `/api/v1/media/assets/{assetId}` | authenticated | MediaAnalysisController | Deletes one of the caller's own uploads (the sealed file in <uploads>/<user>/temp). |
-| GET | `/api/v1/media/search` | authenticated | MediaAnalysisController | Performs a passive RAG context search against the semantic index, among what the caller may read: the actor is built from the session, and a caller without one gets 401 (ADR-091). |
-| POST | `/api/v1/media/upload` | authenticated | MediaAnalysisController | Securely uploads a raw binary asset, isolated per authenticated user. |
+| GET | `/api/v1/mcp/servers/user` | ADMIN + USER | McpController |  |
+| POST | `/api/v1/mcp/servers/user` | ADMIN + USER | McpController |  |
+| DELETE | `/api/v1/mcp/servers/user/{id}` | ADMIN + USER | McpController |  |
+| GET | `/api/v1/mcp/tools` | ADMIN + USER | McpController | Retrieves the registered tools the caller may use, with their schemas. |
+| POST | `/api/v1/mcp/tools/{name}/execute` | ADMIN + USER | McpController | Executes a tool by name with the provided arguments, for the authenticated caller: a tool the caller may not use answers 403 and leaves an audit line (ADR-091). |
+| DELETE | `/api/v1/media/assets/{assetId}` | ADMIN + USER | MediaAnalysisController | Deletes one of the caller's own uploads (the sealed file in <uploads>/<user>/temp). |
+| GET | `/api/v1/media/search` | ADMIN + USER | MediaAnalysisController | Performs a passive RAG context search against the semantic index, among what the caller may read: the actor is built from the session, and a caller without one gets 401 (ADR-091). |
+| POST | `/api/v1/media/upload` | ADMIN + USER | MediaAnalysisController | Securely uploads a raw binary asset, isolated per authenticated user. |
 | GET | `/api/v1/models` | ADMIN + USER | ModelController | Retrieves the local catalog of Ollama models. |
 | POST | `/api/v1/models` | ADMIN | ModelController | Adds a new model definition to the catalog. |
 | DELETE | `/api/v1/models/{id}` | ADMIN | ModelController | Deletes a model definition by its database ID. |
@@ -95,9 +95,9 @@ no matcher covers the path — the service has no security on it whatsoever.
 | GET | `/api/v1/models/admin/feature-tool-bounds` | ADMIN | FeatureAdminController | Every bound, the default row first. |
 | DELETE | `/api/v1/models/admin/feature-tool-bounds/{featureKey}` | ADMIN | FeatureAdminController | Removes a feature's own bound so it falls back to the default row. |
 | PUT | `/api/v1/models/admin/feature-tool-bounds/{featureKey}` | ADMIN | FeatureAdminController | Sets the bound of a feature (* is the default row). |
-| GET | `/api/v1/models/catalog` | authenticated | ModelController | Retrieves the complete AI model catalog definitions from the database. |
-| GET | `/api/v1/models/providers` | authenticated | ModelController | Retrieves all available AI provider names from the database. |
-| GET | `/api/v1/models/supported` | authenticated | ModelController | Retrieves the list of supported model names grouped by media type. |
+| GET | `/api/v1/models/catalog` | ADMIN + USER | ModelController | Retrieves the complete AI model catalog definitions from the database. |
+| GET | `/api/v1/models/providers` | ADMIN + USER | ModelController | Retrieves all available AI provider names from the database. |
+| GET | `/api/v1/models/supported` | ADMIN + USER | ModelController | Retrieves the list of supported model names grouped by media type. |
 | GET | `/api/v1/pipeline/interceptors` | ADMIN | PipelineController | Retrieves all pipeline interceptor configurations ordered by execution order. |
 | PUT | `/api/v1/pipeline/interceptors` | ADMIN | PipelineController | Bulk-updates pipeline interceptor ordering and enabled state. |
 | POST | `/api/v1/pipeline/interceptors/reset` | ADMIN | PipelineController | Resets all pipeline interceptor configurations to hardcoded defaults. |
@@ -105,7 +105,7 @@ no matcher covers the path — the service has no security on it whatsoever.
 | PUT | `/api/v1/pipeline/validation` | ADMIN | PipelineController | Bulk-updates validation pipeline tier ordering and enabled state. |
 | GET | `/api/v1/status/graph` | ADMIN + USER | StatusController | Compiles and outputs the operations graph. |
 | GET | `/api/v1/status/health` | ADMIN | StatusController | Returns sovereign readiness health details (administrators only). |
-| GET | `/api/v1/status/infrastructure` | authenticated | StatusController | Returns the current online/offline snapshot of the local inference engines. |
+| GET | `/api/v1/status/infrastructure` | ADMIN + USER | StatusController | Returns the current online/offline snapshot of the local inference engines. |
 | GET | `/api/v1/voice/clips/{clipId}` | public | VoiceController | One spoken sentence, by its signed URL — no bearer token, because an <audio> element cannot send one; the signature and its five-minute expiry are the authorisation. |
 | POST | `/api/v1/voice/turns` | ADMIN + USER | VoiceController | Takes a turn: audio (WAV, Ogg/Opus, WebM, MP3; ~30 s at most) or text, answered over SSE — transcript, delta, sentence (text and a signed audio URL valid 300 s), safety.crisis or scope.refused when a guard answers, then done with the turn's usage and timings. |
 | GET | `/articles` | authenticated | LawCorpusAdminController | An article by point in time. |

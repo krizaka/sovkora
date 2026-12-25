@@ -6,7 +6,7 @@ import { mediaUrl } from "@/core/media/cdn";
 import { FilmPlayer } from "@/features/landing/components/FilmPlayer";
 import type { FilmFacts } from "@/features/landing/utils/film-records";
 
-const FILM = "sites/orazaka/films/montrer-son-travail";
+const FILM = "sites/sovkora/films/montrer-son-travail";
 
 /**
  * « Made with Sovkora »: the brand film, which Sovkora itself made, and the run facts under it. The facts are read from the
