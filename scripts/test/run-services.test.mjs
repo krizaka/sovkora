@@ -28,7 +28,7 @@ test("a failing worker is restarted with a doubling, capped backoff while the pl
     log=$(mktemp); supervise flaky false > "$log" 2>&1 &
     sup=$!
     sleep 4 & jvm=$!
-    wait -n $jvm; jvm_status=$?
+    wait $jvm; jvm_status=$?
     kill $sup; cat "$log"; rm -f "$log"
     echo "jvm=$jvm_status"`);
   const restarts = (r.stdout.match(/worker flaky exited \(status 1\)/g) ?? []).length;
