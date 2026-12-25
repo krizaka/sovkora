@@ -88,7 +88,7 @@ jobs:
     permissions:
       contents: write # commits the generated videos
       pull-requests: write # opens the pull request with the generated videos
-    uses: krizaka/.github/.github/workflows/app-videos.yml@1436aae6386a363649da0df7165483e38335fd86 # main (krizaka/.github#425: the action pinned to sites/<product>/download)
+    uses: krizaka/.github/.github/workflows/app-videos.yml@a6ce56614b217bc065f1c7bbe51855b1b1262154 # main (krizaka/.github#425: the action pinned to sites/<product>/download)
     with:
       # The product's name, never the retired code name: the objects land under sites/sovkora/download/ (krizaka-internal#5966).
       product: sovkora
