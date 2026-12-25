@@ -22,9 +22,9 @@
   },
   "dependencies": {
     "@krizaka/i18n": "0.2.9",
-    "@krizaka/icons": "^0.11.0",
+    "@krizaka/icons": "^0.12.0",
     "@krizaka/orazaka-design-system": "3.4.0",
-    "@krizaka/query": "0.3.1",
+    "@krizaka/query": "0.4.0",
     "@krizaka/tailwind": "5.3.0",
     "@krizaka/tokens": "5.3.0",
     "@krizaka/ui": "5.3.0",
