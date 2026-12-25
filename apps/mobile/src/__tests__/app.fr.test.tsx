@@ -22,7 +22,7 @@ jest.mock("../i18n/deviceTags", () => ({ deviceLanguageTags: () => ["fr-CA", "en
 
 const app = () =>
   render(
-    <ThemeProvider defaultMode="light" overrides={brands.orazaka}>
+    <ThemeProvider defaultMode="light" overrides={brands.sovkora}>
       <LocaleProvider>
         <AuthProvider>
           <AppNavigator />

@@ -33,7 +33,7 @@ describe("the phone's tab bar", () => {
 
   it("holds four tabs, Studios first, in the web's words and order", async () => {
     await render(
-      <ThemeProvider defaultMode="dark" overrides={brands.orazaka}>
+      <ThemeProvider defaultMode="dark" overrides={brands.sovkora}>
         <AuthProvider>
           <AppNavigator />
         </AuthProvider>

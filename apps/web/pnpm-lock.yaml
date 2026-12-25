@@ -16,17 +16,17 @@ importers:
         specifier: ^3.1.3
         version: 3.1.3
       '@krizaka/auth':
-        specifier: ^0.13.1
-        version: 0.13.1(zod@4.6.7)
+        specifier: ^0.15.0
+        version: 0.15.0(zod@4.6.7)
       '@krizaka/charts':
-        specifier: ^0.8.0
-        version: 0.8.0(@krizaka/ui@5.12.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+        specifier: ^1.1.0
+        version: 1.1.0(@krizaka/ui@5.12.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@krizaka/fonts':
         specifier: ^0.5.4
         version: 0.5.4
       '@krizaka/icons':
-        specifier: ^0.9.1
-        version: 0.9.1(react@19.2.4)
+        specifier: ^0.12.0
+        version: 0.12.0(react@19.2.4)
       '@krizaka/intl':
         specifier: ^0.4.1
         version: 0.4.1
@@ -43,8 +43,8 @@ importers:
         specifier: ^0.4.0
         version: 0.4.0(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.64.1)(@types/node@25.9.9)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4)
       '@krizaka/settings':
-        specifier: 0.5.2
-        version: 0.5.2(zod@4.6.7)
+        specifier: 0.7.1
+        version: 0.7.1(zod@4.6.7)
       '@krizaka/tailwind':
         specifier: ^5.12.0
         version: 5.12.0(@krizaka/tokens@5.12.0)(@krizaka/ui@5.12.0)(tailwindcss@4.3.3)
@@ -95,14 +95,14 @@ importers:
         specifier: 0.51.0
         version: 0.51.0
       '@krizaka/a11y-audit':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.3.0
+        version: 0.3.0
       '@krizaka/config':
         specifier: ^0.29.3
         version: 0.29.3(eslint-config-next@16.4.3(@typescript-eslint/parser@8.72.0(eslint@10.14.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.14.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.14.0(jiti@2.7.0)(supports-color@8.1.1))(prettier@3.9.10)(supports-color@8.1.1)(typescript@6.0.3)
       '@krizaka/page-audit':
         specifier: 0.8.3
-        version: 0.8.3(@krizaka/a11y-audit@0.2.0)(playwright-core@1.64.1)
+        version: 0.8.3(@krizaka/a11y-audit@0.3.0)(playwright-core@1.64.1)
       '@playwright/test':
         specifier: ^1.50.0
         version: 1.64.1
@@ -946,12 +946,12 @@ packages:
     peerDependencies:
       solid-js: ^1.8.8
 
-  '@krizaka/a11y-audit@0.2.0':
-    resolution: {integrity: sha512-hRQwJuX3PCtJdc6M3KkT+WwyluV8WVW2pGenZIE/qNC7pcGpkrcIqwFb5gauu7JcJkhraekto/egOIX4QLfm1g==}
+  '@krizaka/a11y-audit@0.3.0':
+    resolution: {integrity: sha512-GzwXMti1MDml7LpV7E9bxXst/kXapPf9yiOPbO1CaxpZrIzzz7JWFttCXgX6CEgz6mbuk2v2No+O56vMHloj8g==}
     engines: {node: '>=22'}
 
-  '@krizaka/auth@0.13.1':
-    resolution: {integrity: sha512-5W6ULalvszr2NXEQs83rk4FpJkCfMcPstd4pgbputpOZNaEAZKaZrnnN3V9kBbb/HnU6b9Z7/DN7AEtbDqo58Q==}
+  '@krizaka/auth@0.15.0':
+    resolution: {integrity: sha512-YEauaXdvoWsUKlCyLBDurf5sLKajd4I8PHDYuRzQeigCgNCdlgMdNDos1II09/p2yCWXu3mkUfRGSHklClLyeA==}
     engines: {node: '>=22'}
     peerDependencies:
       vitest: '>=4'
@@ -962,11 +962,11 @@ packages:
       zod:
         optional: true
 
-  '@krizaka/charts@0.8.0':
-    resolution: {integrity: sha512-bcfx4cAIrIT0pd3wu9L6HS6jHob7JGDo9GbUxZDUMxxq8ADkjAQxU9lD3Y6EgV6QMs+tOdgP6oWn6qCWpIqu8Q==}
+  '@krizaka/charts@1.1.0':
+    resolution: {integrity: sha512-sj/A0BLmoIrrFtDu0ReJI1+QvyhnAA3Fmgwrl+xuzWi8AL6pgQi54V1wY7FUmQ/5eES8pRaVkHMYvNKISQQYNA==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@krizaka/ui': ^3.74.0
+      '@krizaka/ui': ^5.10.0
       react: '>=19'
       react-dom: '>=19'
       react-native: '>=0.76'
@@ -1014,16 +1014,6 @@ packages:
 
   '@krizaka/icons@0.12.0':
     resolution: {integrity: sha512-tUnmrsLPXwVMfJP1WU7caWy2Qby3tTfclG5D60rJ5jEi4ArpnwK4dABbizU70G0FJnEYjxgWPE/QrIwOz6t/uA==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      react: '>=18'
-      react-native-svg: '>=15'
-    peerDependenciesMeta:
-      react-native-svg:
-        optional: true
-
-  '@krizaka/icons@0.9.1':
-    resolution: {integrity: sha512-fqobkUmeeXxK6D9j096MIzhElU1gpzryp27U5GDKBqUTLl87pDSXRCDRPTSQYoIfO4nBkfGOmkDpd+Qt7uSgBQ==}
     engines: {node: '>=22'}
     peerDependencies:
       react: '>=18'
@@ -1115,8 +1105,8 @@ packages:
       pg:
         optional: true
 
-  '@krizaka/settings@0.5.2':
-    resolution: {integrity: sha512-mF7L8Jf/Zji1MEJXZ5avVK/7IWh6f8hFuHNzmu0qX2TtY7EdzP2q3z+oKkh+62osw0B/CKJZwlMW9EbOvWtgpA==}
+  '@krizaka/settings@0.7.1':
+    resolution: {integrity: sha512-gtjTzInohdwmjgnbeE6UPCoiYuwS6l2hYgBjKFXFHA+tQPOZBDkn+TSrydbGUSG1iipVJOt0M4gxF1fKuxVTJA==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: '>=3.23'
@@ -1136,6 +1126,10 @@ packages:
       '@krizaka/tokens': ^5.12.0
       '@krizaka/ui': ^5.12.0
       tailwindcss: ^4.1
+
+  '@krizaka/time@0.2.0':
+    resolution: {integrity: sha512-yxkMVK2LiTLAybVbTjDin+rvDiCcZdTzYf0fdjpUfrclFYpW90nYa6MSEhffDImVHuAkBL55f6+wcDWWF4JH2w==}
+    engines: {node: '>=22'}
 
   '@krizaka/tokens@2.10.0':
     resolution: {integrity: sha512-OULaE9a9LA0Cpm1ckIa8hiwTZVgZ1Z17b/LBhsMTdQgYoI6iM7WE6PNotS+7JDkn0PaVoYaaxFmaG8r605J96g==}
@@ -6495,19 +6489,20 @@ snapshots:
       '@solid-primitives/utils': 6.4.1(solid-js@1.9.17)
       solid-js: 1.9.17
 
-  '@krizaka/a11y-audit@0.2.0':
+  '@krizaka/a11y-audit@0.3.0':
     dependencies:
       axe-core: 4.11.0
 
-  '@krizaka/auth@0.13.1(zod@4.6.7)':
+  '@krizaka/auth@0.15.0(zod@4.6.7)':
     dependencies:
       '@krizaka/db': 0.3.1
-      '@krizaka/settings': 0.5.2(zod@4.6.7)
+      '@krizaka/settings': 0.7.1(zod@4.6.7)
+      '@krizaka/time': 0.2.0
       date-fns: 4.4.0
     optionalDependencies:
       zod: 4.6.7
 
-  '@krizaka/charts@0.8.0(@krizaka/ui@5.12.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
+  '@krizaka/charts@1.1.0(@krizaka/ui@5.12.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:
       '@krizaka/intl': 0.4.1
       '@krizaka/ui': 5.12.0(@krizaka/query@0.4.0(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.64.1)(@types/node@25.9.9)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4))(@krizaka/tailwind@5.12.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwind-merge@3.7.0)(tailwindcss@4.3.3)
@@ -6547,10 +6542,6 @@ snapshots:
       react: 19.2.4
 
   '@krizaka/icons@0.12.0(react@19.2.4)':
-    dependencies:
-      react: 19.2.4
-
-  '@krizaka/icons@0.9.1(react@19.2.4)':
     dependencies:
       react: 19.2.4
 
@@ -6607,11 +6598,11 @@ snapshots:
     optionalDependencies:
       react: 19.2.4
 
-  '@krizaka/page-audit@0.8.3(@krizaka/a11y-audit@0.2.0)(playwright-core@1.64.1)':
+  '@krizaka/page-audit@0.8.3(@krizaka/a11y-audit@0.3.0)(playwright-core@1.64.1)':
     dependencies:
       playwright-core: 1.64.1
     optionalDependencies:
-      '@krizaka/a11y-audit': 0.2.0
+      '@krizaka/a11y-audit': 0.3.0
 
   '@krizaka/query@0.4.0(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.64.1)(@types/node@25.9.9)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4)':
     dependencies:
@@ -6636,9 +6627,10 @@ snapshots:
 
   '@krizaka/realtime@0.2.2': {}
 
-  '@krizaka/settings@0.5.2(zod@4.6.7)':
+  '@krizaka/settings@0.7.1(zod@4.6.7)':
     dependencies:
       '@krizaka/db': 0.3.1
+      '@krizaka/org': 1.14.1
       zod: 4.6.7
 
   '@krizaka/tailwind@2.10.0(@krizaka/tokens@2.10.0)(@krizaka/ui@3.87.0)(tailwindcss@4.3.3)':
@@ -6652,6 +6644,10 @@ snapshots:
       '@krizaka/tokens': 5.12.0
       '@krizaka/ui': 5.12.0(@krizaka/query@0.4.0(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.64.1)(@types/node@25.9.9)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4))(@krizaka/tailwind@5.12.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwind-merge@3.7.0)(tailwindcss@4.3.3)
       tailwindcss: 4.3.3
+
+  '@krizaka/time@0.2.0':
+    dependencies:
+      date-fns: 4.4.0
 
   '@krizaka/tokens@2.10.0': {}
 

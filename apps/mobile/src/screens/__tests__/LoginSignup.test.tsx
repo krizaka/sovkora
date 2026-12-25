@@ -30,7 +30,7 @@ const config = (flags: Record<string, boolean | number | string>) => ({
 
 const open = async () => {
   await render(
-    <ThemeProvider defaultMode="dark" overrides={brands.orazaka}>
+    <ThemeProvider defaultMode="dark" overrides={brands.sovkora}>
       <AuthProvider>
         <AppNavigator />
       </AuthProvider>

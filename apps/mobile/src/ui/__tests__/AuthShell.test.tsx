@@ -10,7 +10,7 @@ import { AuthShell } from "../AuthShell";
 const shell = () =>
   render(
     <LocaleProvider>
-      <ThemeProvider defaultMode="dark" overrides={brands.orazaka}>
+      <ThemeProvider defaultMode="dark" overrides={brands.sovkora}>
         <AuthShell title="Sign in" subtitle="to Sovkora">
           <></>
         </AuthShell>

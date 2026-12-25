@@ -43,7 +43,7 @@ export function Themed({ children }: Readonly<{ children: React.ReactNode }>): R
   // `system` is resolved by the kit from the device; reading it here re-renders the status bar on a change.
 
   return (
-    <ThemeProvider mode={mode} onModeChange={onModeChange} overrides={brands.orazaka} insets={insets}>
+    <ThemeProvider mode={mode} onModeChange={onModeChange} overrides={brands.sovkora} insets={insets}>
       <Bar />
       {children}
     </ThemeProvider>
