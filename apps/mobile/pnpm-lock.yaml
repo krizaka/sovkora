@@ -18,17 +18,17 @@ importers:
   .:
     dependencies:
       '@krizaka/app-config':
-        specifier: ^0.2.2
-        version: 0.2.2(react@19.2.3)
+        specifier: ^0.2.3
+        version: 0.2.3(react@19.2.3)
       '@krizaka/charts':
         specifier: ^0.8.0
         version: 0.8.0(@krizaka/ui@4.3.0(55ecf5b43273928d27cadb014a156b32))(react-dom@19.3.1(react@19.2.3))(react-native-svg@15.15.4(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3))(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
       '@krizaka/discovery':
-        specifier: ^0.1.0
-        version: 0.1.0(react@19.2.3)
+        specifier: ^0.1.4
+        version: 0.1.4(react@19.2.3)
       '@krizaka/i18n':
-        specifier: ^0.2.7
-        version: 0.2.7(react@19.2.3)(typescript@6.0.3)
+        specifier: ^0.2.9
+        version: 0.2.9(react@19.2.3)(typescript@6.0.3)
       '@krizaka/icons':
         specifier: ^0.5.1
         version: 0.5.1(react-native-svg@15.15.4(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3))(react@19.2.3)
@@ -1003,8 +1003,8 @@ packages:
     peerDependencies:
       solid-js: ^1.8.8
 
-  '@krizaka/app-config@0.2.2':
-    resolution: {integrity: sha512-00vEDA7g2fmaYLi41FMjX1YXHsF207kDHrtLWMpVIOi+Cmb4cOSMqN9CT5T+s1zv2Ob5m80S0ej+QYcg2F9NGQ==}
+  '@krizaka/app-config@0.2.3':
+    resolution: {integrity: sha512-WwpFImKoU7kQJGlKURYMQj8Luo0clwnp63mnJEbj4NY8X1u9znHRpAyB58HPnDUJvZfMP654ml8xq+fUEBRDRA==}
     engines: {node: '>=22'}
     peerDependencies:
       react: '>=18'
@@ -1044,8 +1044,8 @@ packages:
       prettier:
         optional: true
 
-  '@krizaka/discovery@0.1.0':
-    resolution: {integrity: sha512-45XrvMxxTdJQ6Oi+auQpegfYPBQsfFbMmTKpoQbIbNvQeyccrVgAjZv6Qfe5SOstXc+99oZDMcKtKig1OcgB6g==}
+  '@krizaka/discovery@0.1.4':
+    resolution: {integrity: sha512-dcxz4aTjf57LithAgO5i62VSz0wibp0rzC9yH31UGIZl/zJ/zjpeihL21rP47COgErDEHgEFKCXedWoZcvbkYw==}
     engines: {node: '>=22'}
     peerDependencies:
       react: '>=18'
@@ -1053,8 +1053,8 @@ packages:
       react:
         optional: true
 
-  '@krizaka/i18n@0.2.7':
-    resolution: {integrity: sha512-TkHfmFxHSmulezFvc2vf9+6b+29emvO9qzOsTRKf8SvV3zgTXEi2UrjEKQ4ee0hsMz0jTdDKBljtqCcAbwjm/A==}
+  '@krizaka/i18n@0.2.9':
+    resolution: {integrity: sha512-CIcztNcU9fi4An9M8qoym/dQ392Q1vdVBNyvDdQOLeoB/usvW9yY1ben0MMj8XJpd/LCKSCi/QD/9HZt+DE8Lg==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -6798,7 +6798,7 @@ snapshots:
       '@solid-primitives/utils': 6.4.1(solid-js@1.9.17)
       solid-js: 1.9.17
 
-  '@krizaka/app-config@0.2.2(react@19.2.3)':
+  '@krizaka/app-config@0.2.3(react@19.2.3)':
     optionalDependencies:
       react: 19.2.3
 
@@ -6832,13 +6832,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@krizaka/discovery@0.1.0(react@19.2.3)':
+  '@krizaka/discovery@0.1.4(react@19.2.3)':
     dependencies:
       '@noble/curves': 2.4.0
     optionalDependencies:
       react: 19.2.3
 
-  '@krizaka/i18n@0.2.7(react@19.2.3)(typescript@6.0.3)':
+  '@krizaka/i18n@0.2.9(react@19.2.3)(typescript@6.0.3)':
     dependencies:
       '@krizaka/intl': 0.4.1
     optionalDependencies:
