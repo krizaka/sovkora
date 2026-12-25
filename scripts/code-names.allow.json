@@ -177,6 +177,11 @@
       "scope": "model"
     },
     {
+      "token": "chown 100:101 /etc/orazaka-broker/tls/server.key",
+      "reason": "The one line that gives the broker's TLS key to the container's user (krizaka-internal#6810). It names the live host folder of the broker Droplet; the folder is renamed with the broker topology by krizaka-internal#2684, and this line with it.",
+      "row": "K2"
+    },
+    {
       "token": "refs/orazaka/snapshots",
       "reason": "The undo refs the Mac app already wrote into people's repositories (sovkora-code snapshot); renamed only with a read of the old prefix, or the undo of an earlier run is lost.",
       "row": "K7"

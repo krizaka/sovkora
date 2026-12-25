@@ -19,7 +19,6 @@ write_files:
       ssl_options.fail_if_no_peer_cert = false
       ssl_options.versions.1 = tlsv1.3
       ssl_options.versions.2 = tlsv1.2
-      loopback_users = none
       vm_memory_high_watermark.relative = 0.6
   - path: /root/broker-users.sh
     permissions: "0700"
@@ -34,17 +33,19 @@ write_files:
     encoding: b64
     content: __BROKER_SERVER_PEM_B64__
   - path: /etc/orazaka-broker/tls/server.key
-    permissions: "0644"
+    permissions: "0600"
     encoding: b64
     content: __BROKER_SERVER_KEY_B64__
 runcmd:
   - fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  # The image's rabbitmq user (uid 100, gid 101) must read the key: owned by it, 0600, before the container starts.
+  - chown 100:101 /etc/orazaka-broker/tls/server.key
   - PRIVATE_IP=$(curl -s http://169.254.169.254/metadata/v1/interfaces/private/0/ipv4/address)
   - >-
     docker run -d --name rabbitmq --restart unless-stopped --memory 400m
     -p ${PRIVATE_IP}:5671:5671
     -v /etc/orazaka-broker/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
     -v /etc/orazaka-broker/tls:/etc/rabbitmq/tls:ro
-    rabbitmq:4.2-alpine
+    rabbitmq:4.2.9-alpine@sha256:3d287d0b71631c0230d344c2bc1ea032844ad7f871a681b60234ff258ac1288b
   - for i in $(seq 1 40); do docker exec rabbitmq rabbitmqctl await_startup --timeout 10 && break; sleep 5; done
   - sh /root/broker-users.sh && shred -u /root/broker-users.sh
