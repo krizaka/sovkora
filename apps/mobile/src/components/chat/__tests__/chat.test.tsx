@@ -9,7 +9,7 @@ import type { CatalogModel } from "../../../core/sovereignty";
 
 const wrap = (ui: React.ReactElement) =>
   render(
-    <ThemeProvider defaultMode="dark" overrides={brands.orazaka}>
+    <ThemeProvider defaultMode="dark" overrides={brands.sovkora}>
       {ui}
     </ThemeProvider>,
   );

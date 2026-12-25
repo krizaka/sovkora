@@ -12,7 +12,7 @@ import { INTL_LOCALES } from "@/core/constants/locale.constants";
 export function AppCharts({ children }: Readonly<{ children: ReactNode }>) {
   const { locale, t } = useTranslation();
   return (
-    <ChartsProvider locale={INTL_LOCALES[locale]} brand="orazaka" labels={t.insights.charts}>
+    <ChartsProvider locale={INTL_LOCALES[locale]} brand="sovkora" labels={t.insights.charts}>
       {children}
     </ChartsProvider>
   );

@@ -11,7 +11,7 @@ export function AppCharts({ children }: Readonly<{ children: React.ReactNode }>)
   const { scheme, theme } = useTheme();
   const { locale } = useI18n();
   return (
-    <ChartsProvider brand="orazaka" locale={locale === "fr" ? "fr-CA" : "en-CA"} scheme={scheme} theme={theme}>
+    <ChartsProvider brand="sovkora" locale={locale === "fr" ? "fr-CA" : "en-CA"} scheme={scheme} theme={theme}>
       {children}
     </ChartsProvider>
   );

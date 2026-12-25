@@ -20,7 +20,7 @@ jest.mock("expo-secure-store", () => ({
 
 const app = () =>
   render(
-    <ThemeProvider defaultMode="dark" overrides={brands.orazaka}>
+    <ThemeProvider defaultMode="dark" overrides={brands.sovkora}>
       <AuthProvider>
         <AppNavigator />
       </AuthProvider>
