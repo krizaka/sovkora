@@ -206,6 +206,7 @@ One CI for the whole repository, and a few workflows that run on their own sched
 | [load-smoke](.github/workflows/load-smoke.yml) | the edge under the k6 smoke load, thresholds from the SLO table | changes to the edge or the load tests, weekly |
 | [Packs golden stack](.github/workflows/packs-golden.yml) | the packs' goldens against a real stack, on the trusted runner | main, when enabled |
 | [Docs regenerate](.github/workflows/docs-regen.yml) / [docs-sync](.github/workflows/docs-sync.yml) | keep `docs/_generated` in step with the code | pull requests, daily |
+| [Bump @krizaka packages](.github/workflows/bump-krizaka.yml) | moves every late `@krizaka/*` package: one auto-merged pull request for patches and minors, one apart for what may break | a `@krizaka` release, on demand |
 | [Dependabot auto-merge](.github/workflows/dependabot-automerge.yml), [merge resolution](.github/workflows/merge-resolution.yml), [Scorecard](.github/workflows/scorecard.yml) | the org's shared workflows | as their names say |
 
 ## Manual tools
