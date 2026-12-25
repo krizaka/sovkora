@@ -751,13 +751,22 @@ test("the persona seed is refused outside the dev cluster (production never carr
 });
 
 const brokerInit = () => readFileSync(new URL("../../infra/deploy/broker/cloud-init.yaml", import.meta.url), "utf8");
-const fileMode = (yaml, path) => new RegExp(String.raw`- path: ${path.replaceAll(".", String.raw`\.`)}\n\s+permissions: "(\d+)"`).exec(yaml)?.[1];
+const fileMode = (yaml, path) => yaml.split("- path: ").find((entry) => entry.startsWith(`${path}\n`))?.match(/^\s+permissions: "(\d+)"$/m)?.[1];
+
+/** The host file behind the broker's `ssl_options.keyfile`: the key's path in the container, read back through its mount. */
+function brokerKeyPath(yaml) {
+  const inContainer = /^\s+ssl_options\.keyfile = (\S+)$/m.exec(yaml)[1];
+  const [, host, mounted] = [...yaml.matchAll(/-v (\S+):(\S+):ro/g)].find(([, , target]) => inContainer.startsWith(`${target}/`));
+  return inContainer.replace(mounted, host);
+}
 
 test("the broker's TLS private key is not world-readable and belongs to the container's rabbitmq user", () => {
   const yaml = brokerInit();
-  assert.match(fileMode(yaml, "/etc/orazaka-broker/tls/server.key") ?? "", /^06[04]0$/);
-  assert.match(yaml, /chown 100:101 \/etc\/orazaka-broker\/tls\/server\.key/, "the rabbitmq user (uid 100, gid 101) reads it, set before the container starts");
-  assert.ok(yaml.indexOf("chown 100:101") < yaml.indexOf("docker run"), "the owner is set before the container starts");
+  const key = brokerKeyPath(yaml);
+  assert.match(fileMode(yaml, key) ?? "", /^06[04]0$/);
+  const owned = yaml.indexOf(`  - chown 100:101 ${key}\n`);
+  assert.ok(owned > 0, "the image's rabbitmq user (uid 100, gid 101) reads the key");
+  assert.ok(owned < yaml.indexOf("docker run"), "the owner is set before the container starts");
 });
 
 test("the broker keeps loopback users and pins its image by digest", () => {
@@ -768,7 +777,7 @@ test("the broker keeps loopback users and pins its image by digest", () => {
 
 test("the rendered broker user-data keeps the key mode, the loopback rule and the digest", () => {
   const out = render(brokerInit(), { BROKER_USERS_SCRIPT_B64: "a", BROKER_CA_PEM_B64: "b", BROKER_SERVER_PEM_B64: "c", BROKER_SERVER_KEY_B64: "d" });
-  assert.match(fileMode(out, "/etc/orazaka-broker/tls/server.key") ?? "", /^06[04]0$/);
+  assert.match(fileMode(out, brokerKeyPath(out)) ?? "", /^06[04]0$/);
   assert.doesNotMatch(out, /loopback_users/);
-  assert.match(out, /@sha256:[0-9a-f]{64}/);
+  assert.match(out, /^\s+rabbitmq:[\w.-]+@sha256:[0-9a-f]{64}$/m);
 });
