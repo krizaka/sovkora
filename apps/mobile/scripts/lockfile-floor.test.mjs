@@ -23,7 +23,8 @@ const atLeast = (version, floor) => {
 // through react-native-svg. domutils 4 is ESM-only and no longer has isTag, so css-select 7 (domutils ^4, css-what ^8,
 // which also closes GHSA-2xp8-p559-r942, -4x64-245j-54h4, -9j36-46c5-8qff) moves with it. The floors are held by
 // `overrides` in pnpm-workspace.yaml (pnpm 12 reads them only there).
-const FLOORS = { domutils: "4.1.0", "css-select": "7.0.0", "css-what": "8.1.0" };
+// parse5 below 8.1.1 (GHSA-wp8c-jm64-5g84) comes with jsdom, the browser of the Jest tests.
+const FLOORS = { domutils: "4.1.0", "css-select": "7.0.0", "css-what": "8.1.0", parse5: "8.1.1" };
 
 test("the lockfile resolves no package below its patched floor", () => {
   for (const [name, floor] of Object.entries(FLOORS)) {
