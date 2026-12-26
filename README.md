@@ -7,7 +7,7 @@
 
 # Sovkora
 
-> Every request crosses a deterministic pipeline to the best local model: your documents, your models, your network — nothing leaves.
+> AI-made video and media, from script to render.
 
 **The engine** · ![In development](https://img.shields.io/badge/In%20development-3e76a8)
 
