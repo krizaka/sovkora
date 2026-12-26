@@ -49,7 +49,6 @@ for (const width of [1280, 390, 360]) {
       await page.goto(`/chat?conversationId=${CONVERSATION_ID}`);
       await expect(page.getByTestId("chat-message-user")).toBeVisible();
       await expect(page.getByTestId("chat-message-assistant")).toBeVisible();
-      await page.waitForTimeout(600); // the bubbles' entrance spring
       await assertTextReadable(page, `chat ${width}px ${colorScheme}`);
     });
   }

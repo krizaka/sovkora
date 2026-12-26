@@ -78,7 +78,7 @@ export const ThinkingPipeline: React.FC<Props> = ({ t, chatPipeline, completedSt
           </div>
         </section>
       ) : (
-        <TypingIndicator label={t.chat.typing} className="min-h-9" />
+        <TypingIndicator label={t.chat.typing} />
       )}
     </div>
   );

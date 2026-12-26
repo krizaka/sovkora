@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { RunsInProgress } from "@/features/studio/components/RunsInProgress";
+import { mockMotionAllowed, mockReducedMotion } from "@/features/landing/utils/reduced-motion.testkit";
 
 jest.mock("@/core/context/LocaleContext", () => {
   const { translations } = jest.requireActual("@/core/context/translations");
@@ -52,23 +53,58 @@ describe("RunsInProgress — the way back to a run you left", () => {
 });
 
 describe("RunsInProgress — a run ends between two reads (krizaka-internal#8355)", () => {
-  beforeEach(() => jest.useFakeTimers());
-  afterEach(() => jest.useRealTimers());
+  const ROW_HEIGHT = 40;
+  /** What moved: the words of the row and the frames it played. */
+  let played: { row: string | null; frames: Keyframe[] }[] = [];
 
-  /** The next read of the list, five seconds later. */
-  const nextRead = () => act(() => jest.advanceTimersByTimeAsync(5000));
+  beforeEach(() => {
+    jest.useFakeTimers();
+    played = [];
+    // jsdom lays nothing out and plays nothing: a row stands at its rank, and an animation is written down.
+    jest.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const rank = this.tagName === "LI" ? [...(this.parentElement?.children ?? [])].indexOf(this) : 0;
+      return new DOMRect(0, rank * ROW_HEIGHT, 300, ROW_HEIGHT);
+    });
+    Object.assign(HTMLElement.prototype, {
+      getAnimations: () => [],
+      animate(this: HTMLElement, frames: Keyframe[]) {
+        played.push({ row: this.querySelector("a")?.getAttribute("href") ?? null, frames });
+        return Object.assign(new EventTarget(), { cancel: jest.fn(), finish: jest.fn() });
+      },
+    });
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+    Reflect.deleteProperty(HTMLElement.prototype, "animate");
+    Reflect.deleteProperty(HTMLElement.prototype, "getAnimations");
+  });
 
-  it("its row leaves and the others keep their element in the same moving list", async () => {
+  /** Three runs are listed, then the next read, five seconds later, says the second one has ended. */
+  const watchOneEnd = async () => {
     fetchRuns.mockResolvedValue([run("r1", "RUNNING"), run("r2", "RUNNING"), run("r3", "RUNNING")]);
     render(<RunsInProgress />);
     await act(() => jest.advanceTimersByTimeAsync(0));
-    const [first, , third] = screen.getAllByRole("listitem");
-    const list = screen.getByRole("list");
-
+    const rows = screen.getAllByRole("listitem");
     fetchRuns.mockResolvedValue([run("r1", "RUNNING"), run("r2", "SUCCEEDED"), run("r3", "RUNNING")]);
-    await nextRead();
+    await act(() => jest.advanceTimersByTimeAsync(5000));
+    return rows;
+  };
+
+  it("its row fades out and the one below slides up from where it was", async () => {
+    mockMotionAllowed();
+    const [first, , third] = await watchOneEnd();
     expect(screen.getAllByRole("listitem")).toEqual([first, third]);
-    // The same list in the same wrapper: that is what lets the library slide the rows that stay.
-    expect(screen.getByRole("list")).toBe(list);
+    expect(played).toEqual([
+      { row: "/studios/runs/r3", frames: [{ translate: "0px 40px" }, { translate: "0px 0px" }] },
+      { row: "/studios/runs/r2", frames: [{ opacity: 1 }, { opacity: 0 }] },
+    ]);
+  });
+
+  it("under reduced motion the row is gone and the others are in place at once", async () => {
+    mockReducedMotion();
+    const [first, , third] = await watchOneEnd();
+    expect(screen.getAllByRole("listitem")).toEqual([first, third]);
+    expect(played).toEqual([]);
   });
 });

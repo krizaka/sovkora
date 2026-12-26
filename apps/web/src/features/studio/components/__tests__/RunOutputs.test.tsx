@@ -52,6 +52,14 @@ describe("RunOutputs — a result arrives once, when it really arrives (krizaka-
     expect(arriving(container)[0]).toBe(image);
   });
 
+  it("the first result stays visible when a second one comes and changes the grid", () => {
+    // Before: the class `kz-in` that MotionObserver had put on the lone card was lost when the card gave up the whole width, and
+    // the result was invisible until a reload. Nothing here may depend on a class added from outside React.
+    const { container, rerender } = render(<RunOutputs outputs={outputs.slice(0, 1)} />);
+    rerender(<RunOutputs outputs={outputs} />);
+    expect(container.querySelector("[data-reveal]")).toBeNull();
+  });
+
   it("a result already there when the page opened stays still while the next one arrives", () => {
     const { container, rerender } = render(<RunOutputs outputs={outputs.slice(0, 1)} />);
     rerender(<RunOutputs outputs={outputs} />);
