@@ -4,7 +4,7 @@
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- Sovkora inherits the Krizaka build from Maven Central: Java 21, formatting, tests, coverage,
+    <!-- Sovkora inherits the Krizaka build from our Maven repository (below): Java 21, formatting, tests, coverage,
          the enforced toolchain and the OpenRewrite style (krizaka/krizaka-java). What stays here is
          Sovkora's own: Spring AI, the Sovkora BOM, the naming guards of ADR-029, the .env-driven
          profiles and SonarCloud. -->
@@ -14,6 +14,35 @@
         <version>0.12.0</version>
         <relativePath/>
     </parent>
+
+    <!-- Where com.krizaka lives (krizaka-internal#3345): public, no key to read it. Here and nowhere else: this POM is the first
+         one Maven reads that needs it (its parent), every module inherits it, and scripts/lib/krizaka-versions.mjs reads it too.
+         Twice, because the PMD, SpotBugs and OpenRewrite plugins read their rules from com.krizaka artifacts. `.mvn/filters`
+         asks this repository for com.krizaka only; a version it does not have comes from Maven Central (JAVA-004). -->
+    <repositories>
+        <repository>
+            <id>krizaka-artifacts</id>
+            <url>https://krizaka-prod-builds.tor1.digitaloceanspaces.com/maven/</url>
+            <releases>
+                <checksumPolicy>fail</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+    <pluginRepositories>
+        <pluginRepository>
+            <id>krizaka-artifacts</id>
+            <url>https://krizaka-prod-builds.tor1.digitaloceanspaces.com/maven/</url>
+            <releases>
+                <checksumPolicy>fail</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </pluginRepository>
+    </pluginRepositories>
 
     <groupId>com.krizaka.sovkora</groupId>
     <artifactId>sovkora-parent</artifactId>
