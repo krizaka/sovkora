@@ -29,7 +29,7 @@
     "check:deploy-build": "AUTH_LOGIN_ENABLED=true AUTH_SIGNUP_ENABLED=true NODE_ENV=production ROUTER_URL=http://core:8088 NEXTAUTH_URL=https://www.orazaka.com NEXTAUTH_SECRET=ci-build-only APP_COMMIT=ci next build",
     "lint:sg": "krizaka-sg-ratchet",
     "sg:ratchet:update": "krizaka-sg-ratchet --update",
-    "sg:fix": "node scripts/sg-fix.mjs",
+    "sg:fix": "krizaka-sg-fix",
     "check:code-names": "node scripts/check-code-names.mjs",
     "check:app-links": "node scripts/check-app-links.mjs",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,css}\""
