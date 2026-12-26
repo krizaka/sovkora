@@ -112,8 +112,8 @@ importers:
         specifier: ^0.30.0
         version: 0.30.0(eslint@10.14.0(supports-color@8.1.1))(prettier@3.9.10)(supports-color@8.1.1)(typescript@6.0.3)
       '@krizaka/org':
-        specifier: ^1.14.1
-        version: 1.14.1
+        specifier: ^1.15.0
+        version: 1.15.0
       '@react-native/jest-preset':
         specifier: 0.86.3
         version: 0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1)
@@ -1089,8 +1089,8 @@ packages:
     resolution: {integrity: sha512-1jWL3L4xdj8v31jukrha6gBnT/G6NNu92D2bTHIAzsFVePjwtwsUn4b2zvoMH02HysR05Xgoggsy59qsS1oSVA==}
     deprecated: Renamed to @krizaka/sovkora-shared
 
-  '@krizaka/org@1.14.1':
-    resolution: {integrity: sha512-x/1UQsTTixoeMW+Z1ofiWxUJfIcjK1cAm3JXTbBZ3CUG75ufJwXFY22o0y2nfLD3+nqa7QhFBZ+fxK5Fcxykrg==}
+  '@krizaka/org@1.15.0':
+    resolution: {integrity: sha512-jzXMzg6FUORI7M69wkV8eKRWjihB7WYjxhddySls7Ftv3EbO+dkbznFeK3XvjsGPdlI+xTOWUEZugy4yqgtomA==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -6859,7 +6859,7 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@krizaka/org@1.14.1': {}
+  '@krizaka/org@1.15.0': {}
 
   '@krizaka/organize@0.6.1':
     dependencies:
