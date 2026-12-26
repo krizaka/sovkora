@@ -65,7 +65,7 @@ module.exports = {
         ...esmMap,
       },
       transformIgnorePatterns: [
-        "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@react-navigation/.*|react-navigation|@krizaka/.*|@noble/.*|@tanstack/.*|react-native-svg))",
+        "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@react-navigation/.*|react-navigation|@krizaka/.*|@noble/.*|@tanstack/.*|react-native-svg|css-select|css-what|domutils|domhandler|dom-serializer|domelementtype|nth-check|boolbase|entities))",
       ],
     },
   ],
