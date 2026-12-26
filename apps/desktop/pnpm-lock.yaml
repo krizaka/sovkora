@@ -30,14 +30,14 @@ importers:
         specifier: 0.3.1
         version: 0.3.1(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@krizaka/tailwind':
-        specifier: 5.3.0
-        version: 5.3.0(@krizaka/tokens@5.3.0)(@krizaka/ui@5.3.0)(tailwindcss@4.3.5)
+        specifier: 5.12.0
+        version: 5.12.0(@krizaka/tokens@5.12.0)(@krizaka/ui@5.12.0)(tailwindcss@4.3.5)
       '@krizaka/tokens':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 5.12.0
+        version: 5.12.0
       '@krizaka/ui':
-        specifier: 5.3.0
-        version: 5.3.0(@krizaka/query@0.3.1(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@krizaka/tailwind@5.3.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(vitest@5.1.1(jsdom@31.0.1)(vite@8.3.8(jiti@2.7.0)))
+        specifier: 5.12.0
+        version: 5.12.0(@krizaka/query@0.3.1(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@krizaka/tailwind@5.12.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(vitest@5.1.1(jsdom@31.0.1)(vite@8.3.8(jiti@2.7.0)))
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.3.8(jiti@2.7.0))
@@ -370,6 +370,16 @@ packages:
       react-native-svg:
         optional: true
 
+  '@krizaka/icons@0.12.0':
+    resolution: {integrity: sha512-tUnmrsLPXwVMfJP1WU7caWy2Qby3tTfclG5D60rJ5jEi4ArpnwK4dABbizU70G0FJnEYjxgWPE/QrIwOz6t/uA==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      react: '>=18'
+      react-native-svg: '>=15'
+    peerDependenciesMeta:
+      react-native-svg:
+        optional: true
+
   '@krizaka/intl@0.4.1':
     resolution: {integrity: sha512-mxk3T8OBwdHYC2nJMUDqNzts3mu2gcvdcqZ7qBFRq64D8cfxqR1d3hTy6lYpMjyCnxmsuBBZ6ACrc1+tlnjB8g==}
     engines: {node: '>=22'}
@@ -450,12 +460,12 @@ packages:
       '@krizaka/ui': ^2.10.0
       tailwindcss: ^4.1
 
-  '@krizaka/tailwind@5.3.0':
-    resolution: {integrity: sha512-nLN+F7gXAbNneb5ZlmzMqQerpSpDSd0MaadozQliSks8Np+dc0fElGQBuloN+uy1gkeh4LH/jd6fNOTxF0tKhw==}
+  '@krizaka/tailwind@5.12.0':
+    resolution: {integrity: sha512-dlzSG55aFjLE8Ji2taFlc+tgwHN27kDh41q18Fi+ScS9jXmxexvNEBPWn5F8E3lo75TUB2JFiaOM22wUhrWiNg==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@krizaka/tokens': ^5.3.0
-      '@krizaka/ui': ^5.3.0
+      '@krizaka/tokens': ^5.12.0
+      '@krizaka/ui': ^5.12.0
       tailwindcss: ^4.1
 
   '@krizaka/tokens@2.10.0':
@@ -466,8 +476,8 @@ packages:
     resolution: {integrity: sha512-5aPtPTVgKfFlany3xX6Vw0ggrXTvKkKCz+YnjW0Tnq+ASFqI/X3h3FHMtRiFl6ItKBQnWPlcSE8UYbawJ9BJ/w==}
     engines: {node: '>=22'}
 
-  '@krizaka/tokens@5.3.0':
-    resolution: {integrity: sha512-U53XbBQ9bvNhBvEK0i8cBJyo/kg2tZyWpzCUaq7Ahg6XxlfgF/8a8no4YePiAGzzXxfR2ZvD324YyLMW0MPNxQ==}
+  '@krizaka/tokens@5.12.0':
+    resolution: {integrity: sha512-aikOIPby85mwDv1f1cTdiKtzqh7VfC0Whn5hyvs+WPsjVwdHLcff5CNn2lzBz9g5fWK7ScnReVmjGiZ9Z2sySA==}
     engines: {node: '>=22'}
 
   '@krizaka/ui@3.87.0':
@@ -519,14 +529,14 @@ packages:
       tailwindcss:
         optional: true
 
-  '@krizaka/ui@5.3.0':
-    resolution: {integrity: sha512-Xubv1evVyYSLYuzdDsCY7Bhcj3cl3gcKwF28QtlwdsdGCqD6yr2Rbzsz7fV/uL2vrpz9ku1UwvnQfnsoEs3DFg==}
+  '@krizaka/ui@5.12.0':
+    resolution: {integrity: sha512-xBkEstGgRhp8rWedlWb8q0RinGFqnhlfP82+lUphK++VGF/imP/jAnrT7Is8saQnFK6dCRsGDCSPWb7HE8Wvfg==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
       '@krizaka/architecture': '>=0.3.0'
-      '@krizaka/query': '>=0.3.1'
-      '@krizaka/tailwind': '>=5.3.0'
+      '@krizaka/query': '>=0.4.0'
+      '@krizaka/tailwind': '>=5.12.0'
       '@maplibre/maplibre-react-native': '>=11'
       '@shopify/flash-list': '>=2'
       expo-camera: '>=16'
@@ -2930,6 +2940,10 @@ snapshots:
     dependencies:
       react: 19.3.1
 
+  '@krizaka/icons@0.12.0(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+
   '@krizaka/intl@0.4.1': {}
 
   '@krizaka/orazaka-design-system@3.4.0(@krizaka/query@0.3.1(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(next@16.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(vitest@5.1.1(jsdom@31.0.1)(vite@8.3.8(jiti@2.7.0)))':
@@ -3014,17 +3028,17 @@ snapshots:
       '@krizaka/ui': 3.87.0(@krizaka/query@0.3.1(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@krizaka/tailwind@2.10.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(vitest@5.1.1(jsdom@31.0.1)(vite@8.3.8(jiti@2.7.0)))
       tailwindcss: 4.3.5
 
-  '@krizaka/tailwind@5.3.0(@krizaka/tokens@5.3.0)(@krizaka/ui@5.3.0)(tailwindcss@4.3.5)':
+  '@krizaka/tailwind@5.12.0(@krizaka/tokens@5.12.0)(@krizaka/ui@5.12.0)(tailwindcss@4.3.5)':
     dependencies:
-      '@krizaka/tokens': 5.3.0
-      '@krizaka/ui': 5.3.0(@krizaka/query@0.3.1(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@krizaka/tailwind@5.3.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(vitest@5.1.1(jsdom@31.0.1)(vite@8.3.8(jiti@2.7.0)))
+      '@krizaka/tokens': 5.12.0
+      '@krizaka/ui': 5.12.0(@krizaka/query@0.3.1(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@krizaka/tailwind@5.12.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(vitest@5.1.1(jsdom@31.0.1)(vite@8.3.8(jiti@2.7.0)))
       tailwindcss: 4.3.5
 
   '@krizaka/tokens@2.10.0': {}
 
   '@krizaka/tokens@3.87.0': {}
 
-  '@krizaka/tokens@5.3.0': {}
+  '@krizaka/tokens@5.12.0': {}
 
   '@krizaka/ui@3.87.0(@krizaka/query@0.3.1(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@krizaka/tailwind@2.10.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(vitest@5.1.1(jsdom@31.0.1)(vite@8.3.8(jiti@2.7.0)))':
     dependencies:
@@ -3060,13 +3074,13 @@ snapshots:
       - tailwind-merge
       - vitest
 
-  '@krizaka/ui@5.3.0(@krizaka/query@0.3.1(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@krizaka/tailwind@5.3.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(vitest@5.1.1(jsdom@31.0.1)(vite@8.3.8(jiti@2.7.0)))':
+  '@krizaka/ui@5.12.0(@krizaka/query@0.3.1(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@krizaka/tailwind@5.12.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(vitest@5.1.1(jsdom@31.0.1)(vite@8.3.8(jiti@2.7.0)))':
     dependencies:
-      '@krizaka/icons': 0.11.0(react@19.3.1)
+      '@krizaka/icons': 0.12.0(react@19.3.1)
       '@krizaka/intl': 0.4.1
       '@krizaka/organize': 0.4.0(vitest@5.1.1(jsdom@31.0.1)(vite@8.3.8(jiti@2.7.0)))
       '@krizaka/pacer': 0.2.2(react@19.3.1)
-      '@krizaka/tokens': 5.3.0
+      '@krizaka/tokens': 5.12.0
       '@protomaps/basemaps': 5.7.2
       '@tanstack/highlight': 1.1.0
       '@tanstack/markdown': 1.0.0(react@19.3.1)
@@ -3084,7 +3098,7 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@krizaka/query': 0.3.1(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@krizaka/tailwind': 5.3.0(@krizaka/tokens@5.3.0)(@krizaka/ui@5.3.0)(tailwindcss@4.3.5)
+      '@krizaka/tailwind': 5.12.0(@krizaka/tokens@5.12.0)(@krizaka/ui@5.12.0)(tailwindcss@4.3.5)
       react-dom: 19.3.1(react@19.3.1)
       tailwindcss: 4.3.5
     transitivePeerDependencies:
