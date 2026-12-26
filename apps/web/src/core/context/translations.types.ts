@@ -5,6 +5,7 @@
 
 import type { ClipsDictionary } from "./translations.clips";
 import type { NotFoundDictionary } from "./translations.notFound";
+import type { ApiKeyProblemsDictionary } from "./translations.apiKeyProblems";
 import type { RouteErrorDictionary } from "./translations.routeError";
 import type { LandingDictionary } from "./translations.landing.types";
 import type { InsightsDictionary } from "./translations.insights";
@@ -396,9 +397,6 @@ export interface TranslationDictionary {
     creating: string;
     loading: string;
     emptyTitle: string;
-    notLoaded: string;
-    loadError: string;
-    retry: string;
     nameLabel: string;
     createError: string;
     limitReached: string;
@@ -408,7 +406,6 @@ export interface TranslationDictionary {
     neverUsed: string;
     active: string;
     revoke: string;
-    revokeError: string;
     revealTitle: string;
     revealDesc: string;
     tokenLabel: string;
@@ -913,6 +910,7 @@ export interface TranslationDictionary {
   notFound: NotFoundDictionary;
   /** The error boundary of the signed-in console. */
   routeError: RouteErrorDictionary;
+  apiKeyProblems: ApiKeyProblemsDictionary;
   /** The Mobile section of the home page and /mobile. */
   mobile: MobileDictionary;
   /** /desktop (Sovkora for Mac) and the home page's "On your Mac" band. */

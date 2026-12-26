@@ -7,6 +7,7 @@ import { Button } from "@krizaka/ui/button";
 import { ApiKeysSection, type ApiKeyRow, type ApiKeysSectionLabels } from "@krizaka/ui/account-settings";
 import { fill } from "@/core/context/fill";
 import { useTranslation } from "@/core/context/LocaleContext";
+import type { ApiKeyProblemsDictionary } from "@/core/context/translations.apiKeyProblems";
 import type { TranslationDictionary } from "@/core/context/translations.types";
 import { MAX_API_KEYS, useApiKeys, type ApiKeyInfo } from "@/features/profile/hooks/useApiKeys";
 import { useSettingsHeaders } from "@/features/profile/hooks/useSettingsHeaders";
@@ -28,9 +29,9 @@ type ApiKeysWords = TranslationDictionary["apiKeys"];
 type ApiKeysState = ReturnType<typeof useApiKeys>;
 
 /** What the section says in place of the list: it says that there is no key only when the API answered so. */
-function emptyWords(t: ApiKeysWords, { isLoading, isUnread }: Pick<ApiKeysState, "isLoading" | "isUnread">): string {
-  if (isUnread) return t.notLoaded;
-  return isLoading ? t.loading : t.emptyTitle;
+function emptyWords(t: TranslationDictionary, { isLoading, isUnread }: ApiKeysState): string {
+  if (isUnread) return t.apiKeyProblems.notLoaded;
+  return isLoading ? t.apiKeys.loading : t.apiKeys.emptyTitle;
 }
 
 const createFailedWords = (t: ApiKeysWords): Record<NonNullable<ApiKeysState["failure"]>, string> => ({
@@ -38,11 +39,12 @@ const createFailedWords = (t: ApiKeysWords): Record<NonNullable<ApiKeysState["fa
   generic: t.createError,
 });
 
-function sectionLabels(t: ApiKeysWords, state: ApiKeysState): ApiKeysSectionLabels {
+function sectionLabels(words: TranslationDictionary, state: ApiKeysState): ApiKeysSectionLabels {
+  const t = words.apiKeys;
   return {
     title: t.title,
     description: t.subtitle,
-    empty: emptyWords(t, state),
+    empty: emptyWords(words, state),
     nameLabel: t.nameLabel,
     create: t.create,
     creating: t.creating,
@@ -65,7 +67,7 @@ function sectionLabels(t: ApiKeysWords, state: ApiKeysState): ApiKeysSectionLabe
 }
 
 /** What went wrong, said where a screen reader hears it: a list that could not be read, the keys that are still alive. */
-function Problem({ t, state }: Readonly<{ t: ApiKeysWords; state: ApiKeysState }>) {
+function Problem({ t, state }: Readonly<{ t: ApiKeyProblemsDictionary; state: ApiKeysState }>) {
   if (state.isUnread) {
     const retry = (
       <Button size="sm" variant="secondary" loading={state.isReloading} onClick={state.reload}>
@@ -92,10 +94,10 @@ export function ApiKeysTab() {
 
   return (
     <div className="flex flex-col gap-3">
-      <Problem t={t.apiKeys} state={state} />
+      <Problem t={t.apiKeyProblems} state={state} />
       <ApiKeysSection
         keys={state.keys.map(toRow)}
-        labels={sectionLabels(t.apiKeys, state)}
+        labels={sectionLabels(t, state)}
         formatDate={(iso) => format(parseISO(iso), "PP", { locale: locale === "fr" ? fr : enUS })}
         onCreate={state.create}
         onRevoke={state.remove}

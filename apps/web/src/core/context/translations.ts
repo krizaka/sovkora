@@ -6,6 +6,7 @@
 import { type Locale, type TranslationDictionary } from "./translations.types";
 import { clips } from "./translations.clips";
 import { notFound } from "./translations.notFound";
+import { apiKeyProblems } from "./translations.apiKeyProblems";
 import { routeError } from "./translations.routeError";
 import { landing } from "./translations.landing";
 import { mobile } from "./translations.mobile";
@@ -402,9 +403,6 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
       creating: "Creating…",
       loading: "Loading keys…",
       emptyTitle: "No API keys yet",
-      notLoaded: "Keys not loaded",
-      loadError: "Your API keys could not be read.",
-      retry: "Try again",
       nameLabel: "Name",
       createError: "Couldn't create the key. Please try again.",
       limitReached: "You've reached the maximum of 10 API keys. Revoke one to create another.",
@@ -414,7 +412,6 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
       neverUsed: "Never used",
       active: "Active",
       revoke: "Revoke",
-      revokeError: "The key “{name}” was not revoked: it still works. Please try again.",
       revealTitle: "Copy your API key now",
       revealDesc: "This is the only time you'll see it. Store it somewhere safe.",
       tokenLabel: "Your new key",
@@ -962,6 +959,7 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
     clips: clips.en,
     notFound: notFound.en,
     routeError: routeError.en,
+    apiKeyProblems: apiKeyProblems.en,
     mobile: mobile.en,
     desktop: desktop.en,
     pricing: pricing.en,
@@ -1340,9 +1338,6 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
       creating: "Création…",
       loading: "Chargement des clés…",
       emptyTitle: "Aucune clé API",
-      notLoaded: "Clés non chargées",
-      loadError: "Vos clés API n'ont pas pu être lues.",
-      retry: "Réessayer",
       nameLabel: "Nom",
       createError: "Impossible de créer la clé. Réessayez.",
       limitReached: "Vous avez atteint le maximum de 10 clés API. Révoquez-en une pour en créer une autre.",
@@ -1352,7 +1347,6 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
       neverUsed: "Jamais utilisée",
       active: "Active",
       revoke: "Révoquer",
-      revokeError: "La clé « {name} » n'a pas été révoquée : elle fonctionne encore. Réessayez.",
       revealTitle: "Copiez votre clé API maintenant",
       revealDesc: "C'est la seule fois où elle sera affichée. Conservez-la en lieu sûr.",
       tokenLabel: "Votre nouvelle clé",
@@ -1909,6 +1903,7 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
     clips: clips.fr,
     notFound: notFound.fr,
     routeError: routeError.fr,
+    apiKeyProblems: apiKeyProblems.fr,
     mobile: mobile.fr,
     desktop: desktop.fr,
     pricing: pricing.fr,
