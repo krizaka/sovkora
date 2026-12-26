@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/app/_seo/seo";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/app/_seo/seo";
 
-export const alt = SITE_TITLE;
+export { SITE_TITLE as alt } from "@/app/_seo/seo";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
