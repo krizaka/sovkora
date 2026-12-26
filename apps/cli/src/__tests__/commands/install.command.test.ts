@@ -1,10 +1,18 @@
 import { installCommand } from "../../commands/install.command";
+import { execSync } from "node:child_process";
 import * as fs from "node:fs";
 import { select, text, createSpinner } from "../../ui/prompts";
 import { locateWorkspace, mergeEnvFile } from "../../ui/platform";
 import { bootstrapWorkspace } from "../../services/workspace-bootstrap";
 
 jest.mock("node:fs");
+// The tool scan and Homebrew go through here: a real call installs packages on the developer's machine.
+jest.mock("node:child_process", () => ({
+  execSync: jest.fn(() => ""),
+  execFileSync: jest.fn(() => ""),
+  spawnSync: jest.fn(() => ({ status: 0 })),
+  spawn: jest.fn(),
+}));
 jest.mock("../../ui/prompts", () => ({
   intro: jest.fn(),
   outro: jest.fn(),
@@ -201,6 +209,25 @@ describe("install command", () => {
     chdir.mockRestore();
     hasTool.mockReturnValue(false);
   });
+
+  test("a missing tool asks Homebrew once, and the test starts no process of the machine", async () => {
+    const { hasTool } = jest.requireMock("../../ui/platform") as { hasTool: jest.Mock };
+    hasTool.mockReturnValue(true);
+    (execSync as jest.Mock).mockImplementation((command: string) => {
+      if (command === "command -v ollama") throw new Error("not found");
+      return "";
+    });
+    (fs.existsSync as jest.Mock).mockReturnValue(true);
+    (fs.readFileSync as jest.Mock).mockReturnValue("");
+
+    await installCommand.parseAsync(["node", "install", "--yes"]);
+
+    const installs = (execSync as jest.Mock).mock.calls.filter(([command]) => String(command).startsWith("brew "));
+    expect(installs).toEqual(process.platform === "darwin" ? [["brew install ollama", { stdio: "inherit" }]] : []);
+    (execSync as jest.Mock).mockImplementation(() => "");
+    hasTool.mockReturnValue(false);
+  });
+
   test("non-interactive install (--yes) follows the host: Linux x64 gets the Production topology, not Local Dev", async () => {
     const { isAppleSilicon } = jest.requireMock("../../ui/platform") as { isAppleSilicon: jest.Mock };
     const { note } = jest.requireMock("../../ui/prompts") as { note: jest.Mock };
