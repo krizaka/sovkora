@@ -21,7 +21,7 @@
     "no-hand-written-validation-regex": 5,
     "no-hardcoded-default-media": 0,
     "no-local-ui-copy": 0,
-    "no-long-function": 110,
+    "no-long-function": 108,
     "no-raw-control": 0,
     "no-raw-fetch-in-client": 21,
     "no-raw-video": 9,
