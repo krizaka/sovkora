@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { RunsInProgress } from "@/features/studio/components/RunsInProgress";
-import { mockMotionAllowed, mockReducedMotion } from "@/features/landing/utils/reduced-motion.testkit";
+import { mockMotionAllowed, mockReducedMotion } from "@/__tests__/helpers/reduced-motion";
 
 jest.mock("@/core/context/LocaleContext", () => {
   const { translations } = jest.requireActual("@/core/context/translations");
