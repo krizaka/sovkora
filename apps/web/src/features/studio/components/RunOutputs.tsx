@@ -22,9 +22,12 @@ interface RunOutputsProps {
  * professional takes the result somewhere else — a caption they cannot copy is a
  * caption they have to retype. Media gets a player or a preview as well: a Reel shown
  * as its asset id is a Reel the actor cannot tell succeeded.
+ *
+ * The results there when the page opens are shown at once; one that comes while the run is watched arrives, once.
  */
 export function RunOutputs({ outputs }: Readonly<RunOutputsProps>) {
   const { t } = useTranslation();
+  const [atOpen] = useState<ReadonlySet<string>>(() => new Set(outputs.map((artefact) => artefact.key)));
 
   if (outputs.length === 0) {
     return null;
@@ -34,8 +37,13 @@ export function RunOutputs({ outputs }: Readonly<RunOutputsProps>) {
     <section className="flex flex-col gap-2">
       <h2 className="text-xs font-semibold text-fg-muted">{t.studio.runOutputs}</h2>
       <div className="grid gap-3 md:grid-cols-2">
-        {outputs.map((artefact, index) => (
-          <RunOutputRow key={artefact.key} artefact={artefact} index={index} wide={outputs.length === 1} />
+        {outputs.map((artefact) => (
+          <RunOutputRow
+            key={artefact.key}
+            artefact={artefact}
+            arrives={!atOpen.has(artefact.key)}
+            wide={outputs.length === 1}
+          />
         ))}
       </div>
     </section>
@@ -44,13 +52,14 @@ export function RunOutputs({ outputs }: Readonly<RunOutputsProps>) {
 
 interface RunOutputRowProps {
   artefact: RunArtefact;
-  index?: number;
+  /** It came while the run was watched. */
+  arrives?: boolean;
   /** The only result: it takes the whole width. */
   wide?: boolean;
 }
 
 /** One artefact: the media first (what impresses), then its label and its actions. */
-function RunOutputRow({ artefact, index, wide }: Readonly<RunOutputRowProps>) {
+function RunOutputRow({ artefact, arrives, wide }: Readonly<RunOutputRowProps>) {
   const { t, locale } = useTranslation();
   const [copied, setCopied] = useState(false);
   // The run row outlives its file (storage can be reset by a deploy): a media that 404s is said so.
@@ -68,7 +77,7 @@ function RunOutputRow({ artefact, index, wide }: Readonly<RunOutputRowProps>) {
   };
 
   return (
-    <Card.Root reveal={index} className={media && !wide ? undefined : "md:col-span-2"}>
+    <Card.Root data-kz-arrive={arrives ? "" : undefined} className={media && !wide ? undefined : "md:col-span-2"}>
       {report && (
         <Card.Body padding="lg" className="gap-3 pb-0">
           <ReportFindings report={report} />

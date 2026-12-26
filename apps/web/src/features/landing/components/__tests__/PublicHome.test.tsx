@@ -11,7 +11,7 @@ import { PacksPage } from "@/features/landing/components/home/PacksPage";
 import { PublicHome } from "@/features/landing/components/home/PublicHome";
 import { StudioResults } from "@/features/landing/components/home/StudioResults";
 import { PUBLIC_PACKS } from "@/features/landing/utils/public-packs";
-import { mockMotionAllowed, mockReducedMotion } from "@/features/landing/utils/reduced-motion.testkit";
+import { mockMotionAllowed, mockReducedMotion } from "@/__tests__/helpers/reduced-motion";
 
 jest.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: jest.fn() }) }));
 

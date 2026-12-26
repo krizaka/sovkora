@@ -88,12 +88,10 @@ export const ChatWindow: React.FC<{ initialConversationId: string }> = ({ initia
     deleteThread,
   });
 
-  const { messagesEndRef, scrollContainerRef, showScrollFab, handleScroll, scrollToBottom } = useScrollFab([
-    messages,
-    isSending,
-    isGenerating,
-    nodeMutation.isPending,
-  ]);
+  const { messagesEndRef, scrollContainerRef, showScrollFab, handleScroll, scrollToBottom } = useScrollFab(
+    activeConversationId,
+    [messages, isSending, isGenerating, nodeMutation.isPending],
+  );
 
   const isImagePending = nodeMutation.isPending && nodeMutation.variables?.studio.iconKey === "image";
   const isSpeechPending = nodeMutation.isPending && nodeMutation.variables?.studio.iconKey === "speech";
@@ -166,9 +164,10 @@ export const ChatWindow: React.FC<{ initialConversationId: string }> = ({ initia
             <article
               ref={scrollContainerRef}
               onScroll={handleScroll}
-              className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-5 relative scroll-smooth"
+              className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-5 relative"
             >
               <ChatTimeline
+                conversationId={activeConversationId}
                 messages={messages ?? []}
                 isLoadingMessages={isLoadingMessages}
                 isGenerating={isGenerating}
