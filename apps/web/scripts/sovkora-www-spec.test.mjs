@@ -27,9 +27,10 @@ describe("the spec of www.sovkora.com", () => {
     assert.doesNotMatch(keys, /^\s*envs:/m);
   });
 
-  it("updates the coming-soon app in place, so krizaka-coming-soon's spec stays the rollback", () => {
+  it("updates the coming-soon app in place, so the app's previous deployment is the rollback", () => {
     assert.match(keys, /^name: sovkora-coming-soon$/m);
-    assert.match(spec, /ROLLBACK:[^\n]*\n?[^\n]*app-sovkora\.yaml/);
+    assert.ok(spec.includes("ROLLBACK: the app's previous deployment"));
+    assert.ok(workflow.includes("Rollback: the previous deployment of the app"));
   });
 
   it("builds main with build:public and check:public", () => {

@@ -18,6 +18,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { backendToken } from "@/core/auth/backend-token";
+import { backendPath, invalidPath, upstreamFailure } from "@/core/server/bff-boundary";
 
 const ROUTER_URL = process.env.ROUTER_URL || process.env.GATEWAY_URL || "http://localhost:8080";
 
@@ -33,13 +34,17 @@ const FORWARDED_HEADERS = [
 ];
 
 async function proxyAsset(req: NextRequest, segments: string[], method: "GET" | "HEAD") {
+  const path = backendPath(segments);
+  if (path === null) {
+    return invalidPath();
+  }
   const sessionToken = await backendToken(req);
   if (!sessionToken) {
     return NextResponse.json({ error: "Unauthorized: Missing active security context" }, { status: 401 });
   }
 
   const { search } = new URL(req.url);
-  const targetUrl = `${ROUTER_URL}/api/v1/assets/${segments.join("/")}${search}`;
+  const targetUrl = `${ROUTER_URL}/api/v1/assets/${path}${search}`;
 
   const headers: Record<string, string> = {
     Authorization: `Bearer ${sessionToken}`,
@@ -70,9 +75,7 @@ async function proxyAsset(req: NextRequest, segments: string[], method: "GET" | 
       headers: responseHeaders,
     });
   } catch (error: unknown) {
-    console.error(`[BFF Assets] Error proxying ${method} ${segments.join("/")}:`, error);
-    const message = error instanceof Error ? error.message : "BFF Assets Proxy Error";
-    return NextResponse.json({ error: message }, { status: 502 });
+    return upstreamFailure(`${method} /api/v1/assets/${path}`, error, 502);
   }
 }
 
