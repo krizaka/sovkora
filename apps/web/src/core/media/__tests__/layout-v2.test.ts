@@ -13,10 +13,10 @@ describe("media layout v2", () => {
   });
 
   it("an address is the hashed object at the root of the zone, never under site/", () => {
-    const [path] = mediaPaths("sites/orazaka/mobile/");
+    const [path] = mediaPaths("sites/sovkora/mobile/");
     expect(hasMedia(path!)).toBe(true);
     expect(mediaUrl(path!)).toMatch(
-      /^https:\/\/krizaka-assets\.b-cdn\.net\/sites\/orazaka\/mobile\/.+\.[0-9a-f]{10}\.(webm|mp4|webp)$/,
+      /^https:\/\/krizaka-assets\.b-cdn\.net\/sites\/sovkora\/mobile\/.+\.[0-9a-f]{10}\.(webm|mp4|webp)$/,
     );
     expect(() => mediaUrl("products/orazaka/mobile/ask-dark-916.mp4")).toThrow();
   });
@@ -24,10 +24,10 @@ describe("media layout v2", () => {
 
 describe("mediaPaths", () => {
   it("lists only the files under the prefix, sorted and without duplicates", () => {
-    const paths = mediaPaths("sites/orazaka/");
+    const paths = mediaPaths("sites/sovkora/");
     expect(paths.length).toBeGreaterThan(0);
     for (const path of paths) {
-      expect(path.startsWith("sites/orazaka/")).toBe(true);
+      expect(path.startsWith("sites/sovkora/")).toBe(true);
     }
     expect(paths).toEqual([...paths].sort((a, b) => a.localeCompare(b)));
     expect(new Set(paths).size).toBe(paths.length);

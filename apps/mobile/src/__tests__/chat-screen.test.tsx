@@ -57,7 +57,7 @@ const catalog = [
 
 const chat = () =>
   render(
-    <ThemeProvider defaultMode="dark" overrides={brands.orazaka}>
+    <ThemeProvider defaultMode="dark" overrides={brands.sovkora}>
       <AuthProvider>
         <ChatStreamScreen />
       </AuthProvider>

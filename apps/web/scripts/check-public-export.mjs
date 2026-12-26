@@ -218,6 +218,74 @@ export function checkCreditAmounts(dir) {
   return problems.sort();
 }
 
+/** The attributes that carry a media URL (krizaka-internal#7455). */
+const MEDIA_ATTRIBUTES = ["src", "href", "srcset", "poster"];
+/** The retired code name, written in two parts so this file never holds it whole. */
+const OLD_MEDIA_NAME = ["ora", "zaka"].join("");
+/** The old media folder of the CDN: the public media live under sites/sovkora/. */
+const OLD_MEDIA_PATH = `sites/${OLD_MEDIA_NAME}`;
+/** The files of an export a browser reads as text: the pages, their payloads, the styles, the scripts. */
+const TEXT_FILE = /\.(html|txt|css|js|json)$/;
+/** The characters that end a URL in a page, an inline payload, a style or a script. */
+const URL_END = new Set(['"', "'", "`", "(", ")", "<", ">", ",", "\\", " ", "\n", "\t"]);
+
+/** The values of every `<attr>="…"` of a page. */
+function attributeValues(html, attr) {
+  return html
+    .split(` ${attr}="`)
+    .slice(1)
+    .map((rest) => rest.slice(0, Math.max(rest.indexOf('"'), 0)));
+}
+
+/** The URL that holds the character at `at`: from the URL end before it to the one after it. */
+function urlAround(text, at) {
+  let start = at;
+  while (start > 0 && !URL_END.has(text[start - 1])) {
+    start -= 1;
+  }
+  let end = at;
+  while (end < text.length && !URL_END.has(text[end])) {
+    end += 1;
+  }
+  return text.slice(start, end);
+}
+
+/** Every URL of a text that holds the old media folder, in any case and any quoting (an attribute, a payload, a style `url()`). */
+function oldMediaUrls(text) {
+  const lower = text.toLowerCase();
+  const found = [];
+  for (
+    let at = lower.indexOf(OLD_MEDIA_PATH);
+    at >= 0;
+    at = lower.indexOf(OLD_MEDIA_PATH, at + OLD_MEDIA_PATH.length)
+  ) {
+    found.push(urlAround(text, at));
+  }
+  return found;
+}
+
+/** The media attributes of a page that name the old code name outside the old folder (`oldMediaUrls` reports those). */
+function namedInAttributes(html) {
+  return MEDIA_ATTRIBUTES.flatMap((attr) => attributeValues(html, attr)).filter((v) => {
+    const value = v.toLowerCase();
+    return value.includes(OLD_MEDIA_NAME) && !value.includes(OLD_MEDIA_PATH);
+  });
+}
+
+/** The media URLs of the export that still name the old code name: every text file is read whole, the pages' media attributes too. */
+export function checkMediaPaths(dir) {
+  const problems = [];
+  for (const file of files(dir).filter((f) => TEXT_FILE.test(f))) {
+    const text = readFileSync(file, "utf8");
+    const page = file.endsWith(".html");
+    const where = page ? pageName(dir, file) : relative(dir, file).replaceAll("\\", "/");
+    for (const url of new Set([...oldMediaUrls(text), ...(page ? namedInAttributes(text) : [])])) {
+      problems.push(`old media path on ${where}: ${url}`);
+    }
+  }
+  return problems.sort();
+}
+
 /** The export folder named on the command line, bounded to the app: a path that leaves it is refused, never read. */
 export function exportDirOf(arg, appDir) {
   const dir = resolve(appDir, arg ?? "out-public");
@@ -261,6 +329,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ...checkAmounts(dir),
     ...checkRetiredClaims(dir),
     ...checkCreditAmounts(dir),
+    ...checkMediaPaths(dir),
   ];
   if (problems.length) {
     console.error(problems.map((p) => `✗ ${p}`).join("\n"));

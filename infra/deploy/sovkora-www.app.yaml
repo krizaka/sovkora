@@ -2,7 +2,7 @@
 # team krizaka-prod. No secret, no service, no database: plain files built from this repository. No sign-up, no sign-in, no price.
 #
 # SAME APP as the coming-soon page (name `sovkora-coming-soon`, same domains): applying this spec UPDATES that app, it never creates a
-# second one. ROLLBACK: apply krizaka-coming-soon/.do/app-sovkora.yaml to the same app (its page, built from that repository).
+# second one. ROLLBACK: the app's previous deployment (DigitalOcean, the app's Activity tab, « Rollback »).
 #
 # BUILD: `pnpm build:public` (apps/web/scripts/build-public.mjs) stages the public routes of apps/web/scripts/public-routes.mjs and
 # writes apps/web/out-public; `check:public` runs the route check and the export guard of @krizaka/config on it, so a deploy that would

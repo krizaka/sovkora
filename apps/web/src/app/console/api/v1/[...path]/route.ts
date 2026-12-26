@@ -18,9 +18,14 @@ import { authOptions } from "@/console/core/auth/auth-options";
 import { SESSION_COOKIE } from "@/console/core/auth/session-cookie";
 import { backendToken } from "@/core/auth/backend-token";
 import { forwardedBody } from "@/console/core/config/bff-body";
+import { backendPath, invalidPath, upstreamFailure } from "@/core/server/bff-boundary";
 
 async function proxyRequest(req: NextRequest, segments: string[], method: string) {
   const edgeUrl = process.env.ROUTER_URL || "http://localhost:8088";
+  const path = backendPath(segments);
+  if (path === null) {
+    return invalidPath();
+  }
 
   try {
     // The console's own cookie and key, never the public site's.
@@ -30,7 +35,7 @@ async function proxyRequest(req: NextRequest, segments: string[], method: string
     }
 
     const { search } = new URL(req.url);
-    const targetUrl = `${edgeUrl}/api/v1/${segments.join("/")}${search}`;
+    const targetUrl = `${edgeUrl}/api/v1/${path}${search}`;
 
     // A multipart upload (the law corpus' manual import) keeps its bytes and boundary; any other write is JSON.
     const { body, contentType: sentType } = await forwardedBody(req, method);
@@ -56,8 +61,7 @@ async function proxyRequest(req: NextRequest, segments: string[], method: string
       headers: { "Content-Type": contentType || "text/plain" },
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "BFF proxy error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return upstreamFailure(`console ${method} /api/v1/${path}`, error);
   }
 }
 

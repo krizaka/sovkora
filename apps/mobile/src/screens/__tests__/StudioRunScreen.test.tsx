@@ -74,7 +74,7 @@ describe("StudioRunScreen — start, then the result as the phone should show it
     });
     const route = { params: { installationId: "inst-1", label: "Vidéo", studioKey: "video-generation" } };
     await render(
-      <ThemeProvider defaultMode="dark" overrides={brands.orazaka}>
+      <ThemeProvider defaultMode="dark" overrides={brands.sovkora}>
         <AuthProvider>
           <StudioRunScreen route={route as never} navigation={{} as never} />
         </AuthProvider>
@@ -98,7 +98,7 @@ describe("StudioRunScreen — start, then the result as the phone should show it
     });
     const route = { params: { installationId: null, label: "Vidéo", studioKey: "video-generation" } };
     await render(
-      <ThemeProvider defaultMode="dark" overrides={brands.orazaka}>
+      <ThemeProvider defaultMode="dark" overrides={brands.sovkora}>
         <AuthProvider>
           <StudioRunScreen route={route as never} navigation={{} as never} />
         </AuthProvider>
@@ -125,7 +125,7 @@ describe("StudioRunScreen — start, then the result as the phone should show it
     });
     const route = { params: { installationId: null, label: "Vidéo", studioKey: "video-generation" } };
     await render(
-      <ThemeProvider defaultMode="dark" overrides={brands.orazaka}>
+      <ThemeProvider defaultMode="dark" overrides={brands.sovkora}>
         <AuthProvider>
           <StudioRunScreen route={route as never} navigation={{} as never} />
         </AuthProvider>
@@ -190,7 +190,7 @@ describe("StudioRunScreen — start, then the result as the phone should show it
     ) => {
       const route = { params: { installationId: null, label: "Image", studioKey: "image-generation" } };
       await render(
-        <ThemeProvider defaultMode="dark" overrides={brands.orazaka}>
+        <ThemeProvider defaultMode="dark" overrides={brands.sovkora}>
           <AuthProvider>
             <StudioRunScreen route={route as never} navigation={{} as never} />
           </AuthProvider>

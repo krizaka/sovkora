@@ -9,7 +9,7 @@ import { useTranslation } from "@/core/context/LocaleContext";
 import { fill } from "@/core/context/fill";
 import type { FilmFacts } from "@/features/landing/utils/film-records";
 
-const FILMS = "sites/orazaka/films";
+const FILMS = "sites/sovkora/films";
 /** How long each real output stays before the next one fades in. */
 // @fixed: a reading pace for a still or a three-second shot, not a business parameter.
 const HOLD_MS = 4500;

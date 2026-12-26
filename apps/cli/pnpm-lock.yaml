@@ -54,8 +54,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.15.0(supports-color@8.1.1))
       '@krizaka/config':
-        specifier: ^0.29.3
-        version: 0.29.3(eslint@10.15.0(supports-color@8.1.1))(prettier@3.10.1)(supports-color@8.1.1)(typescript@6.0.3)
+        specifier: ^0.30.0
+        version: 0.30.0(eslint@10.15.0(supports-color@8.1.1))(prettier@3.10.1)(supports-color@8.1.1)(typescript@6.0.3)
       '@types/better-sqlite3':
         specifier: ^9.6.0
         version: 9.6.0
@@ -475,8 +475,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@krizaka/config@0.29.3':
-    resolution: {integrity: sha512-Zd9D61QNAehMLysj7vOje+UfndC167ncgzY7y03fTPTYeqcQJYrECZcNgn6lUTIqj2PTP+aRpVetBTDRXzm4SQ==}
+  '@krizaka/config@0.30.0':
+    resolution: {integrity: sha512-gb4OdYjNqIsxIClABET8tyc2MblaSs1Gz6CYzoi1rPqEPM5ngkAq9PL08jGZKoBA3tr7H6S1t4941nkyc1JEwQ==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -3075,7 +3075,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@krizaka/config@0.29.3(eslint@10.15.0(supports-color@8.1.1))(prettier@3.10.1)(supports-color@8.1.1)(typescript@6.0.3)':
+  '@krizaka/config@0.30.0(eslint@10.15.0(supports-color@8.1.1))(prettier@3.10.1)(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.15.0(supports-color@8.1.1))
       dependency-cruiser: 18.9.0

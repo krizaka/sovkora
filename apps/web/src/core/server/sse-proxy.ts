@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { backendToken } from "@/core/auth/backend-token";
+import { upstreamFailure } from "@/core/server/bff-boundary";
 
 export interface SseProxy {
   /** Gateway path after the base URL, e.g. `/api/v1/code`. */
@@ -10,7 +11,7 @@ export interface SseProxy {
     model: string | undefined;
     body: Record<string, unknown>;
   }) => Record<string, unknown>;
-  /** How errors are named in the log and in the 500 answer (`SSE <log> Proxy Error`, `BFF SSE <log> Proxy Error`). */
+  /** How a failed call is named in the server log (`SSE <log>`); the client gets a log id only. */
   log: string;
 }
 
@@ -91,11 +92,6 @@ export async function proxyEventStream(req: NextRequest, { path, payload, log }:
       },
     });
   } catch (error: unknown) {
-    console.error(`SSE ${log} Proxy Error:`, error);
-    const message = error instanceof Error ? error.message : `BFF SSE ${log} Proxy Error`;
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+    return upstreamFailure(`SSE ${log} ${path}`, error);
   }
 }

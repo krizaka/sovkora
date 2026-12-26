@@ -12,47 +12,32 @@ export interface ApiKeyInfo {
   lastUsedAt: string | null;
 }
 
-/** One-time payload returned when a key is created. */
-export interface GeneratedKey {
-  name: string;
-  key: string;
-}
-
 /** Per-user cap, mirrored from the backend {@code ApiKeyService.MAX_KEYS_PER_USER}. */
 export const MAX_API_KEYS = 10;
 
-type CreateError = "none" | "limit" | "generic";
+/** Why the last creation failed: the cap was reached, or anything else. */
+export type CreateFailure = "limit" | "generic";
 
 interface UseApiKeys {
   isLoading: boolean;
   keys: ApiKeyInfo[];
-  canCreate: boolean;
-  isCreateOpen: boolean;
-  isSaving: boolean;
-  error: CreateError;
-  generated: GeneratedKey | null;
-  openCreate: () => void;
-  closeCreate: () => void;
-  submit: (name: string) => Promise<void>;
-  dismissGenerated: () => void;
+  /** The reason of the last refused creation; read it only after `create` rejected. */
+  failure: CreateFailure;
+  /** Creates a key and resolves with its secret; rejects when the API refuses. */
+  create: (name: string) => Promise<{ token: string }>;
   remove: (id: string) => Promise<void>;
 }
 
 const API_KEYS_KEY = ["api-keys"] as const;
 
 /**
- * Owns the inbound API-key list plus the create/reveal lifecycle for
- * {@link ApiKeysSection}. The API returns the plaintext secret exactly once (on
- * create), so it is surfaced through {@link UseApiKeys.generated} and never
- * refetched — the list itself only ever tracks metadata.
+ * Owns the inbound API-key list and its two actions for {@link ApiKeysTab}. The API returns the plaintext secret
+ * exactly once (on create): it goes to the caller and is never kept here — the list only ever tracks metadata.
  *
  * @param fetchHeaders - Async factory for authenticated request headers.
  */
 export function useApiKeys(fetchHeaders: () => Promise<Record<string, string>>): UseApiKeys {
-  const [isCreateOpen, setCreateOpen] = React.useState(false);
-  const [isSaving, setIsSaving] = React.useState(false);
-  const [error, setError] = React.useState<CreateError>("none");
-  const [generated, setGenerated] = React.useState<GeneratedKey | null>(null);
+  const [failure, setFailure] = React.useState<CreateFailure>("generic");
 
   const queryClient = useQueryClient();
   // Keys are optional: a failed call leaves the list empty.
@@ -64,53 +49,31 @@ export function useApiKeys(fetchHeaders: () => Promise<Record<string, string>>):
       return (await res.json()) as ApiKeyInfo[];
     },
   });
-  const keys = list.data ?? [];
-  const isLoading = list.isPending;
-  const load = () => queryClient.invalidateQueries({ queryKey: API_KEYS_KEY });
 
-  const canCreate = keys.length < MAX_API_KEYS;
-
-  const openCreate = () => {
-    setError("none");
-    setCreateOpen(true);
+  // A list asked for before the creation would come back without the new key: drop it, then ask again.
+  const refresh = async () => {
+    await queryClient.cancelQueries({ queryKey: API_KEYS_KEY });
+    await queryClient.invalidateQueries({ queryKey: API_KEYS_KEY });
   };
 
-  const closeCreate = () => {
-    setCreateOpen(false);
-    setError("none");
-  };
-
-  const submit = async (rawName: string) => {
-    const name = rawName.trim();
-    if (!name) return;
-    setIsSaving(true);
-    setError("none");
-    try {
-      const res = await fetch("/api/v1/api-keys", {
-        method: "POST",
-        headers: await fetchHeaders(),
-        body: JSON.stringify({ name }),
-      });
+  const create = async (name: string) => {
+    setFailure("generic");
+    const res = await fetch("/api/v1/api-keys", {
+      method: "POST",
+      headers: await fetchHeaders(),
+      body: JSON.stringify({ name }),
+    });
+    if (!res.ok) {
       if (res.status === 409) {
-        setError("limit");
-        return;
+        setFailure("limit");
       }
-      if (!res.ok) {
-        setError("generic");
-        return;
-      }
-      const created = (await res.json()) as GeneratedKey;
-      setCreateOpen(false);
-      setGenerated({ name: created.name, key: created.key });
-      await load();
-    } catch {
-      setError("generic");
-    } finally {
-      setIsSaving(false);
+      throw new Error(`api-keys ${res.status}`);
     }
+    const created = (await res.json()) as { key: string };
+    // Not awaited: the secret is shown once, so nothing may come between the answer and the screen.
+    void refresh();
+    return { token: created.key };
   };
-
-  const dismissGenerated = () => setGenerated(null);
 
   const remove = async (id: string) => {
     queryClient.setQueryData<ApiKeyInfo[]>(API_KEYS_KEY, (prev) => (prev ?? []).filter((key) => key.id !== id));
@@ -124,18 +87,5 @@ export function useApiKeys(fetchHeaders: () => Promise<Record<string, string>>):
     }
   };
 
-  return {
-    isLoading,
-    keys,
-    canCreate,
-    isCreateOpen,
-    isSaving,
-    error,
-    generated,
-    openCreate,
-    closeCreate,
-    submit,
-    dismissGenerated,
-    remove,
-  };
+  return { isLoading: list.isPending, keys: list.data ?? [], failure, create, remove };
 }

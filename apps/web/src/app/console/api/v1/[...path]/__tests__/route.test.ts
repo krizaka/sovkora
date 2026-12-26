@@ -4,7 +4,8 @@
 import { NextRequest } from "next/server";
 import { backendToken } from "@/core/auth/backend-token";
 import { SESSION_COOKIE } from "@/console/core/auth/session-cookie";
-import { POST } from "@/app/console/api/v1/[...path]/route";
+import { GET, POST } from "@/app/console/api/v1/[...path]/route";
+import { UNSAFE_SEGMENTS, expectHiddenFailure, upstreamDown } from "@/__tests__/helpers/bff-proxy";
 
 jest.mock("@/core/auth/backend-token", () => ({ backendToken: jest.fn().mockResolvedValue("operator-jwt") }));
 jest.mock("@/console/core/auth/auth-options", () => ({ authOptions: { secret: "console-seal" } }));
@@ -61,5 +62,24 @@ describe("console BFF: request bodies", () => {
     const [, init] = fetchMock.mock.calls[0];
     expect(init.headers["Content-Type"]).toBe("application/json");
     expect(init.body).toBe('{"reason":"wrong article"}');
+  });
+});
+
+describe("console BFF: path segments and errors", () => {
+  it.each(UNSAFE_SEGMENTS.map((path) => [path]))(
+    "refuses %j with a 400 and never calls the edge with the operator's token",
+    async (path) => {
+      const fetchMock = upstream();
+      const res = await GET(new NextRequest("https://admin.sovkora.com/api/v1/x"), params(path));
+      expect(res.status).toBe(400);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("hides the internal message and gives a log id", async () => {
+    upstreamDown();
+    await expectHiddenFailure(() =>
+      GET(new NextRequest("https://admin.sovkora.com/api/v1/admin/law"), params(["admin", "law"])),
+    );
   });
 });

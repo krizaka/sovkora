@@ -21,7 +21,7 @@ jest.mock("expo-video", () => {
 
 const wrap = (ui: React.ReactElement) =>
   render(
-    <ThemeProvider defaultMode="dark" overrides={brands.orazaka}>
+    <ThemeProvider defaultMode="dark" overrides={brands.sovkora}>
       {ui}
     </ThemeProvider>,
   );
