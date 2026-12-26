@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useQuery, useQueryClient } from "@krizaka/query";
+import { useMutation, useQuery, useQueryClient } from "@krizaka/query";
 
 /** Listing metadata for an inbound API key (never carries the plaintext secret). */
 export interface ApiKeyInfo {
@@ -28,11 +28,11 @@ interface UseApiKeys {
   keys: ApiKeyInfo[];
   /** The reason of the last refused creation; `null` once a revocation made room under the cap. */
   failure: CreateFailure | null;
-  /** The key the last revocation left alive, as the list still holds it. */
-  unrevoked: ApiKeyInfo | undefined;
+  /** The keys a revocation left alive, as the list still holds them. */
+  unrevoked: ApiKeyInfo[];
   /** Creates a key and resolves with its secret; rejects when the API refuses. */
   create: (name: string) => Promise<{ token: string }>;
-  remove: (id: string) => Promise<void>;
+  remove: (id: string) => void;
 }
 
 const API_KEYS_KEY = ["api-keys"] as const;
@@ -62,7 +62,7 @@ async function callApi(
  */
 export function useApiKeys(fetchHeaders: () => Promise<Record<string, string>>): UseApiKeys {
   const [failure, setFailure] = React.useState<CreateFailure | null>("generic");
-  const [unrevokedId, setUnrevokedId] = React.useState<string | null>(null);
+  const [refusedIds, setRefusedIds] = React.useState<readonly string[]>([]);
 
   const queryClient = useQueryClient();
   const list = useQuery({
@@ -90,19 +90,20 @@ export function useApiKeys(fetchHeaders: () => Promise<Record<string, string>>):
     }
   };
 
-  const remove = async (id: string) => {
-    setUnrevokedId(null);
-    try {
-      await callApi(fetchHeaders, { method: "DELETE", path: `/${id}` });
+  const revocation = useMutation({
+    // Offline, a call fails now: the default holds it back in silence and revokes later.
+    networkMode: "always",
+    mutationFn: (id: string) => callApi(fetchHeaders, { method: "DELETE", path: `/${id}` }),
+    onMutate: (id) => setRefusedIds((ids) => ids.filter((other) => other !== id)),
+    onSuccess: async (_answer, id) => {
       await queryClient.cancelQueries({ queryKey: API_KEYS_KEY });
       queryClient.setQueryData<ApiKeyInfo[]>(API_KEYS_KEY, (prev) => prev?.filter((key) => key.id !== id));
       setFailure((last) => (last === "limit" ? null : last));
-    } catch {
-      // The list, asked again, decides: a key it still holds still works, and one revoked elsewhere is no longer there.
-      setUnrevokedId(id);
-    }
-    await refresh();
-  };
+    },
+    onError: (_error, id) => setRefusedIds((ids) => [...ids, id]),
+    // The list, asked again, decides: a key it still holds still works, and one revoked elsewhere is no longer there.
+    onSettled: refresh,
+  });
 
   const keys = list.data ?? [];
   return {
@@ -112,8 +113,8 @@ export function useApiKeys(fetchHeaders: () => Promise<Record<string, string>>):
     reload: () => void list.refetch(),
     keys,
     failure,
-    unrevoked: keys.find((key) => key.id === unrevokedId),
+    unrevoked: keys.filter((key) => refusedIds.includes(key.id)),
     create,
-    remove,
+    remove: revocation.mutate,
   };
 }

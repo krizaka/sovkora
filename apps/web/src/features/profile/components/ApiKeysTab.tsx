@@ -64,7 +64,7 @@ function sectionLabels(t: ApiKeysWords, state: ApiKeysState): ApiKeysSectionLabe
   };
 }
 
-/** What went wrong, said where a screen reader hears it: a list that could not be read, a key that is still alive. */
+/** What went wrong, said where a screen reader hears it: a list that could not be read, the keys that are still alive. */
 function Problem({ t, state }: Readonly<{ t: ApiKeysWords; state: ApiKeysState }>) {
   if (state.isUnread) {
     const retry = (
@@ -78,7 +78,11 @@ function Problem({ t, state }: Readonly<{ t: ApiKeysWords; state: ApiKeysState }
       </Alert>
     );
   }
-  return state.unrevoked ? <Alert tone="danger">{fill(t.revokeError, { name: state.unrevoked.name })}</Alert> : null;
+  return state.unrevoked.map(({ id, name }) => (
+    <Alert key={id} tone="danger">
+      {fill(t.revokeError, { name })}
+    </Alert>
+  ));
 }
 
 /** API keys section — the user's personal access tokens, drawn by the shared section. */
@@ -94,7 +98,7 @@ export function ApiKeysTab() {
         labels={sectionLabels(t.apiKeys, state)}
         formatDate={(iso) => format(parseISO(iso), "PP", { locale: locale === "fr" ? fr : enUS })}
         onCreate={state.create}
-        onRevoke={(id) => void state.remove(id)}
+        onRevoke={state.remove}
       />
       {state.keys.length > 0 && (
         <p className="text-xs text-fg-muted">

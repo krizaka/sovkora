@@ -124,6 +124,25 @@ describe("ApiKeysTab", () => {
     expect(screen.getByText("CI runner")).toBeInTheDocument();
   });
 
+  it("says at once that the key still works when the browser is offline", async () => {
+    openScreen({ keys: [CI_KEY], revoke: async () => Promise.reject(new TypeError("Failed to fetch")) });
+    await screen.findByText("CI runner");
+    fireEvent(window, new Event("offline"));
+    await revokeKey();
+    const said = await screen.findByText(NOT_REVOKED).catch(() => null);
+    fireEvent(window, new Event("online"));
+    expect(said).not.toBeNull();
+  });
+
+  it("names every key that was not revoked, when two are refused at once", async () => {
+    openScreen({ keys: [CI_KEY, { ...CI_KEY, id: "key-2", name: "Laptop" }], revoke: async () => answer(500) });
+    await revokeKey();
+    await revokeKey("Revoke Laptop");
+    await waitFor(() => expect(screen.getAllByRole("alert")).toHaveLength(2));
+    expect(screen.getByText(NOT_REVOKED)).toBeInTheDocument();
+    expect(screen.getByText(NOT_REVOKED.replace("CI runner", "Laptop"))).toBeInTheDocument();
+  });
+
   it("says in French that a key was not revoked", async () => {
     mockLocale = "fr";
     openScreen({ keys: [CI_KEY], revoke: async () => answer(500) });
