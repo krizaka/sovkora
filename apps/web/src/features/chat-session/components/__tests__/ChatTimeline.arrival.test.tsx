@@ -1,41 +1,14 @@
 import "@testing-library/jest-dom";
 import { render, screen } from "@testing-library/react";
-import { ChatTimeline } from "@/features/chat-session/components/ChatTimeline";
-import type { ChatMessage } from "@/core/types/chat.types";
+import { textMessage, timeline } from "@/__tests__/helpers/chat-timeline";
 
 jest.mock("@/core/context/LocaleContext", () => {
   const { translations } = jest.requireActual("@/core/context/translations");
   return { useTranslation: () => ({ t: translations.en, locale: "en" }) };
 });
-jest.mock("react-markdown", () => ({
-  __esModule: true,
-  default: ({ children }: { children: string }) => <p>{children}</p>,
-}));
-jest.mock("remark-gfm", () => ({ __esModule: true, default: () => undefined }));
+jest.mock("react-markdown", () => jest.requireActual("@/__tests__/helpers/plain-markdown"));
 
-const message = (id: string, role: "user" | "assistant" = "user", content = `Message ${id}`): ChatMessage => ({
-  id,
-  role,
-  content,
-  kind: "text",
-  timestamp: new Date("2026-12-01T10:00:00Z").getTime(),
-});
-
-const HISTORY = Array.from({ length: 12 }, (_, i) => message(`h${i}`, i % 2 === 0 ? "user" : "assistant"));
-
-const timeline = (messages: ChatMessage[], over: Partial<React.ComponentProps<typeof ChatTimeline>> = {}) => (
-  <ChatTimeline
-    conversationId="c1"
-    messages={messages}
-    isLoadingMessages={false}
-    isGenerating={false}
-    isImagePending={false}
-    isSpeechPending={false}
-    error={null}
-    messagesEndRef={{ current: null }}
-    {...over}
-  />
-);
+const HISTORY = Array.from({ length: 12 }, (_, i) => textMessage(`h${i}`, i % 2 === 0 ? "user" : "assistant"));
 
 const articles = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("article")];
 const arriving = (container: HTMLElement) =>
@@ -60,23 +33,23 @@ describe("ChatTimeline — a conversation opens without replaying its history (k
 
   it("a message sent now arrives, and it alone", () => {
     const { container, rerender } = render(timeline(HISTORY));
-    rerender(timeline([...HISTORY, message("new", "user", "Hello")]));
+    rerender(timeline([...HISTORY, textMessage("new", "user", "Hello")]));
     expect(arriving(container)).toHaveLength(1);
     expect(arriving(container)[0]).toHaveTextContent("Hello");
   });
 
   it("an answer that streams arrives once: its text grows in the same element", () => {
     const { container, rerender } = render(timeline(HISTORY));
-    rerender(timeline([...HISTORY, message("answer", "assistant", "One")], { isGenerating: true }));
+    rerender(timeline([...HISTORY, textMessage("answer", "assistant", "One")], { isGenerating: true }));
     const first = arriving(container)[0]?.querySelector("[data-kz-arrive]");
-    rerender(timeline([...HISTORY, message("answer", "assistant", "One two")], { isGenerating: true }));
+    rerender(timeline([...HISTORY, textMessage("answer", "assistant", "One two")], { isGenerating: true }));
     expect(screen.getByText("One two")).toBeInTheDocument();
     expect(arriving(container)[0]?.querySelector("[data-kz-arrive]")).toBe(first);
   });
 
   it("another conversation opens with its own history at once", () => {
     const { container, rerender } = render(timeline(HISTORY));
-    rerender(timeline([message("other-1"), message("other-2", "assistant")], { conversationId: "c2" }));
+    rerender(timeline([textMessage("other-1"), textMessage("other-2", "assistant")], { conversationId: "c2" }));
     expect(articles(container)).toHaveLength(2);
     expect(arriving(container)).toHaveLength(0);
   });
