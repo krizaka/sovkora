@@ -7,30 +7,43 @@
       "titleKey": "product",
       "status": true,
       "links": [
-        { "labelKey": "home", "page": "" },
-        { "labelKey": "docs", "page": "docs" }
-      ]
-    },
-    {
-      "id": "code",
-      "titleKey": "code",
-      "links": [
-        { "labelKey": "openSource", "site": "repo" },
-        { "labelKey": "licences", "site": "licences" }
+        {
+          "labelKey": "home",
+          "page": ""
+        },
+        {
+          "labelKey": "packs",
+          "page": "catalogue"
+        },
+        {
+          "labelKey": "docs",
+          "page": "docs"
+        }
       ]
     },
     {
       "id": "publisher",
       "titleKey": "publisher",
       "links": [
-        { "labelKey": "contact", "site": "contact" },
-        { "labelKey": "publisherSite", "site": "publisher" }
+        {
+          "labelKey": "contact",
+          "site": "contact"
+        },
+        {
+          "labelKey": "publisherSite",
+          "site": "publisher"
+        }
       ]
     }
   ],
   "legal": {
     "showVersion": false,
-    "links": [{ "labelKey": "privacy", "page": "privacy" }]
+    "links": [
+      {
+        "labelKey": "privacy",
+        "page": "privacy"
+      }
+    ]
   },
   "social": ["instagram", "youtube", "linkedin"]
 }

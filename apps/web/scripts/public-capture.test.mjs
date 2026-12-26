@@ -8,11 +8,12 @@ import { CAPTURE_SCHEMES, CAPTURE_WIDTHS, captureList, captureName, urlPathOf } 
 describe("captureList", () => {
   const list = captureList();
 
-  it("holds the home, the docs index, one docs page and the privacy page of each language", () => {
+  it("holds the home, the packs, the docs index, one docs page and the privacy page of each language", () => {
     for (const locale of PUBLIC_LOCALES) {
       const routes = [...new Set(list.filter((c) => c.locale === locale).map((c) => c.route))];
       assert.deepEqual(routes, [
         `/${locale}`,
+        `/${locale}/catalogue`,
         `/${locale}/docs`,
         `/${locale}/docs/${PUBLIC_DOCS[0]}`,
         `/${locale}/privacy`,
@@ -23,7 +24,7 @@ describe("captureList", () => {
   it("covers each page at 390 and 1440 wide, in light and in dark", () => {
     assert.deepEqual(CAPTURE_WIDTHS, [390, 1440]);
     assert.deepEqual(CAPTURE_SCHEMES, ["light", "dark"]);
-    assert.equal(list.length, 2 * 4 * 2 * 2);
+    assert.equal(list.length, 2 * 5 * 2 * 2);
     for (const c of list.filter((x) => x.route === "/fr")) {
       assert.ok(CAPTURE_WIDTHS.includes(c.width) && CAPTURE_SCHEMES.includes(c.scheme));
     }

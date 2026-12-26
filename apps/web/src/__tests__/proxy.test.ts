@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { NextRequest } from "next/server";
 import { sessionHint } from "@krizaka/auth";
+import { LOCALE_HEADER } from "@/core/i18n/locale-negotiation";
 import { proxy } from "@/proxy";
 import { publicPaths } from "@/app/_seo/seo";
 
@@ -43,17 +44,40 @@ describe("proxy with the entry points closed (default)", () => {
   });
 });
 
-describe("Packs moved into the docs", () => {
-  it("sends a visitor without a session from /packs to /docs/packs with a 308", () => {
+describe("the packs have a public page of their own (krizaka-internal#3339)", () => {
+  it("sends a visitor without a session from /packs to /catalogue with a 308", () => {
     const res = call("/packs");
     expect(res.status).toBe(308);
-    expect(res.headers.get("location")).toBe("https://dev.sovkora.com/docs/packs");
+    expect(res.headers.get("location")).toBe("https://dev.sovkora.com/catalogue");
   });
 
   it("keeps /packs the signed-in Plan & packs for a session", () => {
     const req = new NextRequest("https://dev.sovkora.com/packs", { headers: { cookie: "next-auth.session-token=x" } });
     expect(proxy(req).headers.get("x-middleware-next")).toBe("1");
   });
+});
+
+describe("one home page file, two homes at `/` (krizaka-internal#3339)", () => {
+  const home = (path: string, cookie = "") =>
+    proxy(new NextRequest(`https://dev.sovkora.com${path}`, { headers: cookie ? { cookie } : {} }));
+  const rewritten = (path: string, cookie?: string) => home(path, cookie).headers.get("x-middleware-rewrite");
+
+  it("a visitor without a session gets the public page itself", () => {
+    expect(rewritten("/")).toBeNull();
+    expect(home("/").headers.get("x-middleware-next")).toBe("1");
+    expect(rewritten("/fr")).toBe("https://dev.sovkora.com/");
+  });
+
+  it.each(["next-auth.session-token=x", "__Secure-next-auth.session-token=x"])(
+    "a signed-in user (%s) gets the dashboard at the home address, in the language of the address",
+    (cookie) => {
+      expect(rewritten("/", cookie)).toBe("https://dev.sovkora.com/dashboard");
+      const fr = home("/fr", cookie);
+      expect(fr.headers.get("x-middleware-rewrite")).toBe("https://dev.sovkora.com/dashboard");
+      expect(fr.headers.get(`x-middleware-request-${LOCALE_HEADER}`)).toBe("fr");
+      expect(rewritten("/catalogue", cookie)).toBeNull();
+    },
+  );
 });
 
 describe("proxy with sign-in open", () => {

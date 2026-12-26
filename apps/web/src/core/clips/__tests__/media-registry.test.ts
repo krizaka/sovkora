@@ -4,9 +4,11 @@ const use = (page: string, role: string) => [{ page, role }];
 
 describe("section media (content/media-registry.json)", () => {
   it("answers a page section by role, from the registry", () => {
-    expect(sectionMedia("home", "hero")).toEqual([]);
     expect(sectionMedia("docs", "lead")).toEqual([]);
-    expect(sectionMedia("home", "records")).toEqual(["phone-jobs"]);
+    const media: MediaRegistry = {
+      media: [{ id: "phone-jobs", origin: "test", owner: "sovkora", location: "x", uses: use("docs", "lead") }],
+    };
+    expect(sectionMedia("docs", "lead", media)).toEqual(["phone-jobs"]);
     expect(sectionMedia("pricing", "lead")).toEqual([]);
   });
 

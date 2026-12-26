@@ -9,10 +9,10 @@ const hrefs = (locale: "en" | "fr") =>
 describe("the public export's footer (content/public-footer.json)", () => {
   it("groups its links in columns, with only the pages the export holds", () => {
     const footer = publicFooter("fr", words("fr"));
-    expect(footer.columns.map((c) => c.id)).toEqual(["product", "code", "publisher"]);
-    expect(footer.columns[0].links.map((l) => l.label)).toEqual(["Accueil", "Documentation"]);
+    expect(footer.columns.map((c) => c.id)).toEqual(["product", "publisher"]);
+    expect(footer.columns[0].links.map((l) => l.label)).toEqual(["Accueil", "Les packs", "Documentation"]);
     const internal = hrefs("fr").filter((h) => h.startsWith("/"));
-    expect(internal).toEqual(["/", "/docs"]);
+    expect(internal).toEqual(["/", "/catalogue", "/docs"]);
     for (const absent of [
       "/download",
       "/desktop",
@@ -56,12 +56,9 @@ describe("the public export's footer (content/public-footer.json)", () => {
     expect(footer.columns.slice(1).every((c) => c.status === undefined)).toBe(true);
   });
 
-  it("reads every outside address from @krizaka/org or the contact config, never from the data", () => {
-    const repo = org.products.find((p) => p.id === "sovkora")?.repo;
+  it("reads every outside address from @krizaka/org or the contact config, never from the data, and none is the code (krizaka-internal#3339)", () => {
     const external = publicFooter("fr", words("fr")).columns.flatMap((c) => c.links.filter((l) => l.external));
     expect(external.map((l) => l.href)).toEqual([
-      repo,
-      `${repo}/blob/main/NOTICE`,
       "https://www.krizaka.com/fr/contact?topic=sovkora&source=sovkora-app",
       "https://www.krizaka.com/fr",
     ]);

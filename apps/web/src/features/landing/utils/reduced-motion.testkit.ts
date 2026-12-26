@@ -1,9 +1,9 @@
-/** jsdom has no matchMedia: this one answers « reduce » for the reduced-motion query and « no » for the rest. */
-export function mockReducedMotion(): void {
+/** jsdom has no matchMedia: this one answers « reduce » (or the motion it is given) for the reduced-motion query and « no » for the rest. */
+const mockMotion = (reduced: boolean): void => {
   Object.defineProperty(globalThis, "matchMedia", {
     writable: true,
     value: (query: string) => ({
-      matches: query.includes("reduce"),
+      matches: reduced && query.includes("reduce"),
       media: query,
       addEventListener: () => {},
       removeEventListener: () => {},
@@ -13,4 +13,7 @@ export function mockReducedMotion(): void {
       dispatchEvent: () => false,
     }),
   });
-}
+};
+
+export const mockReducedMotion = (): void => mockMotion(true);
+export const mockMotionAllowed = (): void => mockMotion(false);

@@ -9,6 +9,7 @@ import { notFound } from "./translations.notFound";
 import { apiKeyProblems } from "./translations.apiKeyProblems";
 import { routeError } from "./translations.routeError";
 import { landing } from "./translations.landing";
+import { publicHome } from "./translations.publicHome";
 import { mobile } from "./translations.mobile";
 import { desktop } from "./translations.desktop";
 import { pricing } from "./translations.pricing";
@@ -956,6 +957,7 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
       sectionAccount: "Account",
     },
     landing: landing.en,
+    publicHome: publicHome.en,
     clips: clips.en,
     notFound: notFound.en,
     routeError: routeError.en,
@@ -1900,6 +1902,7 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
       sectionAccount: "Compte",
     },
     landing: landing.fr,
+    publicHome: publicHome.fr,
     clips: clips.fr,
     notFound: notFound.fr,
     routeError: routeError.fr,

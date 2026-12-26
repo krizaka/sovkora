@@ -27,7 +27,7 @@ type MediaEntry = MediaRegistry["media"][number];
 export const MEDIA_REGISTRY: MediaRegistry = registry.parse(data);
 
 /** A test recording may be shown; anything else needs the founder's yes; a blocked one never. */
-const showable = (m: MediaEntry): boolean =>
+export const showable = (m: Pick<MediaEntry, "blocked" | "origin" | "founderYes">): boolean =>
   m.blocked === undefined && (m.origin === MediaOrigin.Test || m.founderYes === true);
 
 /** The clips of one page section, by role, in the registry's order: only those that may be shown. */

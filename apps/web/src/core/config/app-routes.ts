@@ -19,6 +19,7 @@ export const PUBLIC_PREFIXES = [
   "/terms",
   "/contact",
   "/docs",
+  "/catalogue",
   "/mobile",
   "/desktop",
   "/pricing",

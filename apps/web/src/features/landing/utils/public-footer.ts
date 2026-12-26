@@ -32,16 +32,11 @@ const FOOTER_STATUSES: readonly string[] = [
 const isFooterStatus = (status: string): status is FooterStatus => FOOTER_STATUSES.includes(status);
 
 /** The site's own addresses a footer link may name, all read from @krizaka/org or the contact config: never a typed URL in the data. */
-export const SiteAddress = { Repo: "repo", Licences: "licences", Contact: "contact", Publisher: "publisher" } as const;
+export const SiteAddress = { Contact: "contact", Publisher: "publisher" } as const;
 export type SiteAddress = (typeof SiteAddress)[keyof typeof SiteAddress];
 
 const siteHref = (site: SiteAddress, locale: SiteLocale): string => {
   switch (site) {
-    case SiteAddress.Repo:
-      return PRODUCT.repo;
-    // NOTICE says which licence covers which folder (FSL-1.1-ALv2 for the platform, Apache-2.0 for the CLI, contracts, edge and packs).
-    case SiteAddress.Licences:
-      return `${PRODUCT.repo}/blob/main/NOTICE`;
     case SiteAddress.Contact:
       return contactUrl(locale);
     case SiteAddress.Publisher:

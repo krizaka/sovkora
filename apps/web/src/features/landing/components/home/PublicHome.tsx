@@ -1,0 +1,74 @@
+"use client";
+
+import Link from "next/link";
+import { Button } from "@krizaka/ui/button";
+import { Section, SectionHeading } from "@krizaka/ui/page";
+import { useTranslation } from "@/core/context/LocaleContext";
+import { ContactButton } from "@/features/landing/components/home/ContactButton";
+import { Everywhere } from "@/features/landing/components/home/Everywhere";
+import { HomeHero } from "@/features/landing/components/home/HomeHero";
+import { PublicFrame } from "@/features/landing/components/home/PublicFrame";
+import { RuledLines } from "@/features/landing/components/home/RuledLines";
+import { StudioResults } from "@/features/landing/components/home/StudioResults";
+import { PACKS_PATH } from "@/features/landing/utils/site-nav";
+
+/** How a job starts, and what it keeps: two short columns. */
+function HowItWorks() {
+  const { t } = useTranslation();
+  const { start, trace } = t.publicHome;
+  return (
+    <Section>
+      <div className="public-home-pair grid items-start gap-x-16 gap-y-12 md:grid-cols-2">
+        <SectionHeading className="mb-0!" title={start.title} lead={start.text} />
+        <div>
+          <SectionHeading className="mb-0!" title={trace.title} lead={trace.text} />
+          <p className="m-0 mt-4 text-pretty text-body-sm text-fg-secondary">{trace.note}</p>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/** The last word: the question, the one action, and the state of the product. */
+function Closing() {
+  const { t } = useTranslation();
+  const { closing, packs } = t.publicHome;
+  return (
+    <Section id="contact" title={closing.title}>
+      <p className="m-0 flex flex-wrap items-center gap-3">
+        <ContactButton />
+        <Button asChild variant="ghost" size="lg">
+          <Link href={PACKS_PATH}>{packs.all}</Link>
+        </Button>
+      </p>
+      <p className="m-0 mt-8 text-pretty text-body-sm text-fg-secondary" data-testid="public-state">
+        {closing.state}
+      </p>
+    </Section>
+  );
+}
+
+/**
+ * Sovkora's public home (krizaka-internal#3339, boards approved on 2026-12-24): one page for the dev app and for the export of
+ * www.sovkora.com. What the Studios made comes first; a result or a section without its real media is not drawn. Nothing waits for
+ * a scroll to appear.
+ */
+export function PublicHome() {
+  const { t } = useTranslation();
+  const { atWork, limits } = t.publicHome;
+  return (
+    <PublicFrame onHome>
+      <HomeHero />
+      <StudioResults />
+      <Everywhere />
+      <HowItWorks />
+      <Section id="at-work" title={atWork.title}>
+        <RuledLines lines={atWork.lines} large />
+      </Section>
+      <Section id="limits" title={limits.title}>
+        <RuledLines lines={limits.lines} large />
+      </Section>
+      <Closing />
+    </PublicFrame>
+  );
+}

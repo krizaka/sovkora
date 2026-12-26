@@ -34,6 +34,9 @@ const SESSION_COOKIES = ["__Secure-next-auth.session-token", "next-auth.session-
 const sessionCookieOf = (request: NextRequest) =>
   SESSION_COOKIES.find((name) => request.cookies.has(name)) ?? SESSION_COOKIES[1];
 
+/** The signed-in home, served at `/` to a request that carries a session. */
+const DASHBOARD_PATH = "/dashboard";
+
 /** The platform's liveness probe: answered on every host, before any gate. */
 const HEALTH_PATH = "/api/healthz";
 
@@ -41,8 +44,8 @@ const HEALTH_PATH = "/api/healthz";
  * Checks whether a given pathname matches any public (unauthenticated) route prefix.
  */
 function isPublicPath(pathname: string): boolean {
-  // `/` itself is public: it renders the landing page for a visitor and the dashboard for a session
-  // (src/app/page.tsx). It cannot be a prefix — every path starts with "/".
+  // `/` itself is public: the home for a visitor, the dashboard for a session (`route`). It cannot be a prefix — every path
+  // starts with "/".
   return pathname === "/" || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
@@ -83,16 +86,20 @@ function handleRobotsRequest(host: string | null, pathname: string): NextRespons
 /** `forward` is the request as the page renders it: with the nonce and the policy Next.js puts on its scripts. */
 function route(request: NextRequest, forward: Headers) {
   // `/fr/…` and `/en/…` are the same pages with the language named by the address (Loi 96): they are gated and served as `/…`.
-  const { locale, path: pathname } = splitLocalePrefix(request.nextUrl.pathname);
+  const { locale, path } = splitLocalePrefix(request.nextUrl.pathname);
+  // The home is one static page file, the public one (krizaka-internal#3339): a session gets its dashboard at the same address. The
+  // cookie is only a hint; a stale one lands on the dashboard, whose session check sends it to /login.
+  const signedIn = SESSION_COOKIES.some((name) => request.cookies.get(name)?.value);
+  const pathname = path === "/" && signedIn ? DASHBOARD_PATH : path;
   const next = () => {
-    if (!locale) {
+    if (!locale && pathname === path) {
       return NextResponse.next({ request: { headers: forward } });
     }
     const target = request.nextUrl.clone();
     target.pathname = pathname;
     // The page's `<title>` and Open Graph are written in the address's language (app/layout.tsx reads this header).
     const headers = new Headers(forward);
-    headers.set(LOCALE_HEADER, locale);
+    if (locale) headers.set(LOCALE_HEADER, locale);
     return NextResponse.rewrite(target, { request: { headers } });
   };
 
@@ -106,12 +113,7 @@ function route(request: NextRequest, forward: Headers) {
     return next();
   }
 
-  // Check for next-auth session token (works for both secure and dev cookies)
-  const sessionToken =
-    request.cookies.get("next-auth.session-token")?.value ||
-    request.cookies.get("__Secure-next-auth.session-token")?.value;
-
-  if (!sessionToken) {
+  if (!signedIn) {
     // An address that is not a page of the app does not exist: Next answers 404 (src/app/not-found.tsx), not the login form.
     if (!isAppPath(pathname) && !SIGNED_OUT_REDIRECTS.some((r) => r.source === pathname)) return next();
     const moved = SIGNED_OUT_REDIRECTS.find((r) => r.source === pathname);

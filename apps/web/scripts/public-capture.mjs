@@ -4,8 +4,8 @@ import { PUBLIC_DOCS, PUBLIC_LOCALES } from "./public-routes.mjs";
 export const CAPTURE_WIDTHS = [390, 1440];
 export const CAPTURE_SCHEMES = ["light", "dark"];
 
-/** The pages captured under `/<locale>`: the home, the docs index, one docs page and the privacy page. */
-const CAPTURED_PAGES = ["", "docs", `docs/${PUBLIC_DOCS[0]}`, "privacy"];
+/** The pages captured under `/<locale>`: the home, the packs, the docs index, one docs page and the privacy page. */
+const CAPTURED_PAGES = ["", "catalogue", "docs", `docs/${PUBLIC_DOCS[0]}`, "privacy"];
 
 /** Every combination of one item from each list, in order. */
 const product = (lists) =>

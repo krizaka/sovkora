@@ -5,7 +5,9 @@ import { translations, type Locale } from "@/core/context/translations";
 import { AuthFlagsProvider } from "@/core/context/AuthFlagsContext";
 import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
-import { ProductLanding } from "@/features/landing/components/ProductLanding";
+import { PublicHome } from "@/features/landing/components/home/PublicHome";
+
+jest.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: jest.fn() }) }));
 
 /* One footer, one contentinfo: the public pages end with @krizaka/ui's SiteFooter (LandingFooter) and nothing else — the
    hand-made legal footers of privacy, terms are gone. The signed-in shell (sidebar) has none. */
@@ -34,7 +36,6 @@ beforeAll(() => {
 const FLAGS = { login: false, signup: false, github: false, google: false };
 
 describe.each<[string, React.ReactElement]>([
-  ["/", <ProductLanding key="home" />],
   ["/privacy", <PrivacyPage key="privacy" />],
   ["/terms", <TermsPage key="terms" />],
 ])("%s", (_route, page) => {
@@ -63,3 +64,22 @@ describe.each<[string, React.ReactElement]>([
     );
   });
 });
+
+/* The home and the packs page end with the same block as the export (content/public-footer.json): no link to the code there. */
+it.each<Locale>(["en", "fr"])(
+  "/ renders exactly one contentinfo, outside main, with no link to the code (%s)",
+  (locale) => {
+    mockLocale = locale;
+    render(
+      <AuthFlagsProvider flags={FLAGS}>
+        <ThemeProvider>
+          <PublicHome />
+        </ThemeProvider>
+      </AuthFlagsProvider>,
+    );
+    const footer = screen.getByRole("contentinfo");
+    expect(footer.closest("main")).toBeNull();
+    expect(footer).toHaveTextContent(/Krizaka/);
+    expect([...footer.querySelectorAll("a")].filter((a) => /github|open-source/.test(a.href))).toEqual([]);
+  },
+);

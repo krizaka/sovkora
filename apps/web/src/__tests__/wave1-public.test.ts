@@ -5,7 +5,6 @@ import sitemap from "@/app/sitemap";
 import { siteMetadata } from "@/app/_seo/site-metadata";
 import { contactUrl } from "@/core/config/contact";
 import { developmentDeployment, indexable, isCodeNameAddress, NOINDEX_HEADER } from "@/core/config/indexing";
-import { landing } from "@/core/context/translations.landing";
 import { translations } from "@/core/context/translations";
 import { localeHref, splitLocalePrefix } from "@/core/i18n/locale-negotiation";
 import { proxy } from "@/proxy";
@@ -27,31 +26,18 @@ describe("French elision: a brand is never glued to an apostrophe", () => {
     const hits = strings(translations.fr).filter((s) => /\b(qu|d|l|n|s|j|m|t|c)'\{brand\}/i.test(s));
     expect(hits).toEqual([]);
   });
-
-  it("Ce que Sovkora sait faire", () => {
-    expect(landing.fr.capabilities.title).toBe("Ce que {brand} sait faire, en mots simples");
-    expect(landing.fr.capabilities.eyebrow).toBe("Ce que {brand} sait faire");
-  });
 });
 
-describe("the hero says the product's one line, and no host", () => {
-  it("says what it is and where the work runs, with no absolute claim (krizaka-internal#4635)", () => {
-    expect(landing.fr.hero.title).toBe("Une plateforme d'IA qui tourne sur vos machines.");
-    expect(landing.en.hero.title).toBe("An AI platform that runs on your machines.");
-    // A hosted model sends the requests to its provider: the lead says so, never « your data stays in ».
-    expect(landing.fr.hero.lead).toContain("vos requêtes partent alors chez son fournisseur");
-    expect(landing.en.hero.lead).toContain("your requests then go to its provider");
-    for (const text of [landing.fr.hero.lead, landing.en.hero.lead, landing.fr.cta.title, landing.en.cta.title]) {
-      expect(text).not.toMatch(/ne sortent pas|stays in|sans faire sortir|not your data out/i);
-    }
-  });
-
-  it("the mock-up label is the product's, not the old code-name host", () => {
+describe("the hero promises a result, and names no host", () => {
+  it("says what a Studio does, never that data stays (krizaka-internal#4635)", () => {
     for (const locale of ["en", "fr"] as const) {
-      const label = landing[locale].hero.visualLabel;
-      expect(label).not.toMatch(/orazaka|www\.|\.com/i);
-      expect(label).toMatch(/^\{brand\}/);
+      const said = JSON.stringify(translations[locale].publicHome);
+      expect(said).not.toMatch(/ne sortent pas|stays in|sans faire sortir|not your data out/i);
+      expect(said).not.toMatch(/www\.|\.com/i);
     }
+    // A hosted model sends the request to its provider, and the page says so.
+    expect(translations.fr.publicHome.trace.note).toContain("votre demande part chez son fournisseur");
+    expect(translations.en.publicHome.trace.note).toContain("your request goes to its provider");
   });
 });
 
@@ -77,8 +63,8 @@ describe("the language switch has a real address, never #", () => {
 describe("the title and the Open Graph follow the page's language", () => {
   it("fr: title, description and og:locale in French", () => {
     const m = siteMetadata("fr", true);
-    expect(m.title).toBe("Sovkora : l'IA qui reste chez vous");
-    expect(String(m.description)).toMatch(/l'IA qui reste chez vous/);
+    expect(m.title).toBe("Sovkora : choisissez un Studio, repartez avec un résultat");
+    expect(String(m.description)).toMatch(/^Un Studio fait un travail précis/);
     expect(m.openGraph).toMatchObject({ locale: "fr_CA", alternateLocale: "en_US", title: m.title });
     expect(m.twitter).toMatchObject({ title: m.title });
   });

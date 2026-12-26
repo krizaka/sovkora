@@ -61,9 +61,10 @@ const scrollThrough = async () => {
   window.scrollTo(0, 0);
 };
 
-/** Runs in the page, so it names nothing outside itself. */
+/** Runs in the page, so it names nothing outside itself. The other theme's lazy capture is not drawn, so it never loads: it is not waited for. */
 const imagesLoaded = async () => {
-  await Promise.allSettled(Array.from(document.images, (img) => img.decode()));
+  const drawn = Array.from(document.images).filter((img) => img.checkVisibility());
+  await Promise.allSettled(drawn.map((img) => img.decode()));
 };
 
 /** The page as a visitor sees it once read: scrolled through, back at the top, fonts and images loaded. */

@@ -1,4 +1,4 @@
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 
 /**
  * The public export of Sovkora (krizaka-internal#4625, parent #4148): the pages a visitor may read while the product has no
@@ -22,7 +22,7 @@ export const publicDocsSources = (sources) =>
   Object.fromEntries(Object.entries(sources).filter(([, slug]) => PUBLIC_DOCS.includes(slug)));
 
 /** The pages under `/<locale>/` that are exported ("" is the home). No pricing page: no price is shown until sign-ups open (krizaka-internal#7321). */
-export const PUBLIC_PAGES = ["", "docs", ...PUBLIC_DOCS.map((slug) => `docs/${slug}`), "privacy"];
+export const PUBLIC_PAGES = ["", "catalogue", "docs", ...PUBLIC_DOCS.map((slug) => `docs/${slug}`), "privacy"];
 
 /** The routes the export holds, as the check reads them in the output folder (`/fr`, `/fr/docs`, …). */
 export const PUBLIC_ROUTES = PUBLIC_LOCALES.flatMap((locale) =>
@@ -30,18 +30,24 @@ export const PUBLIC_ROUTES = PUBLIC_LOCALES.flatMap((locale) =>
 );
 
 /**
- * The files the staged project links, `at` (relative to its `app/`, one project per language) ← `from` (relative to `apps/web`). The pages are the REAL
- * page files of the dev app, except the home, which reads a cookie:
- * it has a static twin in `public-build/`.
+ * The files the staged project links, `at` (relative to its `app/`, one project per language) ← `from` (relative to `apps/web`). Every page is the REAL
+ * page file of the dev app, the home included (krizaka-internal#3339): `secondVersions` refuses a twin.
  */
 export const STAGED_FILES = [
   { at: "layout.tsx", from: join("public-build", "root-layout.tsx") },
-  { at: "page.tsx", from: join("public-build", "home-page.tsx") },
+  { at: "page.tsx", from: join("src", "app", "page.tsx") },
+  { at: join("catalogue", "page.tsx"), from: join("src", "app", "catalogue", "page.tsx") },
   { at: join("docs", "page.tsx"), from: join("src", "app", "docs", "page.tsx") },
   { at: join("docs", "[slug]", "page.tsx"), from: join("src", "app", "docs", "[slug]", "page.tsx") },
   { at: join("privacy", "page.tsx"), from: join("src", "app", "privacy", "page.tsx") },
   { at: join("privacy", "layout.tsx"), from: join("src", "app", "privacy", "layout.tsx") },
 ];
+
+/** The staged pages that are not the dev app's own file at the same address: a second version of a public page, which nothing keeps true. */
+export const secondVersions = (staged = STAGED_FILES) =>
+  staged
+    .filter(({ at, from }) => at.split(sep).at(-1) === "page.tsx" && from !== join("src", "app", at))
+    .map(({ at, from }) => `${from} is a second version of ${join("src", "app", at)}`);
 
 /** What the staged project links, unchanged, from `apps/web`: the code the pages import, the icons, the build files (`content/` is staged apart: its docs index is the published pages only). */
 export const PUBLIC_SHARED_ENTRIES = ["public-build", "public", "package.json", "postcss.config.mjs"];

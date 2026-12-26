@@ -7,9 +7,10 @@ import { ThemeProvider } from "@krizaka/ui/theme";
 import { translations, type Locale } from "@/core/context/translations";
 import { AuthFlagsProvider } from "@/core/context/AuthFlagsContext";
 import type { AuthFlags } from "@/core/config/auth-flags";
-import { ProductLanding } from "@/features/landing/components/ProductLanding";
+import { LandingFooter } from "@/features/landing/components/LandingFooter";
+import { PublicHome } from "@/features/landing/components/home/PublicHome";
 import { LandingNav } from "@/features/landing/components/LandingNav";
-import { NAV_GROUPS, navActive } from "@/features/landing/utils/site-nav";
+import { NAV_ENTRIES, entryHref, navActive } from "@/features/landing/utils/site-nav";
 import { RETIRED_NAME, visibleWords } from "@/core/utils/visible-words.testkit";
 import axe from "axe-core";
 
@@ -29,7 +30,7 @@ type SessionValue = React.ContextType<typeof SessionContext>;
 const SIGNED_OUT = { data: null, status: "unauthenticated", update: async () => null };
 const mockSession = { current: SIGNED_OUT as SessionValue };
 
-function renderLanding(locale: Locale, page: React.ReactNode = <ProductLanding />, flags: AuthFlags = CLOSED) {
+function renderLanding(locale: Locale, page: React.ReactNode = <PublicHome />, flags: AuthFlags = CLOSED) {
   mockLocale = locale;
   return render(
     <AuthFlagsProvider flags={flags}>
@@ -45,29 +46,15 @@ const bar = () => document.querySelector("header[data-floating]") as HTMLElement
 const desktopNav = () => within(bar()).getAllByRole("navigation", { name: "Sovkora" })[0];
 
 describe("the information architecture of the public bar", () => {
-  it("is short (epic #231): Product ▾ (How it works · Download) · Docs · Pricing · Open source; Packs lives in the docs", () => {
-    const shape = NAV_GROUPS.map((g) => ({
-      group: g.id,
-      entries: g.entries.map((e) => `${e.id} → ${e.anchor ? `#${e.anchor}` : e.path}`),
-    }));
-    expect(shape).toMatchInlineSnapshot(`
-[
-  {
-    "entries": [
-      "how → #features",
-      "download → /desktop",
-    ],
-    "group": "product",
-  },
-]
-`);
+  it("is two words: the Studios, a section of the home, and the packs, a page (krizaka-internal#3339)", () => {
+    expect(NAV_ENTRIES.map((e) => entryHref(e, true))).toEqual(["#studios", "/catalogue"]);
+    expect(NAV_ENTRIES.map((e) => entryHref(e, false))).toEqual(["/#studios", "/catalogue"]);
     renderLanding("en", <LandingNav />);
     const top = [...desktopNav().querySelectorAll("[data-nav-item]")].map((el) => el.textContent?.trim());
-    expect(top).toEqual([nav.product, nav.how, nav.download, nav.docs, nav.pricing, nav.openSource]);
-    expect(top.length).toBeLessThanOrEqual(6);
+    expect(top).toEqual([nav.studios, nav.packs]);
   });
 
-  it("is the family's floating bar, in the family's order: mark and name · sections · repository, theme, language, Sign in", () => {
+  it("is the family's floating bar, in the family's order: mark and name · sections · theme, language, Sign in", () => {
     renderLanding("en", <LandingNav />);
     expect(bar().getAttribute("data-floating")).not.toBe("false");
     expect(within(bar()).getByRole("link", { name: nav.home })).toHaveTextContent("Sovkora");
@@ -76,7 +63,7 @@ describe("the information architecture of the public bar", () => {
       return [...bar().querySelectorAll("*")].indexOf(el);
     };
     const positions = [
-      order(nav.repo, "link"),
+      order(nav.packs, "link"),
       order(translations.en.header.themeSystem, "button"),
       order(new RegExp(`^${nav.langLabel}`), "button"),
       order(nav.signIn, "link"),
@@ -85,50 +72,36 @@ describe("the information architecture of the public bar", () => {
     expect(new Set(positions).size).toBe(4);
   });
 
-  it("keeps the version out of the bar (it is in the footer)", () => {
-    renderLanding("en", <ProductLanding />);
+  it("has no link to the code", () => {
+    renderLanding("en", <LandingNav />);
+    expect([...bar().querySelectorAll("a")].filter((a) => /github/.test(a.href))).toEqual([]);
+  });
+
+  it("keeps the version out of the bar", () => {
+    renderLanding("en", <PublicHome />);
     expect(within(bar()).queryByText(/v\d+\.\d+/)).toBeNull();
-    expect(screen.getByTestId("app-version").tagName).toBe("FOOTER");
   });
 
   it.each([
     ["/", null],
-    ["/desktop", "product"],
-    ["/docs/mobile", "docs"],
-    ["/docs/self-hosting", "docs"],
-    ["/docs", "docs"],
-    ["/pricing", "pricing"],
-    ["/open-source", "openSource"],
-    ["/docs/packs", "docs"],
-  ])("lights one item at most on %s (%s)", (path, top) => {
-    expect(navActive(path).top).toBe(top);
+    ["/desktop", null],
+    ["/docs", null],
+    ["/catalogue", "packs"],
+    ["/fr/catalogue", "packs"],
+  ] as const)("lights one item at most on %s (%s)", (path, entry) => {
+    expect(navActive(path)).toBe(entry);
     mockPath.current = path;
     renderLanding("en", <LandingNav onHome={path === "/"} />);
     const lit = [...desktopNav().querySelectorAll("[data-nav-item][data-active]")].map((el) => el.textContent?.trim());
-    expect(lit).toEqual(
-      top === "docs"
-        ? [nav.docs]
-        : top === "pricing"
-          ? [nav.pricing]
-          : top === "openSource"
-            ? [nav.openSource]
-            : top
-              ? [nav.product, nav.download]
-              : [],
-    );
+    expect(lit).toEqual(entry ? [nav[entry]] : []);
     mockPath.current = "/";
   });
 
-  it("has no axe violation, closed and with a menu open, in both languages", async () => {
-    for (const locale of ["en", "fr"] as const) {
-      const { container, unmount } = renderLanding(locale, <LandingNav />);
-      let res = await axe.run(container, { rules: { region: { enabled: false } } });
-      expect(res.violations.map((v) => v.id)).toEqual([]);
-      fireEvent.click(within(bar()).getByRole("button", { name: translations[locale].landing.nav.product }));
-      res = await axe.run(container, { rules: { region: { enabled: false } } });
-      expect(res.violations.map((v) => v.id)).toEqual([]);
-      unmount();
-    }
+  // The open panel is checked in a browser: jsdom applies no CSS, so it sees the wide bar's links and the panel's at once.
+  it.each(["en", "fr"] as const)("has no axe violation (%s)", async (locale) => {
+    const { container } = renderLanding(locale, <LandingNav />);
+    const res = await axe.run(container, { rules: { region: { enabled: false } } });
+    expect(res.violations.map((v) => v.id)).toEqual([]);
   });
 });
 
@@ -141,33 +114,18 @@ describe("the public bar names the product, never its code name (krizaka-interna
 });
 
 describe("the mobile panel", () => {
-  it("has the bar's groups in the same order, every destination once, no dead link, then Docs", () => {
-    renderLanding("en", <ProductLanding />, CLOSED);
+  it("has the bar's entries in the same order and the sign-in; theme and language stay in the bar", () => {
+    renderLanding("en", <LandingNav />);
     fireEvent.click(screen.getByRole("button", { name: nav.openMenu }));
-    const groups = within(bar())
-      .getAllByRole("group")
-      .filter((g) => g.getAttribute("aria-labelledby"));
-    expect(groups.map((g) => g.querySelector("p")?.textContent)).toEqual([nav.product, nav.preferences]);
-    expect(
-      within(groups[0])
-        .getAllByRole("link")
-        .map((a) => a.textContent),
-    ).toEqual([nav.how, nav.download]);
-    const panel = groups[0].closest("nav") as HTMLElement;
+    const panel = [...bar().querySelectorAll("nav")].at(-1) as HTMLElement;
     const hrefs = [...panel.querySelectorAll("a")].map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["#features", "/desktop", "/docs", "/pricing", "/open-source", "/en", "/fr", "/login"]);
-    expect(hrefs).not.toContain("/infrastructure");
+    expect(hrefs).toEqual(["#studios", "/catalogue", "/login"]);
   });
 
-  it("has an anchor target on the home for every anchor, and every word in both languages", () => {
-    renderLanding("fr", <ProductLanding />, CLOSED);
-    for (const g of NAV_GROUPS) {
-      for (const e of g.entries) {
-        if (e.anchor) expect(document.getElementById(e.anchor)).not.toBeNull();
-        expect(translations.fr.landing.nav[e.id]).toBeTruthy();
-        expect(translations.fr.landing.nav.menu[e.id].length).toBeLessThanOrEqual(48);
-        expect(nav.menu[e.id].length).toBeLessThanOrEqual(48);
-      }
+  it("has an anchor target on the home for every anchor", () => {
+    const { container } = renderLanding("fr", <PublicHome />);
+    for (const e of NAV_ENTRIES) {
+      if ("anchor" in e) expect(container.querySelector(`#${e.anchor}`)).not.toBeNull();
     }
   });
 });
@@ -190,14 +148,12 @@ describe("the language switch", () => {
   });
 });
 
-describe("the footer", () => {
-  it("repeats the bar's groups as columns — Product, Platforms, Docs — with every entry of the bar", () => {
-    renderLanding("en", <ProductLanding />, CLOSED);
-    const footer = screen.getByRole("contentinfo");
-    const titles = NAV_GROUPS.map((g) => nav[g.id]).concat(nav.docs);
-    for (const title of titles) expect(within(footer).getByText(title)).toBeInTheDocument();
-    const hrefs = [...footer.querySelectorAll("a")].map((a) => a.getAttribute("href"));
-    for (const g of NAV_GROUPS) for (const e of g.entries) expect(hrefs).toContain(e.anchor ? `/#${e.anchor}` : e.path);
-    expect(hrefs).toEqual(expect.arrayContaining(["/docs", "/docs/api", "/docs/cli"]));
+describe("the dev pages' footer", () => {
+  it("repeats the bar's entries, the Mac app and the documentation", () => {
+    renderLanding("en", <LandingFooter />);
+    const hrefs = [...screen.getByRole("contentinfo").querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(
+      expect.arrayContaining(["/#studios", "/catalogue", "/desktop", "/docs", "/docs/api", "/docs/cli"]),
+    );
   });
 });

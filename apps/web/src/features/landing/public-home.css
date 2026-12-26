@@ -1,0 +1,94 @@
+/*
+ * The public home and the packs page (krizaka-internal#3339): the measures of the approved boards given to the blocks of
+ * @krizaka/ui through their own variables. No colour here: the tokens carry both themes.
+ */
+.public-home {
+  --kz-page-max: 80rem;
+}
+.public-home .kz-section,
+.public-home-results {
+  --kz-section-space: clamp(2.5rem, 5.5vw, 4.5rem);
+}
+/* The first screen ends with the same air as a section, and the last section leaves twice that before the footer. */
+.public-home-results {
+  padding-bottom: var(--kz-section-space);
+}
+.public-home .kz-section:last-child > .kz-frame {
+  padding-bottom: calc(2 * var(--kz-section-space));
+}
+.public-home .kz-heading {
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 4.4vw, 3.5rem);
+}
+.public-home .kz-heading-title {
+  max-width: 28ch;
+  font-size: clamp(1.875rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.public-home .kz-heading-lead,
+.public-home-lead,
+.public-packs-hero .kz-hero-lead {
+  font-size: clamp(1.125rem, 1.6vw, 1.25rem);
+  line-height: 1.5;
+}
+.public-home .kz-section:last-child .kz-heading-title {
+  max-width: 20ch;
+}
+/* Two sections side by side take a smaller title, and each lead follows its own title. */
+.public-home-pair .kz-heading-title {
+  font-size: clamp(1.875rem, 3.2vw, 2.5rem);
+}
+/* What was given, and the sections that are only their sentences. */
+.public-home-given {
+  font-size: clamp(1.125rem, 1.7vw, 1.375rem);
+  line-height: 1.35;
+}
+.public-home-lines {
+  font-size: clamp(1.25rem, 2.1vw, 1.5rem);
+  line-height: 1.4;
+}
+/* The bar is in the flow here, not over the hero. */
+.public-home-hero {
+  --kz-hero-top: clamp(2.5rem, 5vw, 4rem);
+  --kz-hero-bottom: 0px;
+}
+.public-home-hero .kz-hero-title {
+  margin-top: 0;
+  font-size: clamp(2.375rem, 4.2vw, 3.75rem);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.06;
+}
+/* The packs page: its title at the top, the three steps in the wider column beside it. */
+.public-packs-hero .kz-hero-title {
+  font-size: clamp(1.875rem, 4vw, 3rem);
+}
+.public-packs-hero .kz-hero-lead {
+  max-width: 30rem;
+}
+@media (min-width: 75rem) {
+  .public-packs-hero > .kz-frame {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: start;
+    column-gap: 5rem;
+  }
+}
+/* The list of results stands to the right of the picture: its line and its light are on the picture's side. */
+.public-home-picks[role="tablist"] {
+  border-right-width: 0;
+  border-left: 1px solid var(--kz-border-default);
+}
+.public-home-picks[role="tablist"]::before {
+  right: auto;
+  left: -1px;
+}
+.public-home-picks [role="tab"] {
+  margin-left: 0;
+  padding-left: 1rem;
+}
+.public-home-picks [role="tab"]::after {
+  right: auto;
+  left: -1px;
+}

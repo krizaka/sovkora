@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 /**
  * A signed-in person never sees « Sign in » on a public page, not even for the instant the session is read (krizaka-ui#827):
  * the proxy keeps a readable hint next to the next-auth cookie and the bar reserves the account's own place meanwhile.
- * `/` needs no redirect here: it already renders the dashboard from the same cookie (src/app/page.tsx).
+ * `/` needs no redirect here: the proxy already serves the dashboard there from the same cookie (src/proxy.ts).
  */
 const SIGN_IN = 'header a[href="/login"], nav a[href="/login"]';
 

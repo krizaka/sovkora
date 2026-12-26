@@ -10,16 +10,8 @@
       "blocked": "The recording shows « 200 credits per run » in English, while nothing is for sale: to record again on the current app without credits (krizaka-internal#7446).",
       "uses": [
         {
-          "page": "home",
-          "role": "hero"
-        },
-        {
           "page": "docs",
           "role": "lead"
-        },
-        {
-          "page": "home",
-          "role": "scene"
         }
       ]
     },
@@ -29,16 +21,7 @@
       "owner": "sovkora",
       "location": "sites/sovkora/mobile/jobs",
       "reason": "Every result is kept: the jobs of the last days, by kind, each with its state.",
-      "uses": [
-        {
-          "page": "home",
-          "role": "records"
-        },
-        {
-          "page": "home",
-          "role": "scene"
-        }
-      ]
+      "uses": []
     },
     {
       "id": "take",
@@ -79,6 +62,128 @@
       "location": "sites/sovkora/mobile/ask",
       "blocked": "The chat's placeholder says the retired code name: to record again on the current app.",
       "uses": []
+    }
+  ],
+  "$picturesComment": "The results and captures the public home shows, by ROLE like the recordings above. `location` is the file on the CDN; with `loop`, the name shared by its .mp4, .webm and -poster.webp; with `looks`, the name shared by its -light.jpg and -dark.jpg. A picture whose file is not in src/core/media/media.generated.json is not shown, and neither is the result or the section that needs it. Read by src/core/clips/pictures.ts. Boards of round 2 approved by the founder on 2026-12-24 (krizaka-internal#3339).",
+  "pictures": [
+    {
+      "id": "cable-car",
+      "origin": "generated",
+      "owner": "sovkora",
+      "location": "sites/sovkora/video/grenoble",
+      "loop": true,
+      "reason": "A shot and its music, made by the video Studio.",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "hero"
+        },
+        {
+          "page": "home",
+          "role": "result"
+        }
+      ]
+    },
+    {
+      "id": "mini-ironing",
+      "origin": "generated",
+      "owner": "sovkora",
+      "location": "sites/sovkora/gallery/mini-ironing.webp",
+      "reason": "An image made by the Miniature Studio.",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "hero"
+        }
+      ]
+    },
+    {
+      "id": "still-table",
+      "origin": "generated",
+      "owner": "sovkora",
+      "location": "sites/sovkora/gallery/still-table.webp",
+      "reason": "An image made by the Still life Studio.",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "hero"
+        }
+      ]
+    },
+    {
+      "id": "mini-skating",
+      "origin": "generated",
+      "owner": "sovkora",
+      "location": "sites/sovkora/gallery/mini-skating.webp",
+      "reason": "An image made by the Miniature Studio from the sentence shown beside it.",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "result"
+        }
+      ]
+    },
+    {
+      "id": "lamp",
+      "origin": "generated",
+      "owner": "sovkora",
+      "location": "sites/sovkora/gallery/lamp.jpg",
+      "reason": "An image made in 8.0 s from the sentence typed in the app, as its capture shows.",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "result"
+        }
+      ]
+    },
+    {
+      "id": "duck-keyframe",
+      "origin": "generated",
+      "owner": "sovkora",
+      "location": "sites/sovkora/films/keyframe-5.webp",
+      "reason": "The key frame given to the video Studio.",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "result"
+        }
+      ]
+    },
+    {
+      "id": "duck-shot",
+      "origin": "generated",
+      "owner": "sovkora",
+      "location": "sites/sovkora/films/shot-duck",
+      "loop": true,
+      "reason": "The shot made from that key frame.",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "result"
+        }
+      ]
+    },
+    {
+      "id": "phone-result",
+      "origin": "test",
+      "owner": "sovkora",
+      "location": "sites/sovkora/mobile/studio-result",
+      "looks": true,
+      "reason": "A real capture of the phone app, cut under the result.",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "phone"
+        }
+      ]
     }
   ]
 }

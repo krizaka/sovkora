@@ -2,8 +2,7 @@ import retired from "@/../content/retired-claims.json";
 import { FEATURE_LIST, SITE_DESCRIPTION, SITE_DESCRIPTION_FR, SITE_TITLE, SITE_TITLE_FR } from "@/app/_seo/seo";
 import { MEDIA_REGISTRY } from "@/core/clips/media-registry";
 import { translations } from "@/core/context/translations";
-import { productPageWords } from "@/core/context/translations.productPage";
-import { productScenes } from "@/features/landing/utils/product-page";
+import { sectionPictures } from "@/core/clips/pictures";
 
 const LOCALES = ["fr", "en"] as const;
 
@@ -20,19 +19,18 @@ describe("the public home says only what is true today (krizaka-internal#7446)",
     ).toEqual([]);
   });
 
-  it.each(LOCALES)("says neither in the %s words of the public product page", (locale) => {
-    expect(claimsIn(JSON.stringify(productPageWords(locale)))).toEqual([]);
+  it.each(LOCALES)("says neither in the %s words of the public home and of the packs page", (locale) => {
+    expect(claimsIn(JSON.stringify(translations[locale].publicHome))).toEqual([]);
   });
 
-  it.each(LOCALES)("says neither in the %s words of the dev home, the run records' captions included", (locale) => {
+  it.each(LOCALES)("says neither in the %s words the public pages share", (locale) => {
     expect(claimsIn(JSON.stringify(translations[locale].landing))).toEqual([]);
   });
 
-  it("shows no scene whose recording shows credits: the studio run is blocked until it is recorded again", () => {
+  it("shows no recording that shows credits: the studio run stays blocked until it is recorded again", () => {
     const studioRun = MEDIA_REGISTRY.media.find((m) => m.id === "phone-studio");
     expect(studioRun?.blocked).toMatch(/credits/);
-    for (const locale of LOCALES) {
-      expect(productScenes(locale, "dark", productPageWords(locale).scenes).map((s) => s.id)).toEqual(["phone-jobs"]);
-    }
+    const shown = ["hero", "result", "phone"].flatMap((role) => sectionPictures("home", role));
+    expect(shown.filter((p) => p.src.includes("phone-studio"))).toEqual([]);
   });
 });

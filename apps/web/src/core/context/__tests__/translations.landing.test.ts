@@ -18,9 +18,4 @@ describe("landing words: one tree, two languages", () => {
     expect(landing.en.footer.license).toBe(`Licence: ${LICENCE_ID}`);
     expect(landing.fr.footer.license).toBe(`Licence ${LICENCE_ID}`);
   });
-
-  it("calls the source link by what it is in both languages", () => {
-    expect(landing.en.nav.openSource).toBe("Source code");
-    expect(landing.fr.nav.openSource).toBe("Code source");
-  });
 });

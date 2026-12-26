@@ -9,20 +9,12 @@ import { BarActions } from "@/features/landing/components/BarActions";
 import { useLanguageSwitch } from "@/components/LocaleSwitch";
 import { useBrand } from "@/core/context/BrandContext";
 import { useTranslation } from "@/core/context/LocaleContext";
-import { NAV_DOCS, NAV_GROUPS, NAV_PAGES, entryHref, navActive } from "@/features/landing/utils/site-nav";
-
-export { navActive } from "@/features/landing/utils/site-nav";
-
-const REPO_URL = "https://github.com/krizaka/sovkora/tree/main/apps/web";
+import { NAV_ENTRIES, entryHref, navActive } from "@/features/landing/utils/site-nav";
 
 /**
- * The bar of the public pages — the family's, the one of Yomizaka and the other products (`site-nav.ts`,
- * docs/ux/information-architecture.md of the workspace): a floating bar. Left: the Sovkora mark and name (home). Then
- * Product ▾ (what it does · Download) · Docs · Pricing · Open source — one lit at a time, the page's own group (a group of
- * three or fewer entries will be inline once Krizaka UI's breakpoint-aware menu ships). Right: the repository, the
- * theme, the language, and the one action — using the app (BarActions). The version is in the footer, not here.
- * Below md: one panel with the same groups in the same order. `onHome` is false off the home page, where the anchors
- * lead back to its sections.
+ * The bar of the public pages (`site-nav.ts`): the mark and the name lead home, then the Studios and the packs; on the right the
+ * theme, the language and, on the dev app only, the way into it (BarActions). A phone keeps the theme and the language in the bar
+ * and the links in its panel. `onHome` is false off the home page, where the anchor leads back to its section.
  */
 export function LandingNav({ onHome = true }: Readonly<{ onHome?: boolean }>) {
   const { t } = useTranslation();
@@ -30,17 +22,11 @@ export function LandingNav({ onHome = true }: Readonly<{ onHome?: boolean }>) {
   const language = useLanguageSwitch(n.langLabel);
   const brand = useBrand();
   const active = navActive(usePathname());
-  const groups = NAV_GROUPS.map((g) => ({
-    id: g.id,
-    label: n[g.id],
-    entries: g.entries.map((e) => ({
-      id: e.id,
-      Icon: e.Icon,
-      href: entryHref(e, onHome),
-      label: n[e.id],
-      description: n.menu[e.id],
-      active: active.entry === e.id,
-    })),
+  const entries = NAV_ENTRIES.map((e) => ({
+    id: e.id,
+    href: entryHref(e, onHome),
+    label: n[e.id],
+    active: active === e.id,
   }));
   // A switch, not an object keyed by the modes: the UI ratchet counts a key named like the Tailwind variant.
   const themeLabel = (mode: "dark" | "light" | "system") => {
@@ -56,7 +42,7 @@ export function LandingNav({ onHome = true }: Readonly<{ onHome?: boolean }>) {
 
   return (
     <div className="pointer-events-none sticky top-0 z-40 px-3 pt-3">
-      <NavBar.Root label={brand} className="pointer-events-auto mx-auto max-w-(--kz-page-max,72rem)">
+      <NavBar.Root label={brand} className="pointer-events-auto mx-auto max-w-[calc(var(--kz-page-max,72rem)+2.5rem)]">
         <NavBar.Brand asChild>
           <Link href="/" aria-label={n.home}>
             <SovkoraLogo size={26} />
@@ -65,44 +51,16 @@ export function LandingNav({ onHome = true }: Readonly<{ onHome?: boolean }>) {
         </NavBar.Brand>
 
         <NavBar.Items>
-          {groups.map((g) => (
-            <NavBar.Menu key={g.id} value={g.id} label={g.label} active={active.top === g.id}>
-              {g.entries.map((e) => (
-                <NavBar.MenuLink
-                  key={e.id}
-                  asChild
-                  title={e.label}
-                  description={e.description}
-                  icon={<e.Icon size={18} />}
-                  active={e.active}
-                >
-                  <Link href={e.href} />
-                </NavBar.MenuLink>
-              ))}
-            </NavBar.Menu>
-          ))}
-          <NavBar.Link asChild active={active.top === "docs"}>
-            <Link href={NAV_DOCS.path}>{n.docs}</Link>
-          </NavBar.Link>
-          {NAV_PAGES.map((p) => (
-            <NavBar.Link key={p.id} asChild active={active.top === p.id}>
-              <Link href={p.path}>{n[p.id]}</Link>
+          {entries.map((e) => (
+            <NavBar.Link key={e.id} asChild active={e.active}>
+              <Link href={e.href}>{e.label}</Link>
             </NavBar.Link>
           ))}
         </NavBar.Items>
 
         <NavBar.Actions className="gap-1">
-          <NavBar.Repo
-            href={REPO_URL}
-            label={n.repo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden lg:inline-flex"
-          />
-          <ThemeToggle variant="ghost" className="hidden md:inline-flex" label={themeLabel} />
-          <span className="hidden md:inline-flex">
-            <NavBar.Language {...language} />
-          </span>
+          <ThemeToggle variant="ghost" label={themeLabel} />
+          <NavBar.Language {...language} />
           <BarActions placement="bar" />
 
           <NavBar.Mobile
@@ -110,28 +68,11 @@ export function LandingNav({ onHome = true }: Readonly<{ onHome?: boolean }>) {
             closeLabel={n.closeMenu}
             className="max-h-[calc(100dvh-6rem)] gap-1 overflow-y-auto overscroll-contain p-3"
           >
-            {groups.map((g) => (
-              <NavBar.MobileGroup key={g.id} label={g.label}>
-                {g.entries.map((e) => (
-                  <NavBar.MobileLink key={e.id} asChild active={e.active}>
-                    <Link href={e.href}>{e.label}</Link>
-                  </NavBar.MobileLink>
-                ))}
-              </NavBar.MobileGroup>
-            ))}
-            <span aria-hidden className="my-1 h-px bg-border-subtle" />
-            <NavBar.MobileLink asChild active={active.top === "docs"}>
-              <Link href={NAV_DOCS.path}>{n.docs}</Link>
-            </NavBar.MobileLink>
-            {NAV_PAGES.map((p) => (
-              <NavBar.MobileLink key={p.id} asChild active={active.top === p.id}>
-                <Link href={p.path}>{n[p.id]}</Link>
+            {entries.map((e) => (
+              <NavBar.MobileLink key={e.id} asChild active={e.active}>
+                <Link href={e.href}>{e.label}</Link>
               </NavBar.MobileLink>
             ))}
-            <NavBar.MobilePreferences label={n.preferences}>
-              <ThemeToggle variant="ghost" label={themeLabel} />
-              <NavBar.Language {...language} />
-            </NavBar.MobilePreferences>
             <BarActions placement="panel" />
           </NavBar.Mobile>
         </NavBar.Actions>
