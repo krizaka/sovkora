@@ -23,6 +23,14 @@ describe("ThinkingPipeline — waiting for an answer (krizaka-internal#8355)", (
     expect(container.innerHTML).not.toContain("animate-bounce");
   });
 
+  it("the dots keep the product's colour: the token the library paints them with is the accent here", () => {
+    render(pipeline([], null));
+    const indicator = screen.getByRole("status");
+    expect(indicator).toHaveClass("[--kz-text-secondary:var(--kz-accent)]");
+    // The dots still read that token (bg-fg-secondary is var(--kz-text-secondary) in @krizaka/tailwind).
+    expect(indicator.querySelectorAll(".bg-fg-secondary")).toHaveLength(3);
+  });
+
   it("a stage change arrives as a new element, with the library's motion", () => {
     const { container, rerender } = render(pipeline([]));
     const first = container.querySelector("[data-kz-arrive]");

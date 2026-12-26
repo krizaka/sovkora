@@ -78,7 +78,8 @@ export const ThinkingPipeline: React.FC<Props> = ({ t, chatPipeline, completedSt
           </div>
         </section>
       ) : (
-        <TypingIndicator label={t.chat.typing} />
+        // The library's dots wear the secondary text colour and take no colour prop: here that token is the accent.
+        <TypingIndicator label={t.chat.typing} className="[--kz-text-secondary:var(--kz-accent)]" />
       )}
     </div>
   );
