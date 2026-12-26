@@ -15,7 +15,7 @@ const SCREEN = { width: 600, height: 842 };
 function PhoneCapture({ capture, alt }: Readonly<{ capture: ShownPicture; alt: string }>) {
   // Above the frame's own drawn island: the capture shows the real one.
   const over = "relative z-10 h-full w-full object-cover object-top";
-  const still = { alt, ...SCREEN, unoptimized: true, loading: "lazy" } as const;
+  const still = { ...SCREEN, unoptimized: true, loading: "lazy" } as const;
   return (
     <div className="flex items-end justify-center overflow-hidden rounded-lg bg-surface-2 px-6 pt-6 sm:px-10 sm:pt-10">
       <DeviceFrame
@@ -23,8 +23,8 @@ function PhoneCapture({ capture, alt }: Readonly<{ capture: ShownPicture; alt: s
         ratio={SCREEN.width / SCREEN.height}
         className="rounded-b-none border-b-0 pb-0 shadow-none"
       >
-        <Image {...still} src={capture.src} className={cn(over, "dark:hidden")} />
-        {capture.dark && <Image {...still} src={capture.dark} className={cn(over, "hidden dark:block")} />}
+        <Image {...still} alt={alt} src={capture.src} className={cn(over, "dark:hidden")} />
+        {capture.dark && <Image {...still} alt={alt} src={capture.dark} className={cn(over, "hidden dark:block")} />}
       </DeviceFrame>
     </div>
   );
@@ -42,9 +42,12 @@ function Device({ words }: Readonly<{ words: { title: string; lines: readonly st
 }
 
 /** The phone app and the Mac app. Without a real capture of the phone the section is not drawn; the Mac has words only. */
-export function Everywhere({ capture = sectionPictures("home", "phone")[0] }: Readonly<{ capture?: ShownPicture }>) {
+export function Everywhere({
+  captures = sectionPictures("home", "phone"),
+}: Readonly<{ captures?: readonly ShownPicture[] }>) {
   const { t } = useTranslation();
   const { everywhere, alt } = t.publicHome;
+  const [capture] = captures;
   if (!capture) {
     return null;
   }

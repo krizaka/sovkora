@@ -81,6 +81,13 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
   it("has three real results on the first screen today, each published", () => {
     expect(sectionPictures("home", "hero").map((p) => p.id)).toEqual(["cable-car", "mini-ironing", "still-table"]);
   });
+
+  it("has every result of the showcase and the phone's capture in both themes today, each published", () => {
+    expect(shownResults().map((r) => r.id)).toEqual(["miniature", "image", "video", "shot"]);
+    const [phone] = sectionPictures("home", "phone");
+    expect(phone.src).toContain("studio-result-light.");
+    expect(phone.dark).toContain("studio-result-dark.");
+  });
 });
 
 describe("the packs of the public site (krizaka-internal#3339)", () => {

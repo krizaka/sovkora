@@ -46,7 +46,7 @@ describe("the public home (krizaka-internal#3339)", () => {
 
   it("draws every section at once, none waiting for a scroll", () => {
     const { container } = show(<PublicHome />);
-    for (const id of ["studios", "at-work", "limits", "contact"]) {
+    for (const id of ["studios", "apps", "at-work", "limits", "contact"]) {
       expect(container.querySelector(`#${id}`)).toBeInTheDocument();
     }
     expect(container.querySelector("[data-reveal]")).toBeNull();
@@ -65,7 +65,7 @@ describe("the public home (krizaka-internal#3339)", () => {
   it("draws neither the showcase nor the apps without a real result (no placeholder)", () => {
     const { container, rerender } = show(<StudioResults results={[]} />);
     expect(container.querySelector("section")).toBeNull();
-    rerender(<Everywhere capture={undefined} />);
+    rerender(<Everywhere captures={[]} />);
     expect(container.querySelector("section")).toBeNull();
   });
 

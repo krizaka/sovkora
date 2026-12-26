@@ -287,7 +287,7 @@ export function checkMediaPaths(dir) {
 }
 
 /** What the public home must hold in its HTML, before any script runs (krizaka-internal#3339): its sections, by their id. */
-export const HOME_SECTIONS = ["studios", "at-work", "limits", "contact"];
+export const HOME_SECTIONS = ["studios", "apps", "at-work", "limits", "contact"];
 /** What its HTML must not carry anywhere, its inline payload included: a link to the code, an e-mail address, the retired name. */
 const NOT_ON_THE_HOME = ["github.com", "mailto:", OLD_MEDIA_NAME];
 /** What its markup must not carry: a block that waits for a script to appear. */

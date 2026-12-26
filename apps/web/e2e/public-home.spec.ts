@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
  * visible with JavaScript off, a page is complete as stills under reduced motion, and axe finds nothing in either theme.
  */
 const AXE = readFileSync(createRequire(__filename).resolve("axe-core/axe.min.js"), "utf8");
-const SECTIONS = ["#studios", "#at-work", "#limits", "#contact"];
+const SECTIONS = ["#studios", "#apps", "#at-work", "#limits", "#contact"];
 const PAGES = ["/", "/catalogue"];
 const PHONE = { width: 390, height: 844 };
 
