@@ -396,6 +396,9 @@ export interface TranslationDictionary {
     creating: string;
     loading: string;
     emptyTitle: string;
+    notLoaded: string;
+    loadError: string;
+    retry: string;
     nameLabel: string;
     createError: string;
     limitReached: string;
@@ -405,6 +408,7 @@ export interface TranslationDictionary {
     neverUsed: string;
     active: string;
     revoke: string;
+    revokeError: string;
     revealTitle: string;
     revealDesc: string;
     tokenLabel: string;

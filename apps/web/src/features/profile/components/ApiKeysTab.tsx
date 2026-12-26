@@ -2,10 +2,13 @@
 
 import { format, parseISO } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
+import { Alert } from "@krizaka/ui/alert";
+import { Button } from "@krizaka/ui/button";
 import { ApiKeysSection, type ApiKeyRow, type ApiKeysSectionLabels } from "@krizaka/ui/account-settings";
+import { fill } from "@/core/context/fill";
 import { useTranslation } from "@/core/context/LocaleContext";
 import type { TranslationDictionary } from "@/core/context/translations.types";
-import { MAX_API_KEYS, useApiKeys, type ApiKeyInfo, type CreateFailure } from "@/features/profile/hooks/useApiKeys";
+import { MAX_API_KEYS, useApiKeys, type ApiKeyInfo } from "@/features/profile/hooks/useApiKeys";
 import { useSettingsHeaders } from "@/features/profile/hooks/useSettingsHeaders";
 
 /** A Sovkora key never expires and is never rotated, and the API lists no revoked one: every listed key is active. */
@@ -21,19 +24,29 @@ const toRow = ({ id, name, keyPrefix, createdAt, lastUsedAt }: ApiKeyInfo): ApiK
   status: "active",
 });
 
-function sectionLabels(
-  t: TranslationDictionary["apiKeys"],
-  isLoading: boolean,
-  failure: CreateFailure,
-): ApiKeysSectionLabels {
+type ApiKeysWords = TranslationDictionary["apiKeys"];
+type ApiKeysState = ReturnType<typeof useApiKeys>;
+
+/** What the section says in place of the list: it says that there is no key only when the API answered so. */
+function emptyWords(t: ApiKeysWords, { isLoading, isUnread }: Pick<ApiKeysState, "isLoading" | "isUnread">): string {
+  if (isUnread) return t.notLoaded;
+  return isLoading ? t.loading : t.emptyTitle;
+}
+
+const createFailedWords = (t: ApiKeysWords): Record<NonNullable<ApiKeysState["failure"]>, string> => ({
+  limit: t.limitReached,
+  generic: t.createError,
+});
+
+function sectionLabels(t: ApiKeysWords, state: ApiKeysState): ApiKeysSectionLabels {
   return {
     title: t.title,
     description: t.subtitle,
-    empty: isLoading ? t.loading : t.emptyTitle,
+    empty: emptyWords(t, state),
     nameLabel: t.nameLabel,
     create: t.create,
     creating: t.creating,
-    createFailed: failure === "limit" ? t.limitReached : t.createError,
+    createFailed: state.failure ? createFailedWords(t)[state.failure] : "",
     tokenTitle: t.revealTitle,
     tokenHelp: t.revealDesc,
     tokenLabel: t.tokenLabel,
@@ -51,23 +64,41 @@ function sectionLabels(
   };
 }
 
+/** What went wrong, said where a screen reader hears it: a list that could not be read, a key that is still alive. */
+function Problem({ t, state }: Readonly<{ t: ApiKeysWords; state: ApiKeysState }>) {
+  if (state.isUnread) {
+    const retry = (
+      <Button size="sm" variant="secondary" loading={state.isReloading} onClick={state.reload}>
+        {t.retry}
+      </Button>
+    );
+    return (
+      <Alert tone="danger" action={retry}>
+        {t.loadError}
+      </Alert>
+    );
+  }
+  return state.unrevoked ? <Alert tone="danger">{fill(t.revokeError, { name: state.unrevoked.name })}</Alert> : null;
+}
+
 /** API keys section — the user's personal access tokens, drawn by the shared section. */
 export function ApiKeysTab() {
   const { t, locale } = useTranslation();
-  const { isLoading, keys, failure, create, remove } = useApiKeys(useSettingsHeaders());
+  const state = useApiKeys(useSettingsHeaders());
 
   return (
     <div className="flex flex-col gap-3">
+      <Problem t={t.apiKeys} state={state} />
       <ApiKeysSection
-        keys={keys.map(toRow)}
-        labels={sectionLabels(t.apiKeys, isLoading, failure)}
+        keys={state.keys.map(toRow)}
+        labels={sectionLabels(t.apiKeys, state)}
         formatDate={(iso) => format(parseISO(iso), "PP", { locale: locale === "fr" ? fr : enUS })}
-        onCreate={create}
-        onRevoke={(id) => void remove(id)}
+        onCreate={state.create}
+        onRevoke={(id) => void state.remove(id)}
       />
-      {keys.length > 0 && (
+      {state.keys.length > 0 && (
         <p className="text-xs text-fg-muted">
-          {keys.length} / {MAX_API_KEYS} {t.apiKeys.limitCaption}
+          {state.keys.length} / {MAX_API_KEYS} {t.apiKeys.limitCaption}
         </p>
       )}
     </div>
