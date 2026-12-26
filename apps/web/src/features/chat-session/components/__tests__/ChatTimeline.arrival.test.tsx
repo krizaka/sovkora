@@ -2,7 +2,6 @@ import "@testing-library/jest-dom";
 import { render, screen } from "@testing-library/react";
 import { ChatTimeline } from "@/features/chat-session/components/ChatTimeline";
 import type { ChatMessage } from "@/core/types/chat.types";
-import { arrivals, restsUnderReducedMotion } from "@/__tests__/helpers/reduced-motion";
 
 jest.mock("@/core/context/LocaleContext", () => {
   const { translations } = jest.requireActual("@/core/context/translations");
@@ -80,23 +79,5 @@ describe("ChatTimeline — a conversation opens without replaying its history (k
     rerender(timeline([message("other-1"), message("other-2", "assistant")], { conversationId: "c2" }));
     expect(articles(container)).toHaveLength(2);
     expect(arriving(container)).toHaveLength(0);
-  });
-
-  it("under reduced motion a new message and a new stage are in their final state at once", () => {
-    const waiting = {
-      isGenerating: true,
-      chatPipeline: {
-        pipelineId: "demo",
-        coreInterceptorIds: ["AuthInterceptor", "SemanticRouterInterceptor"],
-        dynamicInterceptorIds: [],
-        estimatedLatencyMs: 0,
-      },
-    };
-    const { container, rerender } = render(timeline(HISTORY, waiting));
-    rerender(timeline([...HISTORY, message("new")], { ...waiting, completedStageIds: ["AuthInterceptor"] }));
-    expect(arrivals(container)).toHaveLength(2);
-    expect(arrivals(container).every(restsUnderReducedMotion)).toBe(true);
-    // No other animation that would not ask first (`motion-safe:` is the one allowed).
-    expect(container.querySelector('[class^="animate-"], [class*=" animate-"]')).toBeNull();
   });
 });

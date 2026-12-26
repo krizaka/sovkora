@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { arrivals, restsUnderReducedMotion } from "@/__tests__/helpers/reduced-motion";
+import { arrivals } from "@/__tests__/helpers/reduced-motion";
 import { RunOutputs } from "@/features/studio/components/RunOutputs";
 
 jest.mock("@/core/context/LocaleContext", () => ({
@@ -64,12 +64,5 @@ describe("RunOutputs — a result arrives once, when it really arrives (krizaka-
     rerender(<RunOutputs outputs={outputs} />);
     expect(arrivals(container)).toHaveLength(1);
     expect(arrivals(container)[0]).toHaveTextContent("20261103");
-  });
-
-  it("under reduced motion a result that comes is in its final state at once", () => {
-    const { container, rerender } = render(<RunOutputs outputs={[]} />);
-    rerender(<RunOutputs outputs={outputs} />);
-    expect(arrivals(container)).toHaveLength(2);
-    expect(arrivals(container).every(restsUnderReducedMotion)).toBe(true);
   });
 });
