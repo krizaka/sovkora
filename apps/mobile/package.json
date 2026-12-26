@@ -58,7 +58,7 @@
     "react-native-svg": "15.15.4"
   },
   "devDependencies": {
-    "@krizaka/config": "^0.29.3",
+    "@krizaka/config": "^0.30.0",
     "@krizaka/org": "^1.14.1",
     "@react-native/jest-preset": "0.86.3",
     "@testing-library/react-native": "^14.1.0",
