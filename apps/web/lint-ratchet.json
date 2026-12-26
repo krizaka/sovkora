@@ -14,8 +14,8 @@
     "routeStateSelection": 0,
     "cognitiveComplexity": 7,
     "sonar": 28,
-    "codeRules": 806,
-    "code/curly": 718,
+    "codeRules": 785,
+    "code/curly": 699,
     "code/max-depth": 69,
     "sonarjs/no-nested-template-literals": 5,
     "sonarjs/super-linear-regex": 3,
@@ -23,8 +23,8 @@
     "sonarjs/no-nested-conditional": 2,
     "sonarjs/no-os-command-from-path": 15,
     "sonarjs/void-use": 1,
+    "code/no-console": 17,
     "sonarjs/no-hardcoded-passwords": 1,
-    "code/no-console": 19,
     "pageTemplate": 33
   },
   "stackGlobs": [
