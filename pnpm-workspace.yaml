@@ -42,3 +42,8 @@ overrides:
   "ws@>=8.0.0 <8.23.0": "^8.23.0" # GHSA-37g9-w4hg-h9qr (high)
   "terser@>=5.0.0 <5.51.3": "^5.51.3" # GHSA-6jpm-p5cq-9q44 (medium)
   "node-forge@<1.4.4": "^1.4.4" # GHSA-w73w-hhm4-q25p (low)
+  # domutils < 4.1.0 is pulled by css-select through react-native-svg (GHSA-67qx-9g9r-35qr getFeed, GHSA-42h4-gpjh-8xhf
+  # removeSubsets, both high; Dependabot alerts 394-399). domutils 4 dropped isTag and is ESM-only, so css-select moves
+  # to 7 with it (domutils ^4, css-what ^8: also alerts 368-370). Held by apps/mobile/scripts/lockfile-floor.test.mjs.
+  "domutils@<4.1.0": "^4.1.0"
+  "css-select@<7.0.0": "^7.0.0"

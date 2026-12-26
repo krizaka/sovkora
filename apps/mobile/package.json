@@ -23,7 +23,7 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,css}\"",
     "check:code-names": "node scripts/check-code-names.mjs",
     "test:code-names": "node --test --test-timeout=120000 scripts/check-code-names.test.mjs",
-    "test:tools": "node --test --test-timeout=120000 scripts/tool-path.test.mjs scripts/frame-clips.test.mjs"
+    "test:tools": "node --test --test-timeout=120000 scripts/tool-path.test.mjs scripts/frame-clips.test.mjs scripts/lockfile-floor.test.mjs"
   },
   "dependencies": {
     "@krizaka/app-config": "^0.2.3",
@@ -59,7 +59,7 @@
   },
   "devDependencies": {
     "@krizaka/config": "^0.30.0",
-    "@krizaka/org": "^1.14.1",
+    "@krizaka/org": "^1.15.0",
     "@react-native/jest-preset": "0.86.3",
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "30.0.0",
