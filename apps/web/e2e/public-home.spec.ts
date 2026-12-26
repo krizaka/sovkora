@@ -25,8 +25,9 @@ for (const [name, viewport] of [
   ["desktop", { width: 1440, height: 900 }],
   ["phone", PHONE],
 ] as const) {
-  test(`the first screen keeps its place while the results load (${name})`, async ({ page }) => {
-    await page.setViewportSize(viewport);
+  test(`the first screen keeps its place while the results load (${name})`, async ({ browser }) => {
+    // A French browser: at an address without a language the app draws French first, then an English browser's words.
+    const page = await browser.newPage({ locale: "fr-CA", viewport });
     await page.addInitScript(() => {
       const seen = globalThis as unknown as { shifts: number };
       seen.shifts = 0;
@@ -39,6 +40,7 @@ for (const [name, viewport] of [
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.getByTestId("hero-results").getByRole("listitem")).toHaveCount(3);
     expect(await page.evaluate(() => (globalThis as unknown as { shifts: number }).shifts)).toBeLessThan(0.02);
+    await page.close();
   });
 
   for (const scheme of ["light", "dark"] as const) {
@@ -58,7 +60,8 @@ test("axe finds nothing with the phone panel open", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await page.locator("header button[aria-expanded=false]").last().click();
   await expect(page.locator("header a[href='/catalogue']").last()).toBeVisible();
-  expect(await violations(page)).toEqual([]);
+  // The panel fades in: its colours are judged once it has settled.
+  await expect.poll(() => violations(page)).toEqual([]);
 });
 
 test("under reduced motion every result is a still, none is missing", async ({ page }) => {
