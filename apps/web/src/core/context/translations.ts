@@ -6,6 +6,7 @@
 import { type Locale, type TranslationDictionary } from "./translations.types";
 import { clips } from "./translations.clips";
 import { notFound } from "./translations.notFound";
+import { apiKeyProblems } from "./translations.apiKeyProblems";
 import { routeError } from "./translations.routeError";
 import { landing } from "./translations.landing";
 import { mobile } from "./translations.mobile";
@@ -958,6 +959,7 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
     clips: clips.en,
     notFound: notFound.en,
     routeError: routeError.en,
+    apiKeyProblems: apiKeyProblems.en,
     mobile: mobile.en,
     desktop: desktop.en,
     pricing: pricing.en,
@@ -1901,6 +1903,7 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
     clips: clips.fr,
     notFound: notFound.fr,
     routeError: routeError.fr,
+    apiKeyProblems: apiKeyProblems.fr,
     mobile: mobile.fr,
     desktop: desktop.fr,
     pricing: pricing.fr,

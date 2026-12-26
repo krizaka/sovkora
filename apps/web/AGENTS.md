@@ -38,8 +38,8 @@ with a message and, where safe, a `fix:`; written for Tsx and `.ts` is parsed as
   `npm run sg:ratchet:update` (it never raises a count and records a new rule at its current count). A new rule is
   added in `@krizaka/config` with its test, and its baseline here in the same pull request. The script is identical in every
   Krizaka TypeScript repository (keep the copies identical; its unit test is `scripts/sg-ratchet.test.mjs`).
-- **Codemods**: `npm run sg:fix` applies the `fix:` of the rules (`ast-grep scan --update-all`) and adds the date-fns import;
-  behaviour is identical — run `npm run lint && npm test` after, and land the result in a small pull request.
+- **Codemods**: `npm run sg:fix` (the `krizaka-sg-fix` bin of `@krizaka/config`) applies the `fix:` of the rules and adds the
+  `@krizaka/time` import (declare that package here the first time a file needs it); behaviour is identical — run `npm run lint && npm test` after, and land the result in a small pull request.
 - A rule is never silenced to get a PR green; fix the code, or (a business parameter that is a technical fact) justify it with `// @fixed:`.
 
 ## One app, two hosts (dev.sovkora.com · admin.sovkora.com)
