@@ -1,6 +1,7 @@
 """Every base image of the Dockerfile is pinned by digest (OpenSSF Scorecard, Pinned-Dependencies)."""
 
 import re
+import tomllib
 from pathlib import Path
 
 
@@ -41,3 +42,32 @@ def test_docopt_is_the_one_package_built_from_source():
     )
     assert "--only-binary :all:" in install
     assert re.findall(r"--no-binary (\S+)", install) == ["docopt"]
+
+
+def _version(text: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in text.split("."))
+
+
+def test_transformers_is_at_or_above_its_patched_version():
+    """GHSA-p9cj-vqc4-6qf6 (krizaka-internal#7671): the GPU image never goes under 5.25.0.
+
+    The Mac's uv.lock is not held here: every mflux release caps huggingface-hub under 2.0, and
+    transformers 5.25.0 needs 2.4.
+    """
+    root = Path(__file__).parent
+    for name, pin in (
+        ("requirements-cuda.txt", r"^transformers==([\d.]+)$"),
+        ("requirements-cuda.lock", r"^transformers==([\d.]+) \\$"),
+    ):
+        found = re.search(pin, (root / name).read_text(), re.M)
+        assert found, f"transformers is not pinned in {name}"
+        assert _version(found.group(1)) >= (5, 25, 0), f"{name} pins transformers {found.group(1)}"
+
+
+def test_the_mac_lock_keeps_mflux_and_never_moves_it_backwards():
+    """A floor on another package made uv answer with mflux 0.2.1 and CI stayed green (sovkora#904)."""
+    lock = tomllib.loads(Path(__file__).with_name("uv.lock").read_text())
+    locked = [package["version"] for package in lock["package"] if package["name"] == "mflux"]
+    assert locked, "uv.lock has no mflux: the Mac's FLUX image path is gone"
+    for version in locked:
+        assert _version(version) >= (0, 24, 0), f"uv.lock moves mflux back to {version}"
