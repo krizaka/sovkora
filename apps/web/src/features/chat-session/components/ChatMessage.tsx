@@ -1,7 +1,6 @@
 import { Button } from "@krizaka/ui/button";
 import { Mascot } from "@krizaka/ui/mascots";
 import React from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import { format } from "date-fns";
 import { SentinelMini } from "@krizaka/orazaka-design-system";
@@ -14,7 +13,8 @@ import { GenUiAnswer, hasGenUi } from "./GenUiAnswer";
 
 interface Props {
   message: ChatMessageType;
-  index?: number;
+  /** The message came while the conversation was open: it arrives once. History is shown at once. */
+  arrives?: boolean;
   /** The answer is still arriving (the last assistant message while the chat streams). */
   streaming?: boolean;
 }
@@ -111,10 +111,9 @@ const ContentVideo: React.FC<{ content: string }> = ({ content }) => (
 
 const renderMarkdown = (prose: string) => <ContentText content={prose} />;
 
-export const ChatMessage: React.FC<Props> = ({ message, index = 0, streaming = false }) => {
+export const ChatMessage: React.FC<Props> = ({ message, arrives = false, streaming = false }) => {
   const isUser = message.role === "user";
   const { t } = useTranslation();
-  const reduce = useReducedMotion();
 
   const renderContent = () => {
     switch (message.kind) {
@@ -147,20 +146,13 @@ export const ChatMessage: React.FC<Props> = ({ message, index = 0, streaming = f
   };
 
   return (
-    <motion.article
+    <article
       data-testid={`chat-message-${message.role}`}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{
-        type: "spring",
-        stiffness: 360,
-        damping: 30,
-        mass: 0.7,
-        delay: Math.min(index * 0.04, 0.3),
-      }}
+      data-kz-arrival="fade"
       className={cn("flex w-full mb-4", isUser ? "justify-end" : "justify-start")}
     >
       <div
+        data-kz-arrive={arrives ? "" : undefined}
         className={cn(
           "flex min-w-0 max-w-full gap-3 items-start sm:max-w-[75%]",
           isUser ? "flex-row-reverse" : "flex-row",
@@ -202,6 +194,6 @@ export const ChatMessage: React.FC<Props> = ({ message, index = 0, streaming = f
           </span>
         </section>
       </div>
-    </motion.article>
+    </article>
   );
 };

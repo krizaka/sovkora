@@ -30,3 +30,32 @@ describe("RunOutputs — a result whose file is gone", () => {
     expect(screen.queryByRole("link", { name: /download/i })).not.toBeInTheDocument();
   });
 });
+
+describe("RunOutputs — a result arrives once, when it really arrives (krizaka-internal#8355)", () => {
+  const arriving = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("[data-kz-arrive]")];
+
+  it("a finished run opens with its results in place: nothing arrives, nothing waits for a scroll", () => {
+    const { container } = renderOutputs();
+    expect(screen.getByAltText("Your image")).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-kz-arrive], [data-reveal]")).toHaveLength(0);
+  });
+
+  it("a result that comes while the run is watched arrives, once", () => {
+    const { container, rerender } = render(<RunOutputs outputs={[]} />);
+    rerender(<RunOutputs outputs={outputs.slice(0, 1)} />);
+    expect(arriving(container)).toHaveLength(1);
+    const image = arriving(container)[0];
+
+    rerender(<RunOutputs outputs={outputs} />);
+    expect(arriving(container)).toHaveLength(2);
+    // The first one stays the same element: a new read of the run does not play it again.
+    expect(arriving(container)[0]).toBe(image);
+  });
+
+  it("a result already there when the page opened stays still while the next one arrives", () => {
+    const { container, rerender } = render(<RunOutputs outputs={outputs.slice(0, 1)} />);
+    rerender(<RunOutputs outputs={outputs} />);
+    expect(arriving(container)).toHaveLength(1);
+    expect(arriving(container)[0]).toHaveTextContent("20261103");
+  });
+});

@@ -9,6 +9,7 @@ jest.mock("@/core/context/LocaleContext", () => ({
         loadingMessages: "Loading messages...",
         noActiveConversation: "No active conversation",
         ai: "AI",
+        typing: "Typing...",
         connectionError: "Connection error",
         you: "You",
         copyMessage: "Copy",
@@ -31,6 +32,7 @@ describe("ChatTimeline", () => {
   it("shows loading state when isLoadingMessages is true", () => {
     render(
       <ChatTimeline
+        conversationId="c1"
         messages={[]}
         isLoadingMessages={true}
         isGenerating={false}
@@ -46,6 +48,7 @@ describe("ChatTimeline", () => {
   it("shows empty state when messages is empty", () => {
     render(
       <ChatTimeline
+        conversationId="c1"
         messages={[]}
         isLoadingMessages={false}
         isGenerating={false}
@@ -65,6 +68,7 @@ describe("ChatTimeline", () => {
     ];
     render(
       <ChatTimeline
+        conversationId="c1"
         messages={messages as never[]}
         isLoadingMessages={false}
         isGenerating={false}
@@ -82,6 +86,7 @@ describe("ChatTimeline", () => {
     const messages = [{ id: "1", role: "user", content: "Hello", timestamp: "2024-01-01T00:00:00Z" }];
     render(
       <ChatTimeline
+        conversationId="c1"
         messages={messages as never[]}
         isLoadingMessages={false}
         isGenerating={true}
@@ -98,6 +103,7 @@ describe("ChatTimeline", () => {
     const messages = [{ id: "1", role: "user", content: "Gen img", timestamp: "2024-01-01T00:00:00Z" }];
     render(
       <ChatTimeline
+        conversationId="c1"
         messages={messages as never[]}
         isLoadingMessages={false}
         isGenerating={false}
@@ -114,6 +120,7 @@ describe("ChatTimeline", () => {
     const messages = [{ id: "1", role: "user", content: "Speak", timestamp: "2024-01-01T00:00:00Z" }];
     render(
       <ChatTimeline
+        conversationId="c1"
         messages={messages as never[]}
         isLoadingMessages={false}
         isGenerating={false}
@@ -130,6 +137,7 @@ describe("ChatTimeline", () => {
     const messages = [{ id: "1", role: "user", content: "Test", timestamp: "2024-01-01T00:00:00Z" }];
     render(
       <ChatTimeline
+        conversationId="c1"
         messages={messages as never[]}
         isLoadingMessages={false}
         isGenerating={false}
@@ -146,6 +154,7 @@ describe("ChatTimeline", () => {
     const messages = [{ id: "1", role: "user", content: "Test", timestamp: "2024-01-01T00:00:00Z" }];
     render(
       <ChatTimeline
+        conversationId="c1"
         messages={messages as never[]}
         isLoadingMessages={false}
         isGenerating={false}

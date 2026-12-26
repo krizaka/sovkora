@@ -79,16 +79,10 @@ describe("ChatMessageBubble", () => {
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith("Hello there!");
   });
 
-  it("applies stagger animation delay based on index", () => {
-    const { container } = render(<ChatMessageBubble message={userMsg} index={3} />);
-    const article = container.querySelector("article");
-    expect(article?.style.animationDelay).toBe("150ms");
-  });
-
-  it("caps animation delay at 300ms", () => {
-    const { container } = render(<ChatMessageBubble message={userMsg} index={10} />);
-    const article = container.querySelector("article");
-    expect(article?.style.animationDelay).toBe("300ms");
+  it("is shown at once: no animation and no delay, whatever its place in the conversation", () => {
+    const { container } = render(<ChatMessageBubble message={userMsg} />);
+    expect(container.querySelector("[style], [data-kz-arrive], [data-reveal]")).toBeNull();
+    expect(container.innerHTML).not.toContain("animate-in");
   });
 
   it("aligns user messages to the right", () => {

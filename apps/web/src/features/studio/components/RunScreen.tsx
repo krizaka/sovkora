@@ -159,7 +159,7 @@ export function RunScreen({ runId }: Readonly<RunScreenProps>) {
         </Card.Body>
       </Card.Root>
 
-      <RunOutputs outputs={run.outputs} />
+      <RunOutputs key={run.id} outputs={run.outputs} />
       <RunTimeline steps={run.steps} />
     </div>
   );

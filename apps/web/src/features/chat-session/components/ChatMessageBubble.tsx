@@ -12,8 +12,6 @@ import { cn } from "@krizaka/ui/cn";
 
 interface Props {
   message: ChatMessage;
-  /** Stagger index for slide-in animation delay */
-  index?: number;
 }
 
 /**
@@ -21,9 +19,9 @@ interface Props {
  *
  * User messages align right with accent-tinted surface.
  * AI messages align left with surface-1 background.
- * Includes hover-to-copy action bar and staggered slide-in.
+ * Includes hover-to-copy action bar. Shown at once: past messages never replay an entrance.
  */
-export const ChatMessageBubble: React.FC<Props> = ({ message, index = 0 }) => {
+export const ChatMessageBubble: React.FC<Props> = ({ message }) => {
   const isUser = message.role === "user";
   const { t } = useTranslation();
   const [copied, setCopied] = React.useState(false);
@@ -39,23 +37,8 @@ export const ChatMessageBubble: React.FC<Props> = ({ message, index = 0 }) => {
   };
 
   return (
-    <article
-      className={cn("flex w-full mb-4 group/msg", isUser ? "justify-end" : "justify-start")}
-      style={{
-        animationDelay: `${Math.min(index * 50, 300)}ms`,
-        animationFillMode: "backwards",
-      }}
-    >
-      <section
-        className={cn(
-          "flex max-w-[75%] gap-3 items-start animate-in fade-in duration-300",
-          isUser ? "flex-row-reverse slide-in-from-right-3" : "flex-row slide-in-from-left-3",
-        )}
-        style={{
-          animationDelay: `${Math.min(index * 50, 300)}ms`,
-          animationFillMode: "backwards",
-        }}
-      >
+    <article className={cn("flex w-full mb-4 group/msg", isUser ? "justify-end" : "justify-start")}>
+      <section className={cn("flex max-w-[75%] gap-3 items-start", isUser ? "flex-row-reverse" : "flex-row")}>
         {/* Avatar */}
         <figure
           className={cn(
