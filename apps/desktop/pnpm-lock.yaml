@@ -58,8 +58,8 @@ importers:
         version: 4.3.5
     devDependencies:
       '@krizaka/org':
-        specifier: ^1.15.0
-        version: 1.15.0
+        specifier: ^2.0.0
+        version: 2.0.0
       '@tauri-apps/cli':
         specifier: ^2.12.6
         version: 2.12.6
@@ -396,8 +396,8 @@ packages:
     resolution: {integrity: sha512-R6BUAihIzMF7NftwAQLCKL6Le+xBmLecPEUosLfFGtSFLArX77U9K2K9VbpYg56VuyqSdK10MHXP1qBtUe64HA==}
     deprecated: Renamed to @krizaka/sovkora-shared
 
-  '@krizaka/org@1.15.0':
-    resolution: {integrity: sha512-jzXMzg6FUORI7M69wkV8eKRWjihB7WYjxhddySls7Ftv3EbO+dkbznFeK3XvjsGPdlI+xTOWUEZugy4yqgtomA==}
+  '@krizaka/org@2.0.0':
+    resolution: {integrity: sha512-6A7eWb4tYAtwWj56uhq7CT0v+QIqY9pTfAyNfOL/ZqEdlYW1piM0XBu/ASdwcGgYU/0GCkbvBx/sVY1k+0E7KQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -2986,7 +2986,7 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@krizaka/org@1.15.0': {}
+  '@krizaka/org@2.0.0': {}
 
   '@krizaka/organize@0.4.0(vitest@5.1.1(jsdom@31.0.1)(vite@8.3.8(jiti@2.7.0)))':
     optionalDependencies:
