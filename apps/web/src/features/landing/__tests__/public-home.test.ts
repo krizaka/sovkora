@@ -82,6 +82,19 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
     expect(sectionPictures("home", "hero").map((p) => p.id)).toEqual(["cable-car", "mini-ironing", "still-table"]);
   });
 
+  it.each(LOCALES)("says of both apps that they are not distributed yet, in the same words (%s)", (locale) => {
+    const { phone, mac } = translations[locale].publicHome.everywhere;
+    expect(mac.note).toBe(
+      { en: "Test build, not distributed yet.", fr: "Version d’essai, pas encore distribuée." }[locale],
+    );
+    expect(phone.note.endsWith(` ${mac.note}`)).toBe(true);
+  });
+
+  it.each(LOCALES)("says that Verikora is being built on Sovkora, never that it runs on it today (%s)", (locale) => {
+    const [line] = translations[locale].publicHome.atWork.lines.filter((l) => l.includes("Verikora"));
+    expect(line).toMatch({ en: /is being built on Sovkora/, fr: /se construit sur Sovkora/ }[locale]);
+  });
+
   it("has every result of the showcase and the phone's capture in both themes today, each published", () => {
     expect(shownResults().map((r) => r.id)).toEqual(["miniature", "image", "video", "shot"]);
     const [phone] = sectionPictures("home", "phone");

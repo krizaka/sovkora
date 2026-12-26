@@ -6,6 +6,9 @@
  */
 import { type Localised, localise, w } from "./words";
 
+/** The state of both apps, said in the same words. */
+const NOT_DISTRIBUTED = { en: "Test build, not distributed yet.", fr: "Version d’essai, pas encore distribuée." };
+
 const WORDS = {
   skip: w("Skip to content", "Aller au contenu"),
   hero: {
@@ -322,7 +325,10 @@ const WORDS = {
           "Retrouvez vos tâches : leur état, et ce qu’elles ont produit.",
         ),
       ],
-      note: w("A real capture of the app.", "Capture réelle de l’application, en anglais."),
+      note: w(
+        `A real capture of the app. ${NOT_DISTRIBUTED.en}`,
+        `Capture réelle de l’application, en anglais. ${NOT_DISTRIBUTED.fr}`,
+      ),
     },
     mac: {
       title: w("On your Mac", "Sur votre Mac"),
@@ -340,7 +346,7 @@ const WORDS = {
           "Programmez un travail sur un dossier : rien n’y est écrit sans votre accord.",
         ),
       ],
-      note: w("Test build, not distributed yet.", "Version d’essai, pas encore distribuée."),
+      note: w(NOT_DISTRIBUTED.en, NOT_DISTRIBUTED.fr),
     },
   },
   start: {
@@ -371,7 +377,10 @@ const WORDS = {
         "The images, shots and music of our film come from {brand}.",
         "Les images, les plans et la musique de notre film viennent de {brand}.",
       ),
-      w("Verikora checks leases with {brand}.", "Verikora vérifie des baux avec {brand}."),
+      w(
+        "Verikora is being built on {brand}, to read leases.",
+        "Verikora se construit sur {brand}, pour lire des baux.",
+      ),
     ],
   },
   limits: {

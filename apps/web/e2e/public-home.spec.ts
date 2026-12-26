@@ -21,6 +21,28 @@ const violations = async (page: Page) => {
   });
 };
 
+/** How many elements of a locator are whole inside the first screen. */
+const wholeOnScreen = (page: Page, selector: string) =>
+  page.locator(selector).evaluateAll(
+    (found) =>
+      found.filter((element) => {
+        const { top, bottom } = element.getBoundingClientRect();
+        return top >= 0 && bottom <= innerHeight;
+      }).length,
+  );
+
+for (const [size, viewport, results] of [
+  ["a phone", PHONE, 1],
+  ["a desktop", { width: 1440, height: 900 }, 3],
+] as const) {
+  test(`the first screen of ${size} holds one main action and ${results} of the three results`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/", { waitUntil: "networkidle" });
+    expect(await wholeOnScreen(page, "main a[href*='/contact']")).toBe(1);
+    expect(await wholeOnScreen(page, "[data-testid=hero-results] li")).toBe(results);
+  });
+}
+
 for (const [name, viewport] of [
   ["desktop", { width: 1440, height: 900 }],
   ["phone", PHONE],

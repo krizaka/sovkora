@@ -11,7 +11,7 @@ import { PacksPage } from "@/features/landing/components/home/PacksPage";
 import { PublicHome } from "@/features/landing/components/home/PublicHome";
 import { StudioResults } from "@/features/landing/components/home/StudioResults";
 import { PUBLIC_PACKS } from "@/features/landing/utils/public-packs";
-import { mockReducedMotion } from "@/features/landing/utils/reduced-motion.testkit";
+import { mockMotionAllowed, mockReducedMotion } from "@/features/landing/utils/reduced-motion.testkit";
 
 jest.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: jest.fn() }) }));
 
@@ -20,7 +20,7 @@ jest.mock("@/core/context/LocaleContext", () => ({
   useTranslation: () => ({ t: translations[mockLocale], locale: mockLocale, setLocale: jest.fn() }),
 }));
 
-beforeAll(mockReducedMotion);
+beforeEach(mockReducedMotion);
 
 const CLOSED = { login: false, signup: false, github: false, google: false };
 const show = (page: React.ReactNode, locale: Locale = "en") => {
@@ -36,11 +36,13 @@ const CONTACT = (locale: Locale) => `https://www.krizaka.com/${locale}/contact?t
 
 describe("the public home (krizaka-internal#3339)", () => {
   it.each(LOCALES)("first screen: one main action, « Contact us », and three real results (%s)", (locale) => {
-    show(<PublicHome />, locale);
+    const { container } = show(<PublicHome />, locale);
     const words = translations[locale].publicHome.hero;
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(`${words.title1} ${words.title2}`);
-    const contacts = within(screen.getByRole("main")).getAllByRole("link", { name: words.contact });
-    for (const link of contacts) expect(link).toHaveAttribute("href", CONTACT(locale));
+    const actions = [...container.querySelectorAll<HTMLElement>(".public-home-hero a")];
+    expect(actions.map((a) => a.textContent)).toEqual([words.contact, words.studios]);
+    expect(actions[0]).toHaveAttribute("href", CONTACT(locale));
+    expect(actions.map((a) => a.classList.contains("bg-accent"))).toEqual([true, false]);
     expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(3);
   });
 
@@ -71,7 +73,14 @@ describe("the public home (krizaka-internal#3339)", () => {
 
   it("stays complete as stills under reduced motion: no recording plays", () => {
     const { container } = show(<PublicHome />);
-    expect(container.querySelector("video[autoplay]")).toBeNull();
+    expect(container.querySelectorAll("video")).toHaveLength(0);
+    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(3);
+  });
+
+  it("plays the first result where motion is allowed, over its still", () => {
+    mockMotionAllowed();
+    const { container } = show(<PublicHome />);
+    expect(container.querySelectorAll("[data-testid=hero-results] video")).toHaveLength(1);
     expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(3);
   });
 
