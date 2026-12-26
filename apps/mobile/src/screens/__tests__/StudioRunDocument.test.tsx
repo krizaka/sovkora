@@ -64,7 +64,7 @@ describe("StudioRunScreen — a document is picked from the phone's files and ch
     });
     const route = { params: { installationId: null, label: "Authenticité", studioKey: "document-authenticity" } };
     await render(
-      <ThemeProvider defaultMode="dark" overrides={brands.orazaka}>
+      <ThemeProvider defaultMode="dark" overrides={brands.sovkora}>
         <AuthProvider>
           <StudioRunScreen route={route as never} navigation={{} as never} />
         </AuthProvider>

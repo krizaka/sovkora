@@ -19,7 +19,7 @@ export function Providers({ children }: Readonly<{ children: ReactNode }>) {
     <ThemeProvider defaultMode="dark">
       <SessionProvider>
         <QueryProvider>
-          <ChartsProvider locale="en-US" brand="orazaka">
+          <ChartsProvider locale="en-US" brand="sovkora">
             <MotionObserver />
             <ConsoleLocaleProvider>{children}</ConsoleLocaleProvider>
             <Toaster label="Notifications" closeLabel="Dismiss" />

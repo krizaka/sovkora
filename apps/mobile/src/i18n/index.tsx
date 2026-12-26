@@ -21,7 +21,7 @@ export type Key = MessageKey<Messages>;
 
 export const i18n = createI18n<Messages, Locale>({ en, fr }, { defaultLocale: "en" });
 
-const PREFERENCE_KEY = "orazaka.language";
+const PREFERENCE_KEY = "sovkora.language";
 
 interface LocaleState {
   readonly locale: Locale;
