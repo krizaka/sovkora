@@ -9,10 +9,10 @@ test("a colour that holds both themes is not hard-coded", () => {
   assert.equal(isHardColoured("fill: light-dark(rgb(194, 65, 12), rgb(251, 146, 60)); width: 24px"), false);
   assert.equal(isHardColoured("color:var(--kz-accent, #c2410c)"), false);
   assert.equal(isHardColoured("width: 24px"), false);
+  assert.equal(isHardColoured("color:#c2410c"), true);
 });
 
 test("a colour of one theme is hard-coded, even beside one that holds both", () => {
-  assert.equal(isHardColoured("color:#c2410c"), true);
   assert.equal(isHardColoured("background: rgba(0, 0, 0, 0.4)"), true);
   assert.equal(isHardColoured("fill:light-dark(#c2410c, #fb923c);color:#c2410c"), true);
 });
