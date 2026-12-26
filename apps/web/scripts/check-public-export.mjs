@@ -1,12 +1,12 @@
 // The export check of the public build (krizaka-internal#4625): the routes against scripts/public-routes.mjs, then the
 // shared guard of @krizaka/config (`krizaka-export-guard`, krizaka-internal#4623) for everything the pages carry.
 import { spawnSync } from "node:child_process";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { checkInternalLinks } from "./public-links.mjs";
-import { PUBLIC_LOCALES, PUBLIC_ROUTES, routeOf } from "./public-routes.mjs";
+import { PUBLIC_LOCALES, PUBLIC_ROUTES, routeOf, secondVersions } from "./public-routes.mjs";
 
 /**
  * HTML that is not a route: the static host's 404 page of each language (Next writes it twice), and the two root files of
@@ -286,6 +286,36 @@ export function checkMediaPaths(dir) {
   return problems.sort();
 }
 
+/** What the public home must hold in its HTML, before any script runs (krizaka-internal#3339): its sections, by their id. */
+export const HOME_SECTIONS = ["studios", "at-work", "limits", "contact"];
+/** What its HTML must not carry anywhere, its inline payload included: a link to the code, an e-mail address, the retired name. */
+const NOT_ON_THE_HOME = ["github.com", "mailto:", OLD_MEDIA_NAME];
+/** What its markup must not carry: a block that waits for a script to appear. */
+const HIDDEN_BLOCKS = ["data-reveal", "opacity:0"];
+
+/** The problems of the public home of each language: a section missing from its HTML, or something a visitor must not find there. */
+export function checkHome(dir) {
+  // A home that is not there is named by `checkRoutes`.
+  const built = PUBLIC_LOCALES.filter((locale) => existsSync(join(dir, locale, "index.html")));
+  return built.flatMap((locale) => {
+    const html = readFileSync(join(dir, locale, "index.html"), "utf8").toLowerCase();
+    // The layout's <noscript> rule, and the payload that repeats it, name the reveal attribute only to undo it.
+    const markup = without(without(html, "noscript"), "script");
+    const missing = HOME_SECTIONS.filter((id) => !markup.includes(`id="${id}"`)).map((id) => `missing section: ${id}`);
+    const present = [
+      ...NOT_ON_THE_HOME.filter((text) => html.includes(text)),
+      ...HIDDEN_BLOCKS.filter((text) => markup.includes(text)),
+    ];
+    return [...missing, ...present.map((text) => `not allowed: ${text}`)].map((said) => `/${locale} ${said}`);
+  });
+}
+
+/** A page without its `<tag>` blocks. */
+function without(html, tag) {
+  const [first, ...rest] = html.split(`<${tag}`);
+  return [first, ...rest.map((part) => part.slice(Math.max(part.indexOf(`</${tag}>`), 0)))].join("");
+}
+
 /** The export folder named on the command line, bounded to the app: a path that leaves it is refused, never read. */
 export function exportDirOf(arg, appDir) {
   const dir = resolve(appDir, arg ?? "out-public");
@@ -323,11 +353,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const appDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const dir = exportDirOf(process.argv[2], appDir);
   const problems = [
+    ...secondVersions(),
     ...checkRoutes(dir),
     ...checkPricingLinks(dir),
     ...checkInternalLinks(dir),
     ...checkAmounts(dir),
     ...checkRetiredClaims(dir),
+    ...checkHome(dir),
     ...checkCreditAmounts(dir),
     ...checkMediaPaths(dir),
   ];

@@ -21,6 +21,11 @@
 @import "@krizaka/ui/tailwind.css";
 @import "@krizaka/orazaka-design-system/theme.css";
 
+/* The app's own files, named: Tailwind scans the folder the build runs in, and the public export runs in a staged one that links the
+   pages only (scripts/build-public.mjs), so a utility written in src/ was missing from www.sovkora.com. */
+@source "..";
+@source "../../public-build";
+
 /* The product register's titles (ADR-006): Plus Jakarta Sans, the face layout.tsx loads with next/font/local. @krizaka/tokens names
    the family; this points the role at the loaded face (preloaded, fingerprinted), so no second download and no Google Fonts. */
 html[data-surface="product"] {

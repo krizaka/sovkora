@@ -1,0 +1,79 @@
+"use client";
+
+import { Card } from "@krizaka/ui/card";
+import { CardGrid } from "@krizaka/ui/card-grid";
+import { Page } from "@krizaka/ui/page";
+import { PageHero } from "@krizaka/ui/page-hero";
+import { useTranslation } from "@/core/context/LocaleContext";
+import { PublicFrame } from "@/features/landing/components/home/PublicFrame";
+import { PUBLIC_PACKS, type PublicPackId } from "@/features/landing/utils/public-packs";
+
+/** Choose, run, check: the three steps, numbered. */
+function Steps() {
+  const { t } = useTranslation();
+  return (
+    <ol className="m-0 w-full list-none border-b border-border-default p-0">
+      {t.publicHome.packs.page.steps.map((step, i) => (
+        <li key={step.title} className="grid grid-cols-[2.25rem_1fr] border-t border-border-default py-4">
+          <span aria-hidden className="font-display text-title-md text-fg-accent">
+            {i + 1}
+          </span>
+          <span>
+            <b className="block text-body-lg font-semibold text-fg-title">{step.title}</b>
+            <span className="text-body-md text-fg-secondary">{step.text}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** One pack: its name and one or two of its Studios. The last line is only there when a real result exists. */
+function PackCard({ id, real }: Readonly<{ id: PublicPackId; real: boolean }>) {
+  const { t } = useTranslation();
+  const { items, page } = t.publicHome.packs;
+  return (
+    <Card.Root radius="lg" className="flex h-full flex-col gap-4 p-6">
+      <h2 className="m-0 font-display text-title-md text-fg-title">{items[id].name}</h2>
+      <ul className="m-0 grid list-none gap-3 p-0">
+        {items[id].studios.map((studio) => (
+          <li key={studio.name}>
+            <b className="block text-body-md font-semibold text-fg">{studio.name}</b>
+            <span className="text-pretty text-body-sm text-fg">{studio.line}</span>
+          </li>
+        ))}
+      </ul>
+      {real && (
+        <p className="m-0 mt-auto border-t border-border-default pt-3 text-body-sm font-semibold text-fg-accent">
+          {page.real}
+        </p>
+      )}
+    </Card.Root>
+  );
+}
+
+/** The packs of the catalogue (`/catalogue`): what a pack is, how it is used, and the Studios of each. */
+export function PacksPage() {
+  const { t } = useTranslation();
+  const { page, title } = t.publicHome.packs;
+  return (
+    <PublicFrame onHome={false}>
+      <PageHero
+        backdrop="none"
+        className="public-home-hero public-packs-hero"
+        asideOn="after"
+        title={page.title}
+        lead={page.lead}
+        aside={<Steps />}
+      />
+      <Page className="pt-10 pb-20 lg:pt-14">
+        <CardGrid as="ul" aria-label={title} min={330}>
+          {PUBLIC_PACKS.map((pack) => (
+            <PackCard key={pack.id} {...pack} />
+          ))}
+        </CardGrid>
+        <p className="m-0 mt-5 text-pretty text-body-sm text-fg-secondary">{page.note}</p>
+      </Page>
+    </PublicFrame>
+  );
+}

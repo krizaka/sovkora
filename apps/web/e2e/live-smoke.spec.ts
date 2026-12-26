@@ -13,7 +13,7 @@ test("live: the home loads and every link of the bar leads to a page", async ({ 
   const hrefs = await page.$$eval("header a[href^='/']", (as) => [
     ...new Set(as.map((a) => (a.getAttribute("href") ?? "").split("#")[0])),
   ]);
-  expect(hrefs.length).toBeGreaterThan(2);
+  expect(hrefs).toContain("/catalogue");
   for (const href of hrefs.filter(Boolean)) {
     const res = await request.get(href);
     expect(res.status(), href).toBeLessThan(400);
@@ -21,8 +21,8 @@ test("live: the home loads and every link of the bar leads to a page", async ({ 
 });
 
 for (const [from, to] of [
-  ["/gallery", "/#records"],
-  ["/features/unified-engine", "/#features"],
+  ["/gallery", "/#studios"],
+  ["/features/unified-engine", "/#studios"],
   ["/models", "/docs/models"],
 ] as const) {
   test(`live: ${from} answers 308 to ${to}`, async ({ request }) => {
