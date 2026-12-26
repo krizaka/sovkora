@@ -6,6 +6,7 @@ import { formatDistanceToNow } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
 import { isTerminalRun, type Run } from "@krizaka/orazaka-shared";
 import { Badge } from "@krizaka/ui/badge";
+import { ListShift } from "@krizaka/ui/beta/list-shift";
 import { Button } from "@krizaka/ui/button";
 import { fill } from "@/core/context/fill";
 import { useTranslation } from "@/core/context/LocaleContext";
@@ -17,6 +18,8 @@ const REFRESH_MS = 5000;
 /**
  * "Your runs in progress": the person can leave a run's page and come back to it from here — the run keeps going on the
  * server. Renders nothing when nothing runs (it is a way back, not a section to fill).
+ *
+ * A run that ends between two reads fades out and the others close the gap (`ListShift`, instant under reduced motion).
  */
 export function RunsInProgress() {
   const { t, locale } = useTranslation();
@@ -48,23 +51,25 @@ export function RunsInProgress() {
       className="flex flex-col gap-2 rounded-xl border border-border-default bg-surface-1 p-4"
     >
       <h2 className="text-xs font-semibold text-fg-muted">{w.title}</h2>
-      <ul className="flex flex-col gap-2">
-        {runs.map((run) => (
-          <li key={run.id} className="flex flex-wrap items-center gap-3">
-            <Badge tone="accent" size="sm" dot>
-              {run.studioKey}
-            </Badge>
-            <span className="text-xs text-fg-muted">
-              {fill(w.since, {
-                time: formatDistanceToNow(new Date(run.startedAt), { addSuffix: true, locale: dateLocale }),
-              })}
-            </span>
-            <Button asChild variant="ghost" size="sm" className="ml-auto">
-              <Link href={`/studios/runs/${run.id}`}>{w.open}</Link>
-            </Button>
-          </li>
-        ))}
-      </ul>
+      <ListShift>
+        <ul className="flex flex-col gap-2">
+          {runs.map((run) => (
+            <li key={run.id} className="flex flex-wrap items-center gap-3">
+              <Badge tone="accent" size="sm" dot>
+                {run.studioKey}
+              </Badge>
+              <span className="text-xs text-fg-muted">
+                {fill(w.since, {
+                  time: formatDistanceToNow(new Date(run.startedAt), { addSuffix: true, locale: dateLocale }),
+                })}
+              </span>
+              <Button asChild variant="ghost" size="sm" className="ml-auto">
+                <Link href={`/studios/runs/${run.id}`}>{w.open}</Link>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </ListShift>
     </section>
   );
 }
