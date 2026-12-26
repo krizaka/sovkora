@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom";
 import { render, screen } from "@testing-library/react";
+import { arrivals } from "@/__tests__/helpers/reduced-motion";
 import { RunScreen } from "@/features/studio/components/RunScreen";
 
 jest.mock("@/core/context/LocaleContext", () => {
@@ -15,7 +16,6 @@ jest.mock("next/link", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
 }));
-jest.mock("@/features/studio/components/RunOutputs", () => ({ RunOutputs: () => null }));
 jest.mock("@/services/studio.api", () => ({ StudioApi: {} }));
 jest.mock("@/features/studio/hooks/useStudioDetail", () => ({
   useStudioDetail: () => ({ studio: { label: "Video generation" } }),
@@ -30,16 +30,19 @@ const step = (stepId: string, status: string, ordinal = 0, extra: Record<string,
   ...extra,
 });
 let steps: ReturnType<typeof step>[] = [];
+let shown: { id: string; outputs: { key: string; label: string; type: string; value: string }[] };
+beforeEach(() => {
+  shown = { id: "r1", outputs: [] };
+});
 jest.mock("@/features/studio/hooks/useStudioRun", () => ({
   useStudioRun: () => ({
     run: {
-      id: "r1",
+      ...shown,
       studioKey: "video-generation",
       status: "RUNNING",
       blueprintVersion: "1.5.0",
       startedAt: "2026-10-15T23:29:00Z",
       errorMessage: null,
-      outputs: [],
       steps,
     },
     isLoading: false,
@@ -109,5 +112,22 @@ describe("RunScreen — the text keeps its width on a phone (krizaka-internal#38
     const column = screen.getByRole("heading", { level: 1 }).parentElement;
     expect(column).toHaveClass("min-w-0", "w-full", "sm:flex-1");
     expect(column?.parentElement).toHaveClass("flex-col", "sm:flex-row");
+  });
+});
+
+describe("RunScreen — another run opens with its own results (krizaka-internal#8355)", () => {
+  const text = (key: string) => ({ key, label: key, type: "TEXT", value: `Value of ${key}` });
+
+  it("shows them at once, where a result that comes to the run on screen arrives", () => {
+    shown = { id: "r1", outputs: [text("title")] };
+    const { container, rerender } = render(<RunScreen runId="r1" />);
+    shown = { id: "r1", outputs: [text("title"), text("summary")] };
+    rerender(<RunScreen runId="r1" />);
+    expect(arrivals(container)).toHaveLength(1);
+
+    shown = { id: "r2", outputs: [text("script"), text("cover")] };
+    rerender(<RunScreen runId="r2" />);
+    expect(screen.getByText("Value of cover")).toBeInTheDocument();
+    expect(arrivals(container)).toHaveLength(0);
   });
 });

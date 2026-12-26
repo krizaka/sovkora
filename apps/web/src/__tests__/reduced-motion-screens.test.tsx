@@ -67,5 +67,10 @@ describe("prefers-reduced-motion (krizaka-internal#8355)", () => {
       expect(container.querySelector(UNGUARDED)).toBeNull();
     }
     expect(animate).not.toHaveBeenCalled();
+
+    // The last run ends: the card is gone with it.
+    fetchRuns.mockResolvedValue([]);
+    await act(() => jest.advanceTimersByTimeAsync(5000));
+    expect(runs.container.childElementCount).toBe(0);
   });
 });
