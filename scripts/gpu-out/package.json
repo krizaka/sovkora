@@ -4,6 +4,6 @@
   "type": "module",
   "description": "Mac/server side of the GPU output store: promote a validated clip to krizaka-assets, expire old pod outputs (krizaka-internal#2121). The store is @krizaka/storage's port.",
   "dependencies": {
-    "@krizaka/storage": "0.14.0"
+    "@krizaka/storage": "0.14.1"
   }
 }
