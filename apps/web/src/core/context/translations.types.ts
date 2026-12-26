@@ -8,6 +8,7 @@ import type { NotFoundDictionary } from "./translations.notFound";
 import type { ApiKeyProblemsDictionary } from "./translations.apiKeyProblems";
 import type { RouteErrorDictionary } from "./translations.routeError";
 import type { LandingDictionary } from "./translations.landing.types";
+import type { PublicHomeDictionary } from "./translations.publicHome";
 import type { InsightsDictionary } from "./translations.insights";
 import type { JobsTableDictionary } from "./translations.jobsTable.types";
 import type { WebhooksDictionary } from "./translations.webhooks.types";
@@ -902,8 +903,10 @@ export interface TranslationDictionary {
     sectionGo: string;
     sectionAccount: string;
   };
-  /** The public home page (visitors without a session). */
+  /** The words the public pages share: the bar, the footer, the closed sign-in. */
   landing: LandingDictionary;
+  /** The public home and the packs page. */
+  publicHome: PublicHomeDictionary;
   /** The demo clips: alt, caption and captions. */
   clips: ClipsDictionary;
   /** The 404 page. */

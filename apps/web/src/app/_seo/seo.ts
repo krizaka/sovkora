@@ -4,6 +4,7 @@
  * origin, the crawlers the whole family welcomes, the JSON-LD that leads back to the Krizaka Organization, and
  * llms.txt / llms-full.txt (llmstxt.org). Structure only — the product words are the landing's own messages.
  */
+import { publicHome } from "@/core/context/translations.publicHome";
 import { listPages, plainText, readDoc } from "@/features/docs/utils/docs";
 
 /** A page's words for `llms-full.txt`: its markdown, the schema blocks as their source text. */
@@ -24,23 +25,18 @@ export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 export const ORG_ID = `${KRIZAKA_URL}/#organization`;
 
 export const SITE_NAME = "Sovkora";
-/** What the search result says: the name first, then what it is (a query for « Sovkora » or « sovereign AI platform »). */
-export const SITE_TITLE = "Sovkora — sovereign AI platform, self-hosted";
-export const SITE_DESCRIPTION =
-  "Sovkora by Krizaka (Montréal): a sovereign AI platform. Your LLM, local or hosted, MCP tools, agents that use tools, Studios, every result traced to its run.";
-/** The same two lines in French (the page's `<title>` and Open Graph on `/fr`): the product's one line, « L'IA qui reste chez vous ». */
-export const SITE_TITLE_FR = "Sovkora : l'IA qui reste chez vous";
-export const SITE_DESCRIPTION_FR =
-  "Sovkora, de Krizaka (Montréal) : l'IA qui reste chez vous. Vos modèles, vos machines : vous choisissez où elle tourne.";
+/** What the search result says: the name first, then the home's own promise (`t.publicHome.hero`, krizaka-internal#3339). */
+export const SITE_TITLE = "Sovkora — pick a Studio, leave with a result";
+export const SITE_TITLE_FR = "Sovkora : choisissez un Studio, repartez avec un résultat";
+export const SITE_DESCRIPTION = publicHome.en.hero.lead.replace("{brand}", SITE_NAME);
+export const SITE_DESCRIPTION_FR = publicHome.fr.hero.lead.replace("{brand}", SITE_NAME);
 
-/** What the product does, in the plain words of the home's « What Sovkora does » section (each one is true of what runs; RAG is in development). */
+/** What the product does, in the home's words (each one is true of what runs). */
 export const FEATURE_LIST = [
-  "Answers grounded in your own documents (RAG), in development",
-  "The language models (LLM) you choose, local or hosted",
-  "Connects to your tools through the open Model Context Protocol (MCP)",
-  "Agents that use tools",
-  "Studios for images, video and checked documents, priced before they run",
-  "Every result traced to its run",
+  "Studios that each do one job: an image, a video, a checked contract",
+  "Packs that gather the Studios of one trade or need",
+  "Chat in the same application",
+  "Each job keeps its model, place and time",
 ];
 
 /** The search bots and AI crawlers the whole family welcomes — the same list on every site. */
@@ -81,6 +77,7 @@ export const PRIVATE_PATHS = [
 export function publicPaths(): string[] {
   return [
     "/",
+    "/catalogue",
     "/desktop",
     "/pricing",
     "/open-source",
@@ -93,7 +90,7 @@ export function publicPaths(): string[] {
 
 const ORG = { "@type": "Organization", "@id": ORG_ID, name: "Krizaka", url: KRIZAKA_URL };
 
-/** The site and the product it presents, both published by the Krizaka Organization — for an origin (the dev app's own by default; the public export passes `WWW_URL`). */
+/** The site and the product it presents, both published by the Krizaka Organization, with no price, no requirement and no link to the code — for an origin (the dev app's own by default; the public export passes `WWW_URL`). */
 export function siteJsonLd(origin: string = SITE_URL) {
   return {
     "@context": "https://schema.org",
@@ -113,12 +110,7 @@ export function siteJsonLd(origin: string = SITE_URL) {
         url: `${origin}/`,
         description: SITE_DESCRIPTION,
         applicationCategory: "BusinessApplication",
-        operatingSystem: "Linux, macOS",
-        isAccessibleForFree: true,
         featureList: FEATURE_LIST,
-        license: LICENSE_URL,
-        codeRepository: REPO_URL,
-        sameAs: [REPO_URL],
         publisher: ORG,
         isPartOf: { "@id": `${origin}/#website` },
       },
@@ -138,12 +130,13 @@ export function llmsText(): string {
 
 ## Key pages
 
-- [Home](${WWW_URL}/): what Sovkora is
+- [Home](${WWW_URL}/): what the Studios make
+- [Packs](${WWW_URL}/catalogue): the packs offered today, and the Studios of each
 - [Mobile app](${WWW_URL}/docs/mobile): recordings and screenshots of the iOS and Android app
 - [Sovkora for Mac](${WWW_URL}/desktop): the Sovkora Desktop test build for Apple Silicon — what it does today, requirements, download
 - [Pricing and editions](${WWW_URL}/pricing): Community (the platform you run yourself, runs today), Business (soon), and Krizaka's Enterprise offer for anything custom
 - [Source code](${WWW_URL}/open-source): the public repositories, the FSL-1.1-ALv2 licence line, self-hosting and how to contribute
-- [Packs](${WWW_URL}/docs/packs): the catalogue of installable offers, what each pack adds to the Studios, and how to write one
+- [Packs in the documentation](${WWW_URL}/docs/packs): the catalogue of installable offers, what each pack adds to the Studios, and how to write one
 - [Models](${WWW_URL}/docs/models): the models Sovkora supports — what each does, where it runs, its licence and context window
 - [Talk to the team](${KRIZAKA_URL}/en/contact?topic=sovkora): the contact form lives on krizaka.com
 

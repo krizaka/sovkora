@@ -3,12 +3,15 @@ import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { proxy } from "@/proxy";
 import { NextRequest } from "next/server";
+import { translations } from "@/core/context/translations";
 import { indexable, isDevAddress, NOINDEX_HEADER } from "@/core/config/indexing";
 import {
   CRAWLERS,
   KRIZAKA_URL,
   SITE_DESCRIPTION,
+  SITE_DESCRIPTION_FR,
   SITE_TITLE,
+  SITE_TITLE_FR,
   llmsFullText,
   LICENSE_URL,
   llmsText,
@@ -131,15 +134,21 @@ describe("search engines and AI assistants (the Krizaka family contract)", () =>
     });
   });
 
-  it("says what it does: the description and the featureList carry RAG, LLM and MCP, and the description stays short", () => {
-    expect(SITE_DESCRIPTION).toMatch(/LLM/);
-    expect(SITE_DESCRIPTION).toMatch(/MCP/);
-    expect(SITE_DESCRIPTION).not.toMatch(/absolute|100 ?%|guarantee/i);
+  it("says what the home says: the search lines are its own words, short, with no absolute claim (krizaka-internal#3339)", () => {
+    expect(SITE_DESCRIPTION).toBe(translations.en.publicHome.hero.lead);
+    expect(SITE_DESCRIPTION_FR).toBe(translations.fr.publicHome.hero.lead);
+    for (const text of [SITE_DESCRIPTION, SITE_DESCRIPTION_FR]) {
+      expect(text).not.toMatch(/absolute|absolu|100 ?%|guarantee|garanti/i);
+      expect(text.length).toBeLessThanOrEqual(160);
+    }
     const software = siteJsonLd()["@graph"].find((n) => n["@type"] === "SoftwareApplication") as {
       featureList: string[];
     };
-    expect(software.featureList.join(" ")).toMatch(/\(RAG\).*\(LLM\).*\(MCP\)/);
-    expect(software.featureList).toHaveLength(6);
+    expect(software.featureList.join(" ")).toMatch(/Studios.*Packs.*Chat/);
+  });
+
+  it("puts no price, no requirement and no link to the code in the pages' JSON-LD (krizaka-internal#3339)", () => {
+    expect(JSON.stringify(siteJsonLd())).not.toMatch(/github|license|operatingSystem|isAccessibleForFree|offers/i);
   });
 
   it("claims no Windows build: the product runs on macOS and Linux", () => {
@@ -147,26 +156,20 @@ describe("search engines and AI assistants (the Krizaka family contract)", () =>
   });
 
   it("the title and description name the product and say what it is, once, within what a result shows", () => {
-    expect(SITE_TITLE).toMatch(/^Sovkora — /);
-    expect(SITE_TITLE).toMatch(/sovereign AI platform/i);
-    expect(SITE_TITLE).not.toMatch(/open-source|apache|mit/i);
-    expect(SITE_TITLE).not.toMatch(/Krizaka.*\|.*Krizaka/);
-    expect(SITE_TITLE.length).toBeLessThanOrEqual(62);
-    expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(160);
-    const app = (siteJsonLd()["@graph"] as { "@type": string; sameAs?: string[] }[]).find(
-      (n) => n["@type"] === "SoftwareApplication",
-    );
-    expect(app?.sameAs).toContain("https://github.com/krizaka/sovkora");
+    for (const title of [SITE_TITLE, SITE_TITLE_FR]) {
+      expect(title).toMatch(/^Sovkora( —| :) .*Studio/);
+      expect(title).not.toMatch(/open-source|apache|mit|self-hosted/i);
+      expect(title.length).toBeLessThanOrEqual(62);
+    }
   });
 });
 
 describe("the product names its own licence (krizaka-internal#4148)", () => {
-  it("llms.txt and the JSON-LD say FSL-1.1-ALv2 with a link to LICENSE, never Apache-2.0 or open source", () => {
+  it("llms.txt says FSL-1.1-ALv2 with a link to LICENSE, never Apache-2.0 or open source", () => {
     const text = llmsText();
     expect(text).toContain("FSL-1.1-ALv2");
     expect(text).toContain(LICENSE_URL);
     // the page's address is /open-source; only its words are checked
     expect(text.replaceAll("/open-source", "")).not.toMatch(/Apache|open[- ]source|\bMIT\b/i);
-    expect(JSON.stringify(siteJsonLd())).toContain(`"license":"${LICENSE_URL}"`);
   });
 });

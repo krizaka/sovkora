@@ -2,8 +2,8 @@ import { test, expect } from "@playwright/test";
 
 /**
  * Every link of the public home leads to a real place: no 4xx/5xx, no login wall for public content, and a hash
- * always names an element that exists on its target page. Walks the links of the sections that sell the product
- * (What it does · Proof) and the bar, in English and French.
+ * always names an element that exists on its target page. Walks the links of the page, the bar and the footer, in English
+ * and French.
  */
 for (const locale of ["en", "fr"] as const) {
   test.describe(`home links (${locale})`, () => {
@@ -33,7 +33,7 @@ for (const locale of ["en", "fr"] as const) {
         ...new Set(as.map((a) => a.getAttribute("href") ?? "")),
       ]);
       const internal = hrefs.filter((h) => (h.startsWith("/") || h.startsWith("#")) && !h.startsWith("//"));
-      expect(internal.length).toBeGreaterThan(15);
+      expect(internal).toEqual(expect.arrayContaining(["#studios", "/catalogue", "/privacy"]));
 
       const problems: string[] = [];
       for (const href of internal) {
@@ -46,21 +46,6 @@ for (const locale of ["en", "fr"] as const) {
         if (hash && (await page.locator(`[id="${hash}"]`).count()) === 0) problems.push(`${href}: no element #${hash}`);
       }
       expect(problems).toEqual([]);
-    });
-
-    test("the proof is three run records, and its link leads to the measured runs", async ({ page }) => {
-      await page.goto("/");
-      const records = page.locator("#records").locator("xpath=ancestor::section[1]");
-      await expect(records.locator("ul > li")).toHaveCount(3);
-      await records.locator("a[href='/docs/measured-runs']").click();
-      await expect(page).toHaveURL(/\/docs\/measured-runs$/, { timeout: 30_000 });
-    });
-
-    test("the bar reaches How it works, Packs and the Mac download", async ({ page }) => {
-      await page.goto("/");
-      for (const h of ["a[href='/docs/packs']", "a[href='/desktop']", "a[href$='#features']"]) {
-        await expect(page.locator(`header ${h}`).first()).toBeVisible();
-      }
     });
   });
 }

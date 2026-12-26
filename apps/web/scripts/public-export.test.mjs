@@ -14,11 +14,14 @@ import {
   STAGED_FILES,
   publicDocsIndex,
   publicDocsSources,
+  secondVersions,
 } from "./public-routes.mjs";
 import {
   GUARD_BIN,
+  HOME_SECTIONS,
   checkAmounts,
   checkCreditAmounts,
+  checkHome,
   checkMediaPaths,
   checkPricingLinks,
   checkRetiredClaims,
@@ -33,11 +36,11 @@ const APP = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The public export of Sovkora (krizaka-internal#4625): a clean export passes; each way out of the list fails. */
 describe("the exported routes", () => {
-  it("are the home, the docs and the privacy page, in French and in English", () => {
+  it("are the home, the packs, the docs and the privacy page, in French and in English", () => {
     assert.deepEqual(PUBLIC_LOCALES, ["fr", "en"]);
-    assert.deepEqual(PUBLIC_PAGES.slice(0, 2), ["", "docs"]);
+    assert.deepEqual(PUBLIC_PAGES.slice(0, 3), ["", "catalogue", "docs"]);
     assert.deepEqual(PUBLIC_PAGES.slice(-1), ["privacy"]);
-    for (const route of ["/fr", "/en", "/fr/docs", "/en/docs", "/en/privacy"]) {
+    for (const route of ["/fr", "/en", "/fr/catalogue", "/en/catalogue", "/fr/docs", "/en/docs", "/en/privacy"]) {
       assert.ok(PUBLIC_ROUTES.includes(route), route);
     }
   });
@@ -57,7 +60,6 @@ describe("the exported routes", () => {
   it("leave the dev app's own pricing route as it is", () => {
     assert.ok(readFileSync(join(APP, "src/app/pricing/page.tsx"), "utf8").includes("PricingEditions"));
     assert.ok(readFileSync(join(APP, "src/core/config/app-routes.ts"), "utf8").includes('"/pricing"'));
-    assert.ok(readFileSync(join(APP, "src/features/landing/utils/site-nav.ts"), "utf8").includes('path: "/pricing"'));
   });
 
   it("publish docs pages that exist in the docs index", () => {
@@ -65,6 +67,21 @@ describe("the exported routes", () => {
     for (const slug of PUBLIC_DOCS) {
       assert.ok(slugs.includes(slug), slug);
     }
+  });
+
+  it("are the dev app's own page files: the home and the packs are one file each for dev and production (krizaka-internal#3339)", () => {
+    const from = Object.fromEntries(STAGED_FILES.map((file) => [file.at, file.from]));
+    assert.equal(from["page.tsx"], join("src", "app", "page.tsx"));
+    assert.equal(from[join("catalogue", "page.tsx")], join("src", "app", "catalogue", "page.tsx"));
+    assert.deepEqual(secondVersions(), []);
+  });
+
+  it("name a second version of a public page, when one is staged (krizaka-internal#3339)", () => {
+    const twin = { at: "page.tsx", from: join("public-build", "home-page.tsx") };
+    const staged = [...STAGED_FILES.filter(({ at }) => at !== "page.tsx"), twin];
+    assert.deepEqual(secondVersions(staged), [
+      `${join("public-build", "home-page.tsx")} is a second version of ${join("src", "app", "page.tsx")}`,
+    ]);
   });
 
   it("stage only page files that exist", () => {
@@ -225,6 +242,40 @@ describe("checkRoutes", () => {
       cleanExport();
       put("en", "<html><p>Credits are not sold. 12 pages.</p></html>");
       assert.deepEqual(checkCreditAmounts(dir), []);
+    });
+  });
+
+  describe("the public home (krizaka-internal#3339)", () => {
+    const sections = HOME_SECTIONS.map((id) => `<section id="${id}"></section>`).join("");
+    const homes = (text) => PUBLIC_LOCALES.forEach((locale) => put(locale, `<html>${sections}${text}</html>`));
+
+    it("passes with every section in the HTML, the layout's noscript rule and its payload included", () => {
+      homes(
+        "<noscript><style>[data-reveal]{opacity:1}</style></noscript><script>f('[data-reveal]{opacity:1}')</script><p>Hello</p>",
+      );
+      assert.deepEqual(checkHome(dir), []);
+    });
+
+    it("names a section that is not in the HTML before the scripts run", () => {
+      homes("");
+      put("fr", `<html>${sections.replace('id="limits"', "")}</html>`);
+      assert.deepEqual(checkHome(dir), ["/fr missing section: limits"]);
+    });
+
+    it("fails on a block that waits for a script, a link to the code, an e-mail address and the retired name", () => {
+      homes("");
+      const name = "Ora" + "zaka";
+      put(
+        "en",
+        `<html>${sections}<div data-reveal="" style="opacity:0"></div><a href="https://github.com/x">x</a><a href="mailto:x">x</a>${name}</html>`,
+      );
+      assert.deepEqual(checkHome(dir), [
+        "/en not allowed: github.com",
+        "/en not allowed: mailto:",
+        `/en not allowed: ${name.toLowerCase()}`,
+        "/en not allowed: data-reveal",
+        "/en not allowed: opacity:0",
+      ]);
     });
   });
 

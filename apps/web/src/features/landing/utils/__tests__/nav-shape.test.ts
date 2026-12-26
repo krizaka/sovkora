@@ -4,7 +4,7 @@
  * top-level items, no mixed concepts in one menu, no orphan entry, one list for every surface.
  */
 import { APP_SECTIONS, AppSectionPlace, appSectionsFor } from "@/core/config/app-sections";
-import { NAV_DOCS, NAV_GROUPS, NAV_PAGES } from "@/features/landing/utils/site-nav";
+import { NAV_ENTRIES } from "@/features/landing/utils/site-nav";
 
 describe("the signed-in app", () => {
   const sections = appSectionsFor(true);
@@ -34,22 +34,8 @@ describe("the signed-in app", () => {
 });
 
 describe("the public bar", () => {
-  it("has at most four top-level items: the Product menu, Docs, Pricing and Open source", () => {
-    expect(NAV_GROUPS.length + 1 + NAV_PAGES.length).toBeLessThanOrEqual(4);
-    expect(NAV_PAGES.map((p) => p.path)).toEqual(["/pricing", "/open-source"]);
-    expect(NAV_DOCS.path).toBe("/docs");
-  });
-
-  it("holds at most four entries per menu, none in two menus", () => {
-    for (const group of NAV_GROUPS) expect(group.entries.length).toBeLessThanOrEqual(4);
-    const ids = NAV_GROUPS.flatMap((g) => g.entries.map((e) => e.id));
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it("leaves no orphan: every entry is an anchor of the home or a page, and Docs never sits in a menu", () => {
-    for (const group of NAV_GROUPS) {
-      for (const entry of group.entries) expect(Boolean(entry.anchor) !== Boolean(entry.path)).toBe(true);
-      expect(group.entries.some((e) => e.path === NAV_DOCS.path)).toBe(false);
-    }
+  it("has two items, each a section of the home or a page, never both (krizaka-internal#3339)", () => {
+    expect(NAV_ENTRIES.map((e) => e.id)).toEqual(["studios", "packs"]);
+    for (const entry of NAV_ENTRIES) expect("anchor" in entry).toBe(!("path" in entry));
   });
 });

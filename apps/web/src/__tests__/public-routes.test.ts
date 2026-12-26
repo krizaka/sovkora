@@ -5,8 +5,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PUBLIC_REDIRECTS, REMOVED_PUBLIC, SIGNED_OUT_REDIRECTS } from "@/core/config/redirects";
-import { NAV_DOCS, NAV_GROUPS, NAV_PAGES } from "@/features/landing/utils/site-nav";
+import { NAV_ENTRIES, PACKS_PATH } from "@/features/landing/utils/site-nav";
 import { findPage } from "@/features/docs/utils/docs";
+import { splitLocalePrefix } from "@/core/i18n/locale-negotiation";
 import { publicPaths, llmsText } from "@/app/_seo/seo";
 import { JOURNEY_IDS } from "@/core/constants/docs-journeys";
 
@@ -15,47 +16,27 @@ const APP = path.join(root, "src", "app");
 const isPage = (p: string) => fs.existsSync(path.join(APP, p, "page.tsx"));
 
 /** A path resolves when a page file serves it, or it is a published doc. */
-function resolves(p: string): boolean {
+function resolves(address: string): boolean {
+  const p = splitLocalePrefix(address).path;
   if (p === "/") return isPage("") || fs.existsSync(path.join(APP, "page.tsx"));
   if (p.startsWith("/docs/")) return Boolean(findPage(p.slice("/docs/".length))) || isPage(p);
   return isPage(p);
 }
 
-/** The ids the landing components declare (`id="records"`, `<Section id="features"`), what an `#anchor` must reach. */
+/** The ids the home declares (`id="studios"`, `<Section id="limits"`), what an `#anchor` must reach. */
 function homeIds(): Set<string> {
-  const dir = path.join(root, "src", "features", "landing", "components");
-  // `features` is the id @krizaka/ui's landing template gives its features section (LandingHome.test checks it renders).
-  const ids = new Set<string>(["features"]);
-  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".tsx"))) {
-    for (const m of fs.readFileSync(path.join(dir, f), "utf8").matchAll(/\bid[:=]\s*\{?["']([a-z-]+)["']/g))
-      ids.add(m[1]);
-  }
-  return ids;
+  const dir = path.join(root, "src", "features", "landing", "components", "home");
+  const sources = fs.readdirSync(dir).map((f) => fs.readFileSync(path.join(dir, f), "utf8"));
+  return new Set(sources.flatMap((s) => [...s.matchAll(/\bid="([a-z-]+)"/g)].map((m) => m[1])));
 }
 
 describe("the bar", () => {
-  const entries = NAV_GROUPS.flatMap((g) => g.entries);
-
-  it("is short: one menu of at most three entries, and Docs", () => {
-    expect(NAV_GROUPS).toHaveLength(1);
-    expect(entries.length).toBeLessThanOrEqual(3);
+  it.each(NAV_ENTRIES.map((e) => [e.id, e] as const))("entry %s resolves", (_id, e) => {
+    expect("path" in e ? resolves(e.path) : homeIds().has(e.anchor)).toBe(true);
   });
 
-  it.each(entries.map((e) => [e.id, e] as const))("entry %s resolves", (_id, e) => {
-    if (e.path) expect(resolves(e.path)).toBe(true);
-    else expect(homeIds().has(e.anchor!)).toBe(true);
-  });
-
-  it("has no Packs: it is featured in the docs, not in the bar or the footer", () => {
-    expect(entries.map((e) => e.id)).toEqual(["how", "download"]);
-    expect(entries.some((e) => e.path?.includes("packs"))).toBe(false);
-  });
-
-  it("Docs resolves", () => expect(isPage(NAV_DOCS.path)).toBe(true));
-
-  it.each(NAV_PAGES.map((p) => [p.id, p.path] as const))("%s (%s) resolves and is in the sitemap", (_id, p) => {
-    expect(isPage(p)).toBe(true);
-    expect(publicPaths()).toContain(p);
+  it("names the packs' page, which is in the sitemap", () => {
+    expect(publicPaths()).toContain(PACKS_PATH);
   });
 });
 
@@ -100,22 +81,18 @@ describe("removed public addresses", () => {
   });
 });
 
-describe("Packs, now in the docs", () => {
-  it("/fr/packs and /en/packs answer 308 to /docs/packs, a published page", () => {
-    for (const source of ["/fr/packs", "/en/packs"])
-      expect(PUBLIC_REDIRECTS.find((r) => r.source === source)).toMatchObject({
-        destination: "/docs/packs",
-        permanent: true,
-      });
-    expect(resolves("/docs/packs")).toBe(true);
+describe("the packs have a page of their own (krizaka-internal#3339)", () => {
+  it.each(["fr", "en"])("/%s/packs answers 308 to the packs' page in the same language", (locale) => {
+    const rule = PUBLIC_REDIRECTS.find((r) => r.source === `/${locale}/packs`);
+    expect(rule).toMatchObject({ destination: `/${locale}${PACKS_PATH}`, permanent: true });
   });
 
-  it("/packs is the signed-in Plan & packs: only a visitor without a session is sent to the docs (308, by the proxy)", () => {
-    expect(SIGNED_OUT_REDIRECTS).toEqual([{ source: "/packs", destination: "/docs/packs" }]);
+  it("/packs is the signed-in Plan & packs: only a visitor without a session is sent to the page (308, by the proxy)", () => {
+    expect(SIGNED_OUT_REDIRECTS).toEqual([{ source: "/packs", destination: PACKS_PATH }]);
     expect(isPage("(protected)/packs")).toBe(true);
   });
 
-  it("is a docs section of its own, and in the sitemap and llms.txt", () => {
+  it("stay a docs section of their own, and in the sitemap and llms.txt", () => {
     expect(JOURNEY_IDS).toContain("packs");
     expect(publicPaths()).toContain("/docs/packs");
     expect(llmsText()).toContain("/docs/packs");

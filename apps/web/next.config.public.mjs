@@ -24,16 +24,12 @@ const nextConfig = {
   basePath: `/${locale}`,
   // The monorepo root: the linked files resolve outside the staged folder.
   // The modules that differ wholesale from the dev app are swapped here and nowhere else: the language (the build's, there is no
-  // proxy), the language switch, the film and the run records (see NoMedia.tsx; a recording is shown when content/media-registry.json allows it); the one-line differences read `src/core/config/build-target.ts`.
+  // proxy) and the language switch; the one-line differences read `src/core/config/build-target.ts`.
   turbopack: {
     root: fileURLToPath(new URL("../..", import.meta.url)),
     resolveAlias: {
       "@/core/context/LocaleContext": "./public-build/LocaleContext.tsx",
       "@/components/LocaleSwitch": "./public-build/LocaleSwitch.tsx",
-      "@/features/landing/components/StudioOutputs": "./public-build/NoMedia.tsx",
-      "@/features/landing/components/LandingFilm": "./public-build/NoMedia.tsx",
-      "@/features/landing/components/LandingRecords": "./public-build/NoMedia.tsx",
-      "@/features/landing/components/PhoneSection": "./public-build/NoMedia.tsx",
     },
   },
   transpilePackages: [
