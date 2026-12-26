@@ -47,9 +47,13 @@ describe("proxyEventStream", () => {
       .mockResolvedValueOnce(new Response("no", { status: 503, statusText: "Unavailable" }));
     expect((await proxyEventStream(request('{"prompt":"hi"}'), proxy)).status).toBe(503);
     jest.spyOn(console, "error").mockImplementation(() => {});
-    jest.spyOn(globalThis, "fetch").mockRejectedValueOnce(new Error("down"));
+    jest.spyOn(globalThis, "fetch").mockRejectedValueOnce(new Error("connect ECONNREFUSED 10.1.2.3:8080"));
     const res = await proxyEventStream(request('{"prompt":"hi"}'), proxy);
     expect(res.status).toBe(500);
-    expect(await res.json()).toEqual({ error: "down" });
+    // The cause stays in the server log under an id; the client never reads the internal message.
+    expect(await res.json()).toEqual({
+      error: "Upstream request failed",
+      id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    });
   });
 });

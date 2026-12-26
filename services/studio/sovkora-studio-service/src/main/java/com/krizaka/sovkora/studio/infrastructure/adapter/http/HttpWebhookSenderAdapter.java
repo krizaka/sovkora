@@ -55,13 +55,14 @@ class HttpWebhookSenderAdapter implements WebhookSender {
       throw new IOException("the webhook address is not a URL", malformed);
     }
     String host = uri.getHost();
-    if (host == null) {
-      throw new IOException("a webhook address needs a host and no credentials");
-    }
-    InetAddress[] checked = resolver.resolve(host);
+    // The policy is the one judge: it refuses a missing host (after the scheme) before it reads
+    // the answer, so a missing host is never looked up and past the check the host is there.
+    InetAddress[] checked = host == null ? new InetAddress[0] : resolver.resolve(host);
     WebhookTargetPolicy.check(uri, checked);
-    // Pin the checked answer: the connection resolves again, so an answer that moved since the
-    // check (DNS rebinding to an internal address) is refused here, right before the send.
+    // A stop-gap, not a pin: an answer that moved since the check is refused. Under the JVM's DNS
+    // cache (networkaddress.cache.ttl, 30 s by default) both lookups usually read the same cached
+    // answer, and the client still resolves on its own when it connects, so this only narrows
+    // rebinding. The checked address is pinned to the connection in krizaka-internal#7926.
     if (!sameAddresses(checked, resolver.resolve(host))) {
       throw new IOException("the webhook host answer changed after the check");
     }
