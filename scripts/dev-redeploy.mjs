@@ -37,12 +37,15 @@ export function decide({ deployments, heads }) {
 /**
  * A rollback must never go unnoticed (2026-10-29: dev ran an old image for hours after two failed deployments, "automated
  * rollback after failed deployment", so merged packs and fixes were not live). Fails when the ACTIVE deployment is an automated
- * rollback, or when a newer deployment than the active one ended in ERROR.
+ * rollback, when a newer deployment than the active one ended in ERROR, or when none is ACTIVE. Between two deployments App Platform
+ * shows none as ACTIVE: while one is in progress, the next run judges it.
  * @param {{ id: string, created_at: string, cause: string, phase: string }[]} deployments newest first
  * @returns {{ ok: boolean, message: string }}
  */
 export function rollbackVerdict(deployments) {
   const active = deployments.find((d) => d.phase === "ACTIVE");
+  const busy = deployments.find((d) => BUSY.has(d.phase));
+  if (!active && busy) return { ok: true, message: `no ACTIVE deployment while ${busy.id} is in progress; judged at the next run` };
   if (!active) return { ok: false, message: "no ACTIVE deployment" };
   if (/rollback/i.test(active.cause)) {
     const failed = /"([0-9a-f-]{36})"/.exec(active.cause)?.[1] ?? "unknown";

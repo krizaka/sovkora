@@ -24,7 +24,7 @@ test("it checks what the criterion asks through the shared @krizaka/page-audit: 
     "boxes: true",
     "pictures: true",
     "emptyControls: true",
-    "hardColors: true",
+    "prepare: countColours",
     "ignoreConsole: IGNORED_CONSOLE",
   ]) {
     assert.ok(crawl.includes(needle), `missing: ${needle}`);

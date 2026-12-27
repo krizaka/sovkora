@@ -11,6 +11,8 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
+import { hardColours } from "./support/crawl-colours.mjs";
+
 const BASE = (process.env.CONSOLE_URL || "https://admin.orazaka.com").replace(/\/$/, "");
 const OUT = process.env.OUT || "";
 const USER = process.env.E2E_ADMIN_USER;
@@ -94,11 +96,6 @@ function inspect([chrome, places]) {
     )
       problems.push("empty tile (a control with nothing in it)");
   }
-  const hard = [...document.querySelectorAll("[style]")].filter(
-    (e) =>
-      /#[0-9a-f]{3,8}\b|rgba?\(/i.test(e.getAttribute("style") || "") && !/var\(/.test(e.getAttribute("style") || ""),
-  );
-  if (hard.length > 0) problems.push(`${hard.length} element(s) with a hard-coded colour in an inline style`);
   return [...new Set(problems)];
 }
 
@@ -136,6 +133,8 @@ async function crawl(p, theme, device, viewport) {
         .click()
         .catch(() => {});
     const problems = await tab.evaluate(inspect, [p.chrome, PLACES]);
+    const hard = await hardColours(tab);
+    if (hard > 0) problems.push(`${hard} element(s) with a hard-coded colour in an inline style`);
     if (consoleErrors.length > 0) problems.push(...consoleErrors.slice(0, 3).map((m) => `console: ${m}`));
     if (OUT) await tab.screenshot({ path: join(OUT, `${p.name}.${theme}.${device}.png`), fullPage: false });
     return problems;

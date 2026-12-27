@@ -43,6 +43,29 @@ test("rollbackVerdict fails when a newer deployment errored, passes when the act
   assert.equal(rollbackVerdict([{ ...active, phase: "ERROR" }]).ok, false);
 });
 
+test("no active deployment while one is in progress is not a failure", () => {
+  // Run 52022696790 (2026-12-26): between two deployments App Platform shows none as ACTIVE, and the check failed for no real fault.
+  const v = rollbackVerdict([
+    { id: "b", created_at: "2026-12-26T22:50:00Z", cause: "manual", phase: "DEPLOYING" },
+    { id: "a", created_at: "2026-12-26T17:30:00Z", cause: "manual", phase: "SUPERSEDED" },
+  ]);
+  assert.equal(v.ok, true);
+  assert.match(v.message, /no ACTIVE deployment while b is in progress.*next run/);
+});
+
+test("no active deployment at all is a failure", () => {
+  assert.equal(rollbackVerdict([]).ok, false);
+  assert.equal(rollbackVerdict([{ id: "a", created_at: "2026-12-26T17:30:00Z", cause: "manual", phase: "SUPERSEDED" }]).ok, false);
+});
+
+test("a rollback is still seen while a deployment is in progress", () => {
+  const v = rollbackVerdict([
+    { id: "b", created_at: "2026-12-26T22:50:00Z", cause: "manual", phase: "BUILDING" },
+    { id: "a", created_at: "2026-12-26T17:30:00Z", cause: "automated rollback after failed deployment", phase: "ACTIVE" },
+  ]);
+  assert.equal(v.ok, false);
+});
+
 test("staleSourceVerdict fails when the newest deployment of core built a commit behind main (2026-11-01: three builds of the commit before the fix)", () => {
   const dep = (id, sha, phase = "ERROR") => ({ id, created_at: "2026-11-01T01:30:12Z", cause: "app spec updated", phase, services: [{ name: "web", source_commit_hash: "w" }, { name: "core", source_commit_hash: sha }] });
   const stale = staleSourceVerdict([dep("59596535", "157c5b9"), dep("old", "aaaaaaa", "ACTIVE")], "ea4a19c");

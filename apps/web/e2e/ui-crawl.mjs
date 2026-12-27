@@ -9,7 +9,7 @@
  *     viewport or past the scroll container that holds it (a decorative aria-hidden layer or a clipped one may);
  *   - exactly one footer (« A Krizaka product ») and a navigation landmark;
  *   - no broken picture and no empty tile (a control that renders nothing);
- *   - no hard-coded colour in the inline styles of the page (the tokens are `var(--kz-*)`);
+ *   - no hard-coded colour in the inline styles of the page (`support/crawl-colours.mjs`: `var(--kz-*)` or `light-dark()`);
  *   - axe-core (WCAG 2.1 AA, through @krizaka/a11y-audit) on every screen: a ratchet (`a11y-baseline.json` for the public
  *     screens and the sign-in, `a11y-baseline.app.json` for the signed-in ones) counts the violations per rule — a new one
  *     fails, the count only goes down (`--a11y-update` lowers it, `--a11y-init` records today's counts).
@@ -30,6 +30,7 @@ import { fileURLToPath } from "node:url";
 import { auditRoutes, routesFromSitemap } from "@krizaka/page-audit";
 
 import { qaOnScreen } from "../scripts/qa-on-screen.mjs";
+import { hardColours } from "./support/crawl-colours.mjs";
 
 const BASE = (process.env.E2E_BASE_URL || "https://www.orazaka.com").replace(/\/$/, "");
 const OUT = process.env.OUT || "";
@@ -37,6 +38,8 @@ const USER = process.env.E2E_USER;
 const PASSWORD = process.env.E2E_PASSWORD;
 const PUBLIC_LIMIT = Number(process.env.CRAWL_PUBLIC_LIMIT || 14);
 const THEMES = ["dark", "light"];
+/** Pause after the load of a screen, for its late layout. */
+const SETTLE_MS = 500;
 /** Desktop and phone, each with its height; the audit measures them in the order given. */
 const VIEWPORTS = [
   { width: 1440, height: 900 },
@@ -98,13 +101,24 @@ if (USER && PASSWORD) {
   await browser.close();
 }
 
+/** What each screen shows in a hard-coded colour, by address, width and theme. The signed-in home shares its
+ * address with the public one, and a screen may be tried twice: the highest count stands. */
+const coloured = new Map();
+async function countColours(page, url) {
+  await page.waitForTimeout(SETTLE_MS);
+  const theme = await page.evaluate(() => (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  const screen = `${url} @${page.viewportSize().width} ${theme}`;
+  coloured.set(screen, Math.max(coloured.get(screen) ?? 0, await hardColours(page)));
+}
+
 // The signed-in screens are ratcheted once their baseline is recorded from a persona run (`--a11y-init`); until then the audit counts them only.
 const problems = await auditRoutes({
   base: BASE,
   routes: PAGES,
   widths: VIEWPORTS,
   themes: THEMES,
-  settleMs: 500,
+  settleMs: 0, // countColours, called before each measure, waits for the late layout
+  prepare: countColours,
   attempts: 2,
   shots: OUT || undefined,
   ignoreConsole: IGNORED_CONSOLE,
@@ -117,9 +131,12 @@ const problems = await auditRoutes({
     log: say,
     ...(USER && PASSWORD ? { session: { app: "orazaka-web-client-app", baseline: A11Y_BASELINE_APP } } : {}),
   },
-  // The family contract and the inline-colour rule of the old crawl, plus the audit's own layout measures (overflow, containment, boxes wider than their own).
-  checks: { landmarks: "public", boxes: true, pictures: true, emptyControls: true, hardColors: true },
+  // The family contract of the old crawl, plus the audit's own layout measures (overflow, containment, boxes wider than their own).
+  checks: { landmarks: "public", boxes: true, pictures: true, emptyControls: true },
 });
+
+for (const [screen, count] of coloured)
+  if (count > 0) problems.push(`${screen}: ${count} element(s) with a hard-coded colour in an inline style`);
 
 // A demo shows a persona, never « qa_user » (krizaka/.github#356): every signed-in screen is read for a QA name.
 if (storageState) {
