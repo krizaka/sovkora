@@ -24,6 +24,7 @@ Sources: the landing and docs issues of `orazaka-web-client` (#72, #74, #75, #85
 ```
 Sovkora   The Studios   Packs                                 theme  language  (dev only: Sign in)
           │             └ /catalogue  → the packs offered today, each with one or two of its Studios
+          │               └ /catalogue/<pack>  → its recorded result, only for a pack that has one
           └ #studios    → what the Studios made, on the home
 footer: Home · Packs · Documentation — Contact · Krizaka — the legal line
 ```
@@ -32,6 +33,8 @@ footer: Home · Packs · Documentation — Contact · Krizaka — the legal line
   www.sovkora.com (`apps/web/scripts/public-routes.mjs`; its test names a second version). A signed-in user gets the
   dashboard at `/`: the proxy rewrites it (`src/proxy.ts`).
 - **`/catalogue`, not `/packs`**: `/packs` is the signed-in « Plan & packs »; a visitor of it is sent to `/catalogue`.
+- **What offers a result leads to one**: « See the result » and the dots of the home are links to `/catalogue/<pack>`: the piece, its sentence, its model
+  and its time (`apps/web/src/features/landing/utils/pack-results.ts`). A pack without a recorded run has no line, no dot and no address.
 - **One main action**: « Contact us », the form on krizaka.com. Sign-up is closed, so the public pages offer no account,
   no price, no download, no setup step and no link to the code.
 - **One item lit**: Packs on `/catalogue`, nothing on the home.

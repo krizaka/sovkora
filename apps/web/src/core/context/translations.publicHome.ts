@@ -330,10 +330,7 @@ const WORDS = {
           "Retrouvez vos tâches : leur état, et ce qu’elles ont produit.",
         ),
       ],
-      note: w(
-        `A real capture of the app. ${NOT_DISTRIBUTED.en}`,
-        `Capture réelle de l’application, en anglais. ${NOT_DISTRIBUTED.fr}`,
-      ),
+      note: w(NOT_DISTRIBUTED.en, NOT_DISTRIBUTED.fr),
     },
     mac: {
       title: w("On your Mac", "Sur votre Mac"),

@@ -88,7 +88,7 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
     expect(mac.note).toBe(
       { en: "Test build, not distributed yet.", fr: "Version d’essai, pas encore distribuée." }[locale],
     );
-    expect(phone.note.endsWith(` ${mac.note}`)).toBe(true);
+    expect(phone.note).toBe(mac.note);
   });
 
   it.each(LOCALES)("says that Verikora is being built on Sovkora, never that it runs on it today (%s)", (locale) => {
