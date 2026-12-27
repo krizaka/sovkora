@@ -86,11 +86,11 @@
       ]
     },
     {
-      "id": "mini-ironing",
+      "id": "desert-camp",
       "origin": "generated",
       "owner": "sovkora",
-      "location": "sites/sovkora/gallery/mini-ironing.webp",
-      "reason": "An image made by the Miniature Studio.",
+      "location": "sites/sovkora/gallery/desert-camp.webp",
+      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
       "founderYes": true,
       "uses": [
         {
@@ -100,11 +100,11 @@
       ]
     },
     {
-      "id": "still-table",
+      "id": "mtl-terrasse",
       "origin": "generated",
       "owner": "sovkora",
-      "location": "sites/sovkora/gallery/still-table.webp",
-      "reason": "An image made by the Still life Studio.",
+      "location": "sites/sovkora/gallery/mtl-terrasse.webp",
+      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
       "founderYes": true,
       "uses": [
         {
@@ -114,54 +114,67 @@
       ]
     },
     {
-      "id": "mini-skating",
+      "id": "chefchaouen",
       "origin": "generated",
       "owner": "sovkora",
-      "location": "sites/sovkora/gallery/mini-skating.webp",
-      "reason": "An image made by the Miniature Studio from the sentence shown beside it.",
+      "location": "sites/sovkora/showcase/chefchaouen.webp",
+      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
       "founderYes": true,
       "uses": [
         {
           "page": "home",
-          "role": "result"
+          "role": "wall"
         }
       ]
     },
     {
-      "id": "riad",
+      "id": "tea-pour",
       "origin": "generated",
       "owner": "sovkora",
-      "location": "sites/sovkora/compare/moroccan-riad--flux-2-klein-4b.webp",
-      "reason": "An image made by the Image generation Studio from the sentence shown beside it (run 352eb15f-9022-4a56-a921-5f74a270250a of docs/measurements/runs.json).",
+      "location": "sites/sovkora/gallery-video/tea-pour-poster.webp",
+      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
       "founderYes": true,
       "uses": [
         {
           "page": "home",
-          "role": "result"
+          "role": "wall"
         }
       ]
     },
     {
-      "id": "duck-keyframe",
+      "id": "old-port",
       "origin": "generated",
       "owner": "sovkora",
-      "location": "sites/sovkora/films/keyframe-5.webp",
-      "reason": "The key frame given to the video Studio.",
+      "location": "sites/sovkora/showcase/old-port.webp",
+      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
       "founderYes": true,
       "uses": [
         {
           "page": "home",
-          "role": "result"
+          "role": "wall"
         }
       ]
     },
     {
-      "id": "duck-shot",
+      "id": "mtl-snow",
       "origin": "generated",
       "owner": "sovkora",
-      "location": "sites/sovkora/films/shot-duck",
-      "loop": true,
-      "reason": "The shot made from that key frame.",
+      "location": "sites/sovkora/gallery/mtl-snow.webp",
+      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "wall"
+        }
+      ]
+    },
+    {
+      "id": "alps",
+      "origin": "generated",
+      "owner": "sovkora",
+      "location": "sites/sovkora/compare/alps-dawn--flux-2-klein-4b.webp",
+      "reason": "An image made by the Image generation Studio from the sentence shown beside it (run ecfdbd20-0abc-4b65-8ff1-42d52e5c3957 of docs/measurements/runs.json).",
       "founderYes": true,
       "uses": [
         {

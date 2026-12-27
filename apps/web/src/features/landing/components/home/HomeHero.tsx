@@ -10,11 +10,9 @@ import type { PublicHomeDictionary } from "@/core/context/translations.publicHom
 import { ContactButton } from "@/features/landing/components/home/ContactButton";
 import { ResultPicture } from "@/features/landing/components/home/ResultPicture";
 
-/** The Studio that made each picture of the first screen. */
+/** The Studio that made a picture of the first screen, when its run is known. */
 const MADE_BY: Partial<Record<PictureId, keyof PublicHomeDictionary["studios"]>> = {
   "cable-car": "video",
-  "mini-ironing": "miniature",
-  "still-table": "still",
 };
 
 /** The three frames: one wide with its two neighbours stacked beside it, one under the other on a phone. */

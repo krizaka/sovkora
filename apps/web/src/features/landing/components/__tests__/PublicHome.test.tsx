@@ -9,6 +9,7 @@ import { RETIRED_NAME, visibleWords } from "@/core/utils/visible-words.testkit";
 import { Everywhere } from "@/features/landing/components/home/Everywhere";
 import { PacksPage } from "@/features/landing/components/home/PacksPage";
 import { PackResultPage } from "@/features/landing/components/home/PackResultPage";
+import { PictureWall } from "@/features/landing/components/home/PictureWall";
 import { PublicHome } from "@/features/landing/components/home/PublicHome";
 import { StudioResults } from "@/features/landing/components/home/StudioResults";
 import { PACK_RESULTS, packResultPath } from "@/features/landing/utils/pack-results";
@@ -59,11 +60,11 @@ describe("the public home (krizaka-internal#3339)", () => {
   it("shows the result picked in the list, with what was given and what came back", () => {
     show(<PublicHome />);
     const { studios, results } = translations.en.publicHome;
-    expect(screen.getByTestId("result-miniature")).toBeInTheDocument();
-    fireEvent.mouseDown(screen.getByRole("tab", { name: new RegExp(studios.shot) }));
-    const figure = screen.getByTestId("result-shot");
-    expect(figure).toHaveTextContent(results.items.shot.given);
-    expect(figure).toHaveTextContent(results.items.shot.got);
+    expect(screen.getByTestId("result-image")).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: new RegExp(studios.video) }));
+    const figure = screen.getByTestId("result-video");
+    expect(figure).toHaveTextContent(results.items.video.given);
+    expect(figure).toHaveTextContent(results.items.video.got);
   });
 
   describe("a pick in the list of results (krizaka-internal#8544)", () => {
@@ -76,7 +77,7 @@ describe("the public home (krizaka-internal#3339)", () => {
         return { top, bottom: top + 400 } as DOMRect;
       });
       show(<StudioResults />);
-      press(screen.getByRole("tab", { name: new RegExp(translations.en.publicHome.studios.shot) }));
+      press(screen.getByRole("tab", { name: new RegExp(translations.en.publicHome.studios.video) }));
       return scrolled;
     };
     afterEach(() => jest.restoreAllMocks());
@@ -84,7 +85,7 @@ describe("the public home (krizaka-internal#3339)", () => {
     it("brings the result into view when the list is below it", () => {
       const scrolled = pick(500);
       expect(scrolled).toHaveBeenCalledTimes(1);
-      expect(scrolled.mock.contexts[0]).toContainElement(screen.getByTestId("result-shot"));
+      expect(scrolled.mock.contexts[0]).toContainElement(screen.getByTestId("result-video"));
     });
 
     it("does not move the page when the list is beside it, nor for the keyboard", () => {
@@ -92,6 +93,20 @@ describe("the public home (krizaka-internal#3339)", () => {
       cleanup();
       expect(pick(500, (tab) => fireEvent.keyDown(tab, { key: "Enter" }))).not.toHaveBeenCalled();
     });
+  });
+
+  it("shows the wall of pictures right under the first screen, each published and described", () => {
+    const { container } = show(<PublicHome />);
+    const wall = within(screen.getByTestId("picture-wall")).getAllByRole("img");
+    expect(wall).toHaveLength(4);
+    expect(wall.every((picture) => (picture.getAttribute("alt") ?? "").length > 20)).toBe(true);
+    const [images, studios] = ["images", "studios"].map((id) => container.querySelector(`#${id}`) as HTMLElement);
+    expect(images.compareDocumentPosition(studios) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("draws no wall without a picture (no placeholder)", () => {
+    const { container } = show(<PictureWall pictures={[]} />);
+    expect(container.querySelector("section")).toBeNull();
   });
 
   it("draws no showcase without a real result (no placeholder)", () => {

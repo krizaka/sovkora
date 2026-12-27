@@ -61,12 +61,11 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
     expect(names.filter((name) => said.includes(words(name)))).toEqual([]);
   });
 
-  it("leaves out a result whose picture is missing, its input included", () => {
+  it("leaves out a result whose picture is missing", () => {
     const every = PICTURES.map(({ id }) => ({ id, src: `${id}.webp` }));
     const ids = (pictures: typeof every) => shownResults(pictures).map((r) => r.id);
-    expect(ids(every)).toEqual(["miniature", "image", "video", "shot"]);
-    expect(ids(every.filter((p) => p.id !== "riad"))).toEqual(["miniature", "video", "shot"]);
-    expect(ids(every.filter((p) => p.id !== "duck-keyframe"))).toEqual(["miniature", "image", "video"]);
+    expect(ids(every)).toEqual(["image", "video"]);
+    expect(ids(every.filter((p) => p.id !== "alps"))).toEqual(["video"]);
     expect(ids([])).toEqual([]);
   });
 
@@ -80,7 +79,7 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
   });
 
   it("has three real results on the first screen today, each published", () => {
-    expect(sectionPictures("home", "hero").map((p) => p.id)).toEqual(["cable-car", "mini-ironing", "still-table"]);
+    expect(sectionPictures("home", "hero").map((p) => p.id)).toEqual(["cable-car", "desert-camp", "mtl-terrasse"]);
   });
 
   it.each(LOCALES)("says of both apps that they are not distributed yet, in the same words (%s)", (locale) => {
@@ -97,15 +96,16 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
   });
 
   it("has every result of the showcase today, each published", () => {
-    expect(shownResults().map((r) => r.id)).toEqual(["miniature", "image", "video", "shot"]);
+    expect(shownResults().map((r) => r.id)).toEqual(["image", "video"]);
   });
 
-  it("shows no lamp: the image result is the riad (krizaka-internal#8544)", () => {
+  it("shows no refused picture: the image result is the Alps at dawn", () => {
     const { output } = shownResults().find((r) => r.id === "image") ?? {};
-    expect(output?.src).toContain("compare/moroccan-riad--");
-    expect(translations.en.publicHome.results.items.image.given).toContain("A Moroccan riad courtyard");
-    // The phone's capture has the same lamp as its result.
-    expect(PICTURES.filter(({ id, location }) => /lamp|studio-result/.test(`${id} ${location}`))).toEqual([]);
+    expect(output?.src).toContain("compare/alps-dawn--");
+    expect(translations.en.publicHome.results.items.image.given).toContain("The Alps at dawn");
+    // What the founder refused on 2026-12-26; the phone's capture had the lamp as its result.
+    const refused = /lamp|studio-result|mini-|duck|riad|still-table|arcade|ruelle|nova-ardent/;
+    expect(PICTURES.filter(({ id, location }) => refused.test(`${id} ${location}`))).toEqual([]);
   });
 });
 

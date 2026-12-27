@@ -6,12 +6,13 @@ import { hasMedia, mediaUrl } from "@/core/media/cdn";
 /** The results and captures the public home may show; what each one shows, in words, is `t.publicHome.alt[id]`. */
 export const PICTURE_IDS = [
   "cable-car",
-  "mini-ironing",
-  "still-table",
-  "mini-skating",
-  "riad",
-  "duck-keyframe",
-  "duck-shot",
+  "desert-camp",
+  "mtl-terrasse",
+  "chefchaouen",
+  "tea-pour",
+  "old-port",
+  "mtl-snow",
+  "alps",
 ] as const;
 export type PictureId = (typeof PICTURE_IDS)[number];
 

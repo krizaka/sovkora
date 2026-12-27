@@ -27,11 +27,8 @@ const WORDS = {
   },
   /** The names of the Studios whose results are shown. */
   studios: {
-    miniature: w("Miniature", "Miniature"),
     image: w("Image generation", "Génération d’image"),
     video: w("Video and music", "Vidéo et musique"),
-    shot: w("Film shot", "Plan de film"),
-    still: w("Still life", "Nature morte"),
   },
   /** What each picture shows, by its id in `content/media-registry.json`. */
   alt: {
@@ -39,29 +36,33 @@ const WORDS = {
       "An orange cable car above a mountain valley at dawn",
       "Une cabine de téléphérique orange au-dessus d’une vallée de montagne à l’aube",
     ),
-    "mini-ironing": w(
-      "Two miniature grandmothers in embroidered clothes, around a low table and a basket of oranges",
-      "Deux grands-mères miniatures en habits brodés, autour d’une table basse et d’un panier d’oranges",
+    "desert-camp": w(
+      "A tent open on the dunes at sunset, a fire and two camels",
+      "Une tente ouverte sur les dunes au couchant, un feu et deux chameaux",
     ),
-    "still-table": w(
-      "Bread, olives and lemons on a wooden table by a window",
-      "Du pain, des olives et des citrons sur une table de bois, près d’une fenêtre",
+    "mtl-terrasse": w(
+      "A terrace in a Montreal street at night, string lights on the wet cobblestones",
+      "Une terrasse dans une rue de Montréal la nuit, des guirlandes sur les pavés mouillés",
     ),
-    "mini-skating": w(
-      "Miniature figurines skating in front of a snowy wooden cabin",
-      "Des figurines miniatures patinent devant une cabane de bois enneigée",
+    chefchaouen: w(
+      "A lane of blue walls going down towards sunlit mountains",
+      "Une ruelle aux murs bleus qui descend vers des montagnes au soleil",
     ),
-    riad: w(
-      "A Moroccan riad courtyard in warm afternoon light: a tiled fountain, orange trees, carved arches",
-      "La cour d’un riad marocain dans la lumière chaude de l’après-midi : une fontaine de zellige, des orangers, des arches sculptées",
+    "tea-pour": w(
+      "Tea poured from high into a small engraved glass, steam in the light",
+      "Du thé versé de haut dans un petit verre gravé, la vapeur dans la lumière",
     ),
-    "duck-keyframe": w(
-      "Key frame: a mallard on a workbench, by a window in the rain",
-      "Image clé : un colvert sur un établi, près d’une fenêtre sous la pluie",
+    "old-port": w(
+      "A tall ship moored in an old harbour at nightfall, the quay lamps on the water",
+      "Un grand voilier amarré dans un vieux port à la tombée de la nuit, les lampes du quai sur l’eau",
     ),
-    "duck-shot": w(
-      "A mallard standing on a workbench, between a laptop and a lamp",
-      "Un colvert debout sur un établi, entre un ordinateur portable et une lampe",
+    "mtl-snow": w(
+      "A Montreal street under the snow at night, its outside stairs and a pink light",
+      "Une rue de Montréal sous la neige la nuit, ses escaliers extérieurs et une lumière rose",
+    ),
+    alps: w(
+      "The Alps at dawn, pink peaks above a valley filled with mist",
+      "Les Alpes à l’aube, des sommets roses au-dessus d’une vallée dans la brume",
     ),
   },
   loop: {
@@ -84,26 +85,22 @@ const WORDS = {
     retry: w("Try again", "Réessayer"),
     time: w("{time} of {duration}", "{time} sur {duration}"),
   },
+  /** The wall of pictures under the first screen. */
+  wall: {
+    title: w("Images made with AI.", "Des images faites par IA."),
+    lead: w("From {brand}’s Studios.", "Dans les Studios de {brand}."),
+  },
   results: {
     title: w("What the Studios have made.", "Ce que les Studios ont produit."),
     label: w("Results from the Studios", "Résultats des Studios"),
     given: w("Given", "Donné"),
     got: w("Result", "Reçu"),
     items: {
-      miniature: {
-        kind: w("A sentence, then an image", "Une phrase, puis une image"),
-        given: w(
-          "“A tiny winter park in Montreal: figurines skating on a frozen pond, a small plain wooden cabin with a glowing window…”",
-          "« Un petit parc d’hiver à Montréal : des figurines patinent sur un étang gelé, une cabane de bois, une fenêtre allumée… »",
-        ),
-        note: w("The original sentence, shortened.", "Phrase d’origine en anglais, traduite et abrégée."),
-        got: w("An image", "Une image"),
-      },
       image: {
         kind: w("A sentence, then an image", "Une phrase, puis une image"),
         given: w(
-          "“A Moroccan riad courtyard in the late afternoon: a zellige tile fountain, orange trees, carved plaster arches, shafts of warm light…”",
-          "“A Moroccan riad courtyard in the late afternoon: a zellige tile fountain, orange trees, carved plaster arches, shafts of warm light…”",
+          "“The Alps at dawn above a valley in mist: snow-capped peaks glowing pink, a cable car gliding over the pine forest, first light…”",
+          "“The Alps at dawn above a valley in mist: snow-capped peaks glowing pink, a cable car gliding over the pine forest, first light…”",
         ),
         note: w("The original sentence, shortened.", "Phrase d’origine, en anglais, abrégée."),
         got: w("An image", "Une image"),
@@ -116,11 +113,6 @@ const WORDS = {
           "Le Studio garde le plan muet et lui ajoute sa musique.",
         ),
         got: w("The shot, with its music", "Le plan, avec sa musique"),
-      },
-      shot: {
-        kind: w("A key frame, then a shot", "Une image clé, puis un plan"),
-        given: w("A key frame, a still image.", "Une image clé, fixe."),
-        got: w("A film shot", "Un plan de film"),
       },
     },
   },
