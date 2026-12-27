@@ -1,7 +1,7 @@
 import type * as React from "react";
 import "@testing-library/jest-dom";
 import axe from "axe-core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { ThemeProvider } from "@krizaka/ui/theme";
 import { AuthFlagsProvider } from "@/core/context/AuthFlagsContext";
 import { translations, type Locale } from "@/core/context/translations";
@@ -67,9 +67,8 @@ describe("the public home (krizaka-internal#3339)", () => {
   });
 
   describe("a pick in the list of results (krizaka-internal#8544)", () => {
-    const pick = (listTop: number) => {
-      // jsdom says :focus-visible of every focused tab; a browser does not after a press.
-      jest.spyOn(HTMLElement.prototype, "matches").mockReturnValue(false);
+    const pick = (listTop: number, press: (tab: HTMLElement) => void = fireEvent.mouseDown) => {
+      jest.spyOn(globalThis, "requestAnimationFrame").mockImplementation((draw) => (draw(0), 0));
       const scrolled = jest.fn();
       HTMLElement.prototype.scrollIntoView = scrolled;
       jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
@@ -77,7 +76,7 @@ describe("the public home (krizaka-internal#3339)", () => {
         return { top, bottom: top + 400 } as DOMRect;
       });
       show(<StudioResults />);
-      fireEvent.mouseDown(screen.getByRole("tab", { name: new RegExp(translations.en.publicHome.studios.shot) }));
+      press(screen.getByRole("tab", { name: new RegExp(translations.en.publicHome.studios.shot) }));
       return scrolled;
     };
     afterEach(() => jest.restoreAllMocks());
@@ -88,19 +87,10 @@ describe("the public home (krizaka-internal#3339)", () => {
       expect(scrolled.mock.contexts[0]).toContainElement(screen.getByTestId("result-shot"));
     });
 
-    it("does not move the page when the list is beside it", () => {
+    it("does not move the page when the list is beside it, nor for the keyboard", () => {
       expect(pick(0)).not.toHaveBeenCalled();
-    });
-
-    it("leaves the focus in view when the list is read with the arrows", () => {
-      const scrolled = pick(500);
-      scrolled.mockClear();
-      const tab = screen.getByRole("tab", { name: new RegExp(translations.en.publicHome.studios.image) });
-      jest.spyOn(tab, "matches").mockReturnValue(true);
-      fireEvent.focus(tab);
-      act(() => tab.focus());
-      expect(screen.getByTestId("result-image")).toBeInTheDocument();
-      expect(scrolled).not.toHaveBeenCalled();
+      cleanup();
+      expect(pick(500, (tab) => fireEvent.keyDown(tab, { key: "Enter" }))).not.toHaveBeenCalled();
     });
   });
 

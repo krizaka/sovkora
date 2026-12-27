@@ -50,9 +50,10 @@ for (const locale of ["en-CA", "fr-CA"] as const) {
         await page.locator("main a[href='#studios']").tap();
         await expect.poll(() => resultIsSeen(page)).toBe("seen");
 
+        const bar = page.locator("header").first();
         await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-        await page.locator("header button[aria-expanded=false]").last().tap();
-        await page.locator("header a[href='#studios']:visible").tap();
+        await bar.locator("button[aria-expanded=false]").last().tap();
+        await bar.locator("a[href='#studios']:visible").tap();
         await expect.poll(() => resultIsSeen(page)).toBe("seen");
       });
 
@@ -69,13 +70,17 @@ for (const locale of ["en-CA", "fr-CA"] as const) {
             expect(box?.height, `${path}: a target for a thumb`).toBeGreaterThanOrEqual(44);
             await link.tap();
             await expect(page).toHaveURL(/\/catalogue\/[a-z-]+\/?$/i);
-            const player = page.getByTestId("pack-result");
-            await expect(player).toBeInViewport();
-            await player.getByRole("button").first().tap();
-            // The film plays: its own time moves.
+            const piece = page.getByTestId("pack-result");
+            await expect(piece).toBeInViewport({ ratio: 1 });
             await expect
-              .poll(() => player.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 15_000 })
-              .toBeGreaterThan(0);
+              .poll(() =>
+                piece.locator("img").evaluateAll((all: HTMLImageElement[]) => all.some((i) => i.naturalWidth > 0)),
+              )
+              .toBe(true);
+            // The browser of the tests cannot read an mp4: the film must at least answer.
+            const film = await page.locator("main a[href$='.mp4']").getAttribute("href");
+            const answer = await page.request.head(film ?? "");
+            expect([answer.status(), answer.headers()["content-type"]]).toEqual([200, "video/mp4"]);
             await page.goBack();
             await expect(page).toHaveURL(new RegExp(`${path}/?$`));
           }
