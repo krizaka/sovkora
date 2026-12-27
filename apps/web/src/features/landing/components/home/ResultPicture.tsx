@@ -12,7 +12,7 @@ const FOCUS: Partial<Record<PictureId, string>> = {
   "mini-ironing": "object-[50%_40%]",
   "still-table": "object-[42%_70%]",
   "mini-skating": "object-[52%_60%]",
-  lamp: "object-[50%_60%]",
+  riad: "object-[50%_72%]",
 };
 
 /**

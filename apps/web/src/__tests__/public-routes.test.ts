@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PUBLIC_REDIRECTS, REMOVED_PUBLIC, SIGNED_OUT_REDIRECTS } from "@/core/config/redirects";
+import { packResult } from "@/features/landing/utils/pack-results";
 import { NAV_ENTRIES, PACKS_PATH } from "@/features/landing/utils/site-nav";
 import { findPage } from "@/features/docs/utils/docs";
 import { splitLocalePrefix } from "@/core/i18n/locale-negotiation";
@@ -20,7 +21,8 @@ function resolves(address: string): boolean {
   const p = splitLocalePrefix(address).path;
   if (p === "/") return isPage("") || fs.existsSync(path.join(APP, "page.tsx"));
   if (p.startsWith("/docs/")) return Boolean(findPage(p.slice("/docs/".length))) || isPage(p);
-  return isPage(p);
+  const [, pack] = /^\/catalogue\/([^/]+)$/.exec(p) ?? [];
+  return isPage(p) || (isPage("catalogue/[pack]") && pack !== undefined && packResult(pack) !== undefined);
 }
 
 /** The ids the home declares (`id="studios"`, `<Section id="limits"`), what an `#anchor` must reach. */

@@ -18,6 +18,7 @@
       "/docs",
       "/docs/*",
       "/catalogue",
+      "/catalogue/*",
       "/features/*",
       "/gallery",
       "/models",

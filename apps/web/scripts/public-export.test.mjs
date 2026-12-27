@@ -38,7 +38,7 @@ const APP = join(dirname(fileURLToPath(import.meta.url)), "..");
 describe("the exported routes", () => {
   it("are the home, the packs, the docs and the privacy page, in French and in English", () => {
     assert.deepEqual(PUBLIC_LOCALES, ["fr", "en"]);
-    assert.deepEqual(PUBLIC_PAGES.slice(0, 3), ["", "catalogue", "docs"]);
+    assert.deepEqual(PUBLIC_PAGES.slice(0, 4), ["", "catalogue", "catalogue/media", "docs"]);
     assert.deepEqual(PUBLIC_PAGES.slice(-1), ["privacy"]);
     for (const route of ["/fr", "/en", "/fr/catalogue", "/en/catalogue", "/fr/docs", "/en/docs", "/en/privacy"]) {
       assert.ok(PUBLIC_ROUTES.includes(route), route);

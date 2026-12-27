@@ -19,7 +19,7 @@ interface ResultSpec {
 /** The results of the home's showcase, in order (boards of 2026-12-24, krizaka-internal#3339). */
 export const RESULTS: readonly ResultSpec[] = [
   { id: "miniature", output: "mini-skating" },
-  { id: "image", output: "lamp", typedIn: "en" },
+  { id: "image", output: "riad", typedIn: "en" },
   { id: "video", output: "cable-car", sound: true },
   { id: "shot", output: "duck-shot", input: "duck-keyframe" },
 ];

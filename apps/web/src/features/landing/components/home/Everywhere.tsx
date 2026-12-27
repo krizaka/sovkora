@@ -41,24 +41,26 @@ function Device({ words }: Readonly<{ words: { title: string; lines: readonly st
   );
 }
 
-/** The phone app and the Mac app. Without a real capture of the phone the section is not drawn; the Mac has words only. */
+/** The phone app and the Mac app, in words; the phone has its frame only when a real capture may be shown. */
 export function Everywhere({
   captures = sectionPictures("home", "phone"),
 }: Readonly<{ captures?: readonly ShownPicture[] }>) {
   const { t } = useTranslation();
   const { everywhere, alt } = t.publicHome;
   const [capture] = captures;
-  if (!capture) {
-    return null;
-  }
   return (
     <Section id="apps" title={everywhere.title} lead={everywhere.lead}>
-      <div className="grid gap-x-8 gap-y-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)]">
+      <div
+        className={cn(
+          "grid gap-x-8 gap-y-12",
+          capture ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)]" : "md:grid-cols-2",
+        )}
+      >
         <article className="flex flex-col gap-6">
-          <PhoneCapture capture={capture} alt={alt[capture.id]} />
+          {capture && <PhoneCapture capture={capture} alt={alt[capture.id]} />}
           <Device words={everywhere.phone} />
         </article>
-        <article className="md:self-center">
+        <article className={cn(capture && "md:self-center")}>
           <Device words={everywhere.mac} />
         </article>
       </div>

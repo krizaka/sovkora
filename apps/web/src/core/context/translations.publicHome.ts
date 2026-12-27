@@ -51,9 +51,9 @@ const WORDS = {
       "Miniature figurines skating in front of a snowy wooden cabin",
       "Des figurines miniatures patinent devant une cabane de bois enneigée",
     ),
-    lamp: w(
-      "A ceramic lamp and a vase on a walnut desk, evening light",
-      "Une lampe de céramique et un vase sur un bureau de noyer, lumière du soir",
+    riad: w(
+      "A Moroccan riad courtyard in warm afternoon light: a tiled fountain, orange trees, carved arches",
+      "La cour d’un riad marocain dans la lumière chaude de l’après-midi : une fontaine de zellige, des orangers, des arches sculptées",
     ),
     "duck-keyframe": w(
       "Key frame: a mallard on a workbench, by a window in the rain",
@@ -62,10 +62,6 @@ const WORDS = {
     "duck-shot": w(
       "A mallard standing on a workbench, between a laptop and a lamp",
       "Un colvert debout sur un établi, entre un ordinateur portable et une lampe",
-    ),
-    "phone-result": w(
-      "The mobile app: a finished image Studio and the image it made",
-      "L’application mobile : un Studio d’image terminé et l’image produite",
     ),
   },
   loop: {
@@ -104,13 +100,13 @@ const WORDS = {
         got: w("An image", "Une image"),
       },
       image: {
-        kind: w("A sentence, then an image in 8.0 s", "Une phrase, puis une image en 8,0 s"),
+        kind: w("A sentence, then an image", "Une phrase, puis une image"),
         given: w(
-          "“A ceramic table lamp on a walnut desk, warm evening light, product photograph”",
-          "“A ceramic table lamp on a walnut desk, warm evening light, product photograph”",
+          "“A Moroccan riad courtyard in the late afternoon: a zellige tile fountain, orange trees, carved plaster arches, shafts of warm light…”",
+          "“A Moroccan riad courtyard in the late afternoon: a zellige tile fountain, orange trees, carved plaster arches, shafts of warm light…”",
         ),
-        note: w("Sentence typed in the app.", "Phrase tapée dans l’application, en anglais."),
-        got: w("An image, in 8.0 s", "Une image, en 8,0 s"),
+        note: w("The original sentence, shortened.", "Phrase d’origine, en anglais, abrégée."),
+        got: w("An image", "Une image"),
       },
       video: {
         kind: w("A silent shot, then its music", "Un plan muet, puis sa musique"),
@@ -134,7 +130,17 @@ const WORDS = {
       "A pack gathers the Studios of one trade or need, and you add it in one step.",
       "Un pack réunit les Studios d’un métier ou d’un besoin, et s’ajoute en une fois.",
     ),
-    dot: w("Dot: a real result exists.", "Point : un résultat réel existe."),
+    dot: w("Dot: open its real result.", "Point : ouvrir son résultat réel."),
+    /** The page of a pack's recorded result; its model and its sentence are data (`utils/pack-results.ts`). */
+    result: {
+      see: w("See the result", "Voir le résultat"),
+      title: w("Real result", "Résultat réel"),
+      sentence: w("The sentence given", "La phrase donnée"),
+      model: w("Model", "Modèle"),
+      time: w("Time", "Durée"),
+      duration: w("{minutes} min {seconds} s", "{minutes} min {seconds} s"),
+      file: w("Open the file", "Ouvrir le fichier"),
+    },
     all: w("See all packs", "Voir tous les packs"),
     page: {
       title: w("Packs.", "Les packs."),
@@ -162,7 +168,6 @@ const WORDS = {
           ),
         },
       ],
-      real: w("Real result", "Résultat réel"),
       note: w(
         "The packs offered in {brand}’s catalogue today. A result is shown once it has been made and recorded.",
         "Les packs proposés aujourd’hui dans le catalogue de {brand}. Un résultat est montré quand il a été produit et enregistré.",

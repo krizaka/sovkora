@@ -5,6 +5,7 @@
  * llms.txt / llms-full.txt (llmstxt.org). Structure only — the product words are the landing's own messages.
  */
 import { publicHome } from "@/core/context/translations.publicHome";
+import { PACK_RESULTS } from "@/features/landing/utils/pack-results";
 import { listPages, plainText, readDoc } from "@/features/docs/utils/docs";
 
 /** A page's words for `llms-full.txt`: its markdown, the schema blocks as their source text. */
@@ -78,6 +79,7 @@ export function publicPaths(): string[] {
   return [
     "/",
     "/catalogue",
+    ...PACK_RESULTS.map(({ pack }) => `/catalogue/${pack}`),
     "/desktop",
     "/pricing",
     "/open-source",

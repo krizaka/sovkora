@@ -3,17 +3,17 @@ import type { PublicHomeDictionary } from "@/core/context/translations.publicHom
 export type PublicPackId = keyof PublicHomeDictionary["packs"]["items"];
 
 /**
- * The packs the public site names, in the order of the page, and whether one of its results exists (`real`). Their words are
+ * The packs the public site names, in the order of the page; those with a recorded result are in `pack-results.ts`. Their words are
  * `t.publicHome.packs.items`; the test holds each one to its pack in the catalogue (`packs/` of this repository).
  */
 export const PUBLIC_PACKS = [
-  { id: "media", real: true },
-  { id: "documents", real: true },
-  { id: "french", real: false },
-  { id: "privacy", real: false },
-  { id: "prospecting", real: false },
-  { id: "realEstate", real: false },
-  { id: "insights", real: false },
-  { id: "wellbeing", real: false },
-  { id: "contributor", real: false },
-] as const satisfies readonly { id: PublicPackId; real: boolean }[];
+  { id: "media" },
+  { id: "documents" },
+  { id: "french" },
+  { id: "privacy" },
+  { id: "prospecting" },
+  { id: "realEstate" },
+  { id: "insights" },
+  { id: "wellbeing" },
+  { id: "contributor" },
+] as const satisfies readonly { id: PublicPackId }[];

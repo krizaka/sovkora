@@ -1,11 +1,15 @@
 "use client";
 
+import Link from "next/link";
+import { textLinkClass } from "@krizaka/ui/button/text-link";
 import { Card } from "@krizaka/ui/card";
 import { CardGrid } from "@krizaka/ui/card-grid";
+import { cn } from "@krizaka/ui/cn";
 import { Page } from "@krizaka/ui/page";
 import { PageHero } from "@krizaka/ui/page-hero";
 import { useTranslation } from "@/core/context/LocaleContext";
 import { PublicFrame } from "@/features/landing/components/home/PublicFrame";
+import { packResultPath } from "@/features/landing/utils/pack-results";
 import { PUBLIC_PACKS, type PublicPackId } from "@/features/landing/utils/public-packs";
 
 /** Choose, run, check: the three steps, numbered. */
@@ -28,10 +32,11 @@ function Steps() {
   );
 }
 
-/** One pack: its name and one or two of its Studios. The last line is only there when a real result exists. */
-function PackCard({ id, real }: Readonly<{ id: PublicPackId; real: boolean }>) {
+/** One pack: its name and one or two of its Studios. Its last line leads to its recorded result, when it has one. */
+function PackCard({ id }: Readonly<{ id: PublicPackId }>) {
   const { t } = useTranslation();
-  const { items, page } = t.publicHome.packs;
+  const { items, result } = t.publicHome.packs;
+  const path = packResultPath(id);
   return (
     <Card.Root radius="lg" className="flex h-full flex-col gap-4 p-6">
       <h2 className="m-0 font-display text-title-md text-fg-title">{items[id].name}</h2>
@@ -43,10 +48,17 @@ function PackCard({ id, real }: Readonly<{ id: PublicPackId; real: boolean }>) {
           </li>
         ))}
       </ul>
-      {real && (
-        <p className="m-0 mt-auto border-t border-border-default pt-3 text-body-sm font-semibold text-fg-accent">
-          {page.real}
-        </p>
+      {path && (
+        <Link
+          href={path}
+          aria-label={`${result.see}: ${items[id].name}`}
+          className={cn(
+            textLinkClass,
+            "mt-auto flex min-h-11 items-center border-t border-border-default pt-3 font-semibold underline",
+          )}
+        >
+          {result.see}
+        </Link>
       )}
     </Card.Root>
   );

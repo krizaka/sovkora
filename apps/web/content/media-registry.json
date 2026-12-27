@@ -128,11 +128,11 @@
       ]
     },
     {
-      "id": "lamp",
+      "id": "riad",
       "origin": "generated",
       "owner": "sovkora",
-      "location": "sites/sovkora/gallery/lamp.jpg",
-      "reason": "An image made in 8.0 s from the sentence typed in the app, as its capture shows.",
+      "location": "sites/sovkora/compare/moroccan-riad--flux-2-klein-4b.webp",
+      "reason": "An image made by the Image generation Studio from the sentence shown beside it (run 352eb15f-9022-4a56-a921-5f74a270250a of docs/measurements/runs.json).",
       "founderYes": true,
       "uses": [
         {
@@ -167,21 +167,6 @@
         {
           "page": "home",
           "role": "result"
-        }
-      ]
-    },
-    {
-      "id": "phone-result",
-      "origin": "test",
-      "owner": "sovkora",
-      "location": "sites/sovkora/mobile/studio-result",
-      "looks": true,
-      "reason": "A real capture of the phone app, cut under the result.",
-      "founderYes": true,
-      "uses": [
-        {
-          "page": "home",
-          "role": "phone"
         }
       ]
     }

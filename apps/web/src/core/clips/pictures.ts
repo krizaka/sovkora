@@ -9,10 +9,9 @@ export const PICTURE_IDS = [
   "mini-ironing",
   "still-table",
   "mini-skating",
-  "lamp",
+  "riad",
   "duck-keyframe",
   "duck-shot",
-  "phone-result",
 ] as const;
 export type PictureId = (typeof PICTURE_IDS)[number];
 
