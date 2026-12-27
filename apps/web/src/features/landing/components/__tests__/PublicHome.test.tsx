@@ -1,15 +1,19 @@
 import type * as React from "react";
 import "@testing-library/jest-dom";
 import axe from "axe-core";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { ThemeProvider } from "@krizaka/ui/theme";
+import { sectionPictures } from "@/core/clips/pictures";
 import { AuthFlagsProvider } from "@/core/context/AuthFlagsContext";
 import { translations, type Locale } from "@/core/context/translations";
 import { RETIRED_NAME, visibleWords } from "@/core/utils/visible-words.testkit";
 import { Everywhere } from "@/features/landing/components/home/Everywhere";
 import { PacksPage } from "@/features/landing/components/home/PacksPage";
+import { PackResultPage } from "@/features/landing/components/home/PackResultPage";
+import { PictureCarousel } from "@/features/landing/components/home/PictureCarousel";
 import { PublicHome } from "@/features/landing/components/home/PublicHome";
 import { StudioResults } from "@/features/landing/components/home/StudioResults";
+import { PACK_RESULTS, packResultPath } from "@/features/landing/utils/pack-results";
 import { PUBLIC_PACKS } from "@/features/landing/utils/public-packs";
 import { mockMotionAllowed, mockReducedMotion } from "@/__tests__/helpers/reduced-motion";
 
@@ -35,7 +39,7 @@ const LOCALES: Locale[] = ["en", "fr"];
 const CONTACT = (locale: Locale) => `https://www.krizaka.com/${locale}/contact?topic=sovkora&source=sovkora-app`;
 
 describe("the public home (krizaka-internal#3339)", () => {
-  it.each(LOCALES)("first screen: one main action, « Contact us », and three real results (%s)", (locale) => {
+  it.each(LOCALES)("first screen: one main action, « Contact us », and a real result (%s)", (locale) => {
     const { container } = show(<PublicHome />, locale);
     const words = translations[locale].publicHome.hero;
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(`${words.title1} ${words.title2}`);
@@ -43,7 +47,7 @@ describe("the public home (krizaka-internal#3339)", () => {
     expect(actions.map((a) => a.textContent)).toEqual([words.contact, words.studios]);
     expect(actions[0]).toHaveAttribute("href", CONTACT(locale));
     expect(actions.map((a) => a.classList.contains("bg-accent"))).toEqual([true, false]);
-    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(3);
+    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(1);
   });
 
   it("draws every section at once, none waiting for a scroll", () => {
@@ -57,31 +61,85 @@ describe("the public home (krizaka-internal#3339)", () => {
   it("shows the result picked in the list, with what was given and what came back", () => {
     show(<PublicHome />);
     const { studios, results } = translations.en.publicHome;
-    expect(screen.getByTestId("result-miniature")).toBeInTheDocument();
-    fireEvent.mouseDown(screen.getByRole("tab", { name: new RegExp(studios.shot) }));
-    const figure = screen.getByTestId("result-shot");
-    expect(figure).toHaveTextContent(results.items.shot.given);
-    expect(figure).toHaveTextContent(results.items.shot.got);
+    expect(screen.getByTestId("result-image")).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: new RegExp(studios.video) }));
+    const figure = screen.getByTestId("result-video");
+    expect(figure).toHaveTextContent(results.items.video.given);
+    expect(figure).toHaveTextContent(results.items.video.got);
   });
 
-  it("draws neither the showcase nor the apps without a real result (no placeholder)", () => {
-    const { container, rerender } = show(<StudioResults results={[]} />);
+  describe("a pick in the list of results (krizaka-internal#8544)", () => {
+    const pick = (listTop: number, press: (tab: HTMLElement) => void = fireEvent.mouseDown) => {
+      jest.spyOn(globalThis, "requestAnimationFrame").mockImplementation((draw) => (draw(0), 0));
+      const scrolled = jest.fn();
+      HTMLElement.prototype.scrollIntoView = scrolled;
+      jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+        const top = this.getAttribute("role") === "tablist" ? listTop : 0;
+        return { top, bottom: top + 400 } as DOMRect;
+      });
+      show(<StudioResults />);
+      press(screen.getByRole("tab", { name: new RegExp(translations.en.publicHome.studios.video) }));
+      return scrolled;
+    };
+    afterEach(() => jest.restoreAllMocks());
+
+    it("brings the result into view when the list is below it", () => {
+      const scrolled = pick(500);
+      expect(scrolled).toHaveBeenCalledTimes(1);
+      expect(scrolled.mock.contexts[0]).toContainElement(screen.getByTestId("result-video"));
+    });
+
+    it("does not move the page when the list is beside it, nor for the keyboard", () => {
+      expect(pick(0)).not.toHaveBeenCalled();
+      cleanup();
+      expect(pick(500, (tab) => fireEvent.keyDown(tab, { key: "Enter" }))).not.toHaveBeenCalled();
+    });
+  });
+
+  it.each(LOCALES)(
+    "turns the pictures of the first screen one at a time, each published and described (%s)",
+    (locale) => {
+      show(<PublicHome />, locale);
+      const { alt, carousel } = translations[locale].publicHome;
+      const box = within(screen.getByRole("region", { name: carousel.label }));
+      const seen = sectionPictures("home", "hero").map(({ id }) => {
+        expect(box.getByRole("img")).toHaveAccessibleName(alt[id]);
+        fireEvent.click(box.getByRole("button", { name: carousel.next }));
+        return id;
+      });
+      expect(seen).toHaveLength(7);
+      expect(box.getByRole("img")).toHaveAccessibleName(alt[seen[0]]);
+    },
+  );
+
+  it("draws no carousel without a picture (no placeholder)", () => {
+    const { container } = show(<PictureCarousel pictures={[]} />);
     expect(container.querySelector("section")).toBeNull();
-    rerender(<Everywhere captures={[]} />);
+  });
+
+  it("draws no showcase without a real result (no placeholder)", () => {
+    const { container } = show(<StudioResults results={[]} />);
     expect(container.querySelector("section")).toBeNull();
+  });
+
+  it.each(LOCALES)("keeps the words of the apps without a capture, and draws no frame (%s)", (locale) => {
+    const { container } = show(<Everywhere captures={[]} />, locale);
+    const { phone, mac } = translations[locale].publicHome.everywhere;
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([phone.title, mac.title]);
+    expect(container.querySelector("img")).toBeNull();
   });
 
   it("stays complete as stills under reduced motion: no recording plays", () => {
     const { container } = show(<PublicHome />);
     expect(container.querySelectorAll("video")).toHaveLength(0);
-    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(3);
+    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(1);
   });
 
   it("plays the first result where motion is allowed, over its still", () => {
     mockMotionAllowed();
     const { container } = show(<PublicHome />);
     expect(container.querySelectorAll("[data-testid=hero-results] video")).toHaveLength(1);
-    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(3);
+    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(1);
   });
 
   it("the bar holds the Studios and the packs, the footer the packs page and the contact", () => {
@@ -95,18 +153,46 @@ describe("the public home (krizaka-internal#3339)", () => {
 });
 
 describe("the packs page (krizaka-internal#3339)", () => {
-  it.each(LOCALES)("names every public pack with its Studios, the real result only where one exists (%s)", (locale) => {
-    show(<PacksPage />, locale);
+  it.each(LOCALES)(
+    "names every public pack with its Studios, and leads to the result of those that have one, only those (%s)",
+    (locale) => {
+      show(<PacksPage />, locale);
+      const { packs } = translations[locale].publicHome;
+      const cards = within(screen.getByRole("list", { name: packs.title })).getAllByRole("heading", { level: 2 });
+      expect(cards.map((h) => h.textContent)).toEqual(PUBLIC_PACKS.map(({ id }) => packs.items[id].name));
+      const seen = screen.getAllByRole("link", { name: new RegExp(`^${packs.result.see}`) });
+      expect(seen.map((a) => a.getAttribute("href"))).toEqual(PACK_RESULTS.map(({ pack }) => `/catalogue/${pack}`));
+      expect(screen.getAllByText(packs.result.see)).toHaveLength(PACK_RESULTS.length);
+    },
+  );
+
+  it.each(LOCALES)("a dot of the home's list of packs is a link to that pack's result (%s)", (locale) => {
+    show(<PublicHome />, locale);
     const { packs } = translations[locale].publicHome;
-    const cards = within(screen.getByRole("list", { name: packs.title })).getAllByRole("heading", { level: 2 });
-    expect(cards.map((h) => h.textContent)).toEqual(PUBLIC_PACKS.map(({ id }) => packs.items[id].name));
-    expect(screen.getAllByText(packs.page.real)).toHaveLength(PUBLIC_PACKS.filter((p) => p.real).length);
+    const list = screen.getByRole("region", { name: packs.title });
+    const links = within(within(list).getByRole("list")).getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(PACK_RESULTS.map(({ pack }) => packResultPath(pack)));
+    expect(within(list).getAllByRole("listitem")).toHaveLength(PUBLIC_PACKS.length);
+  });
+
+  it.each(LOCALES)("a result page shows the piece, its sentence, its model and its time (%s)", (locale) => {
+    const { container } = show(<PackResultPage pack="media" />, locale);
+    const [result] = PACK_RESULTS;
+    const { alt } = translations[locale].publicHome;
+    expect(within(screen.getByTestId("pack-result")).getByRole("region", { name: alt[result.output] })).toBeVisible();
+    expect(container).toHaveTextContent(result.sentence);
+    expect(container).toHaveTextContent(result.model);
+    expect(container).toHaveTextContent("3 min 15 s");
+    // Without a script the piece is still one plain link away.
+    const { file } = translations[locale].publicHome.packs.result;
+    expect(screen.getByRole("link", { name: file }).getAttribute("href")).toMatch(/^https:.*\.mp4$/);
   });
 });
 
 describe.each([
   ["home", <PublicHome key="home" />],
   ["packs", <PacksPage key="packs" />],
+  ["result", <PackResultPage key="result" pack="media" />],
 ])("the public %s page", (_name, page) => {
   it.each(LOCALES)("has no axe violation and never says the retired name (%s)", async (locale) => {
     const { container } = show(page, locale);

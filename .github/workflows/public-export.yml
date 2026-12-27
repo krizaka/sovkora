@@ -40,3 +40,11 @@ jobs:
         run: pnpm build:public
       - name: Check the export with the shared guard
         run: pnpm check:public
+      - name: Install the browser of the phone journey
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Every tap that offers a result leads to one, on the built export (krizaka-internal#8544)
+        env:
+          E2E_BASE_URL: http://127.0.0.1:4173
+        run: |
+          node scripts/serve-public.mjs out-public 4173 &
+          ./node_modules/.bin/playwright test e2e/home-phone-results.spec.ts --project=chromium --reporter=github

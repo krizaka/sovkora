@@ -86,11 +86,11 @@
       ]
     },
     {
-      "id": "mini-ironing",
+      "id": "desert-camp",
       "origin": "generated",
       "owner": "sovkora",
-      "location": "sites/sovkora/gallery/mini-ironing.webp",
-      "reason": "An image made by the Miniature Studio.",
+      "location": "sites/sovkora/gallery/desert-camp.webp",
+      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
       "founderYes": true,
       "uses": [
         {
@@ -100,11 +100,11 @@
       ]
     },
     {
-      "id": "still-table",
+      "id": "mtl-terrasse",
       "origin": "generated",
       "owner": "sovkora",
-      "location": "sites/sovkora/gallery/still-table.webp",
-      "reason": "An image made by the Still life Studio.",
+      "location": "sites/sovkora/gallery/mtl-terrasse.webp",
+      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
       "founderYes": true,
       "uses": [
         {
@@ -114,74 +114,73 @@
       ]
     },
     {
-      "id": "mini-skating",
+      "id": "chefchaouen",
       "origin": "generated",
       "owner": "sovkora",
-      "location": "sites/sovkora/gallery/mini-skating.webp",
-      "reason": "An image made by the Miniature Studio from the sentence shown beside it.",
+      "location": "sites/sovkora/showcase/chefchaouen.webp",
+      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
       "founderYes": true,
       "uses": [
         {
           "page": "home",
-          "role": "result"
+          "role": "hero"
         }
       ]
     },
     {
-      "id": "lamp",
+      "id": "tea-pour",
       "origin": "generated",
       "owner": "sovkora",
-      "location": "sites/sovkora/gallery/lamp.jpg",
-      "reason": "An image made in 8.0 s from the sentence typed in the app, as its capture shows.",
-      "founderYes": true,
-      "uses": [
-        {
-          "page": "home",
-          "role": "result"
-        }
-      ]
-    },
-    {
-      "id": "duck-keyframe",
-      "origin": "generated",
-      "owner": "sovkora",
-      "location": "sites/sovkora/films/keyframe-5.webp",
-      "reason": "The key frame given to the video Studio.",
-      "founderYes": true,
-      "uses": [
-        {
-          "page": "home",
-          "role": "result"
-        }
-      ]
-    },
-    {
-      "id": "duck-shot",
-      "origin": "generated",
-      "owner": "sovkora",
-      "location": "sites/sovkora/films/shot-duck",
+      "location": "sites/sovkora/gallery-video/tea-pour",
       "loop": true,
-      "reason": "The shot made from that key frame.",
+      "reason": "A shot made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "hero"
+        }
+      ]
+    },
+    {
+      "id": "old-port",
+      "origin": "generated",
+      "owner": "sovkora",
+      "location": "sites/sovkora/showcase/old-port.webp",
+      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "hero"
+        }
+      ]
+    },
+    {
+      "id": "mtl-snow",
+      "origin": "generated",
+      "owner": "sovkora",
+      "location": "sites/sovkora/gallery/mtl-snow.webp",
+      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "hero"
+        }
+      ]
+    },
+    {
+      "id": "alps",
+      "origin": "generated",
+      "owner": "sovkora",
+      "location": "sites/sovkora/compare/alps-dawn--flux-2-klein-4b.webp",
+      "reason": "An image made by the Image generation Studio from the sentence shown beside it (run ecfdbd20-0abc-4b65-8ff1-42d52e5c3957 of docs/measurements/runs.json).",
       "founderYes": true,
       "uses": [
         {
           "page": "home",
           "role": "result"
-        }
-      ]
-    },
-    {
-      "id": "phone-result",
-      "origin": "test",
-      "owner": "sovkora",
-      "location": "sites/sovkora/mobile/studio-result",
-      "looks": true,
-      "reason": "A real capture of the phone app, cut under the result.",
-      "founderYes": true,
-      "uses": [
-        {
-          "page": "home",
-          "role": "phone"
         }
       ]
     }

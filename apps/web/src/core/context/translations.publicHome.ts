@@ -20,18 +20,12 @@ const WORDS = {
     ),
     contact: w("Contact us", "Nous contacter"),
     studios: w("See the Studios", "Voir les Studios"),
-    legend: w(
-      "Images and video made with AI, in {brand}’s Studios.",
-      "Images et vidéo faites par IA, dans les Studios de {brand}.",
-    ),
+    legend: w("Created in {brand}, with AI.", "Créé dans {brand}, avec l’IA."),
   },
   /** The names of the Studios whose results are shown. */
   studios: {
-    miniature: w("Miniature", "Miniature"),
     image: w("Image generation", "Génération d’image"),
     video: w("Video and music", "Vidéo et musique"),
-    shot: w("Film shot", "Plan de film"),
-    still: w("Still life", "Nature morte"),
   },
   /** What each picture shows, by its id in `content/media-registry.json`. */
   alt: {
@@ -39,33 +33,33 @@ const WORDS = {
       "An orange cable car above a mountain valley at dawn",
       "Une cabine de téléphérique orange au-dessus d’une vallée de montagne à l’aube",
     ),
-    "mini-ironing": w(
-      "Two miniature grandmothers in embroidered clothes, around a low table and a basket of oranges",
-      "Deux grands-mères miniatures en habits brodés, autour d’une table basse et d’un panier d’oranges",
+    "desert-camp": w(
+      "A tent open on the dunes at sunset, a fire and two camels",
+      "Une tente ouverte sur les dunes au couchant, un feu et deux chameaux",
     ),
-    "still-table": w(
-      "Bread, olives and lemons on a wooden table by a window",
-      "Du pain, des olives et des citrons sur une table de bois, près d’une fenêtre",
+    "mtl-terrasse": w(
+      "A terrace in a Montreal street at night, string lights above the wet cobblestones",
+      "Une terrasse dans une rue de Montréal la nuit, des guirlandes au-dessus des pavés mouillés",
     ),
-    "mini-skating": w(
-      "Miniature figurines skating in front of a snowy wooden cabin",
-      "Des figurines miniatures patinent devant une cabane de bois enneigée",
+    chefchaouen: w(
+      "A lane of blue walls going down towards sunlit mountains",
+      "Une ruelle aux murs bleus qui descend vers des montagnes au soleil",
     ),
-    lamp: w(
-      "A ceramic lamp and a vase on a walnut desk, evening light",
-      "Une lampe de céramique et un vase sur un bureau de noyer, lumière du soir",
+    "tea-pour": w(
+      "Tea poured from high into a small engraved cup, steam in the light",
+      "Du thé versé de haut dans un petit gobelet gravé, la vapeur dans la lumière",
     ),
-    "duck-keyframe": w(
-      "Key frame: a mallard on a workbench, by a window in the rain",
-      "Image clé : un colvert sur un établi, près d’une fenêtre sous la pluie",
+    "old-port": w(
+      "A tall ship moored in an old harbour at nightfall, the quay lamps on the water",
+      "Un grand voilier amarré dans un vieux port à la tombée de la nuit, les lampes du quai sur l’eau",
     ),
-    "duck-shot": w(
-      "A mallard standing on a workbench, between a laptop and a lamp",
-      "Un colvert debout sur un établi, entre un ordinateur portable et une lampe",
+    "mtl-snow": w(
+      "A Montreal street under the snow at night, its outside stairs and a pink light",
+      "Une rue de Montréal sous la neige la nuit, ses escaliers extérieurs et une lumière rose",
     ),
-    "phone-result": w(
-      "The mobile app: a finished image Studio and the image it made",
-      "L’application mobile : un Studio d’image terminé et l’image produite",
+    alps: w(
+      "The Alps at dawn, pink peaks above a valley filled with mist",
+      "Les Alpes à l’aube, des sommets roses au-dessus d’une vallée dans la brume",
     ),
   },
   loop: {
@@ -88,29 +82,31 @@ const WORDS = {
     retry: w("Try again", "Réessayer"),
     time: w("{time} of {duration}", "{time} sur {duration}"),
   },
+  /** The carousel of pictures of the first screen. */
+  carousel: {
+    label: w("Created in {brand}", "Créé dans {brand}"),
+    previous: w("Previous picture", "Image précédente"),
+    next: w("Next picture", "Image suivante"),
+    slide: w("{n} of {total}", "{n} sur {total}"),
+    pause: w("Pause the pictures", "Mettre les images en pause"),
+    play: w("Play the pictures", "Faire défiler les images"),
+    carousel: w("carousel", "carrousel"),
+    slideRole: w("picture", "image"),
+  },
   results: {
     title: w("What the Studios have made.", "Ce que les Studios ont produit."),
     label: w("Results from the Studios", "Résultats des Studios"),
     given: w("Given", "Donné"),
     got: w("Result", "Reçu"),
     items: {
-      miniature: {
+      image: {
         kind: w("A sentence, then an image", "Une phrase, puis une image"),
         given: w(
-          "“A tiny winter park in Montreal: figurines skating on a frozen pond, a small plain wooden cabin with a glowing window…”",
-          "« Un petit parc d’hiver à Montréal : des figurines patinent sur un étang gelé, une cabane de bois, une fenêtre allumée… »",
+          "“The Alps at dawn above a valley in mist: snow-capped peaks glowing pink, a cable car gliding over the pine forest, first light…”",
+          "“The Alps at dawn above a valley in mist: snow-capped peaks glowing pink, a cable car gliding over the pine forest, first light…”",
         ),
-        note: w("The original sentence, shortened.", "Phrase d’origine en anglais, traduite et abrégée."),
+        note: w("The original sentence, shortened.", "Phrase d’origine, en anglais, abrégée."),
         got: w("An image", "Une image"),
-      },
-      image: {
-        kind: w("A sentence, then an image in 8.0 s", "Une phrase, puis une image en 8,0 s"),
-        given: w(
-          "“A ceramic table lamp on a walnut desk, warm evening light, product photograph”",
-          "“A ceramic table lamp on a walnut desk, warm evening light, product photograph”",
-        ),
-        note: w("Sentence typed in the app.", "Phrase tapée dans l’application, en anglais."),
-        got: w("An image, in 8.0 s", "Une image, en 8,0 s"),
       },
       video: {
         kind: w("A silent shot, then its music", "Un plan muet, puis sa musique"),
@@ -121,11 +117,6 @@ const WORDS = {
         ),
         got: w("The shot, with its music", "Le plan, avec sa musique"),
       },
-      shot: {
-        kind: w("A key frame, then a shot", "Une image clé, puis un plan"),
-        given: w("A key frame, a still image.", "Une image clé, fixe."),
-        got: w("A film shot", "Un plan de film"),
-      },
     },
   },
   packs: {
@@ -134,7 +125,17 @@ const WORDS = {
       "A pack gathers the Studios of one trade or need, and you add it in one step.",
       "Un pack réunit les Studios d’un métier ou d’un besoin, et s’ajoute en une fois.",
     ),
-    dot: w("Dot: a real result exists.", "Point : un résultat réel existe."),
+    dot: w("Dot: open its real result.", "Point : ouvrir son résultat réel."),
+    /** The page of a pack's recorded result; its model and its sentence are data (`utils/pack-results.ts`). */
+    result: {
+      see: w("See the result", "Voir le résultat"),
+      title: w("Real result", "Résultat réel"),
+      sentence: w("The sentence given", "La phrase donnée"),
+      model: w("Model", "Modèle"),
+      time: w("Time", "Durée"),
+      duration: w("{minutes} min {seconds} s", "{minutes} min {seconds} s"),
+      file: w("Open the file", "Ouvrir le fichier"),
+    },
     all: w("See all packs", "Voir tous les packs"),
     page: {
       title: w("Packs.", "Les packs."),
@@ -162,7 +163,6 @@ const WORDS = {
           ),
         },
       ],
-      real: w("Real result", "Résultat réel"),
       note: w(
         "The packs offered in {brand}’s catalogue today. A result is shown once it has been made and recorded.",
         "Les packs proposés aujourd’hui dans le catalogue de {brand}. Un résultat est montré quand il a été produit et enregistré.",
@@ -325,10 +325,7 @@ const WORDS = {
           "Retrouvez vos tâches : leur état, et ce qu’elles ont produit.",
         ),
       ],
-      note: w(
-        `A real capture of the app. ${NOT_DISTRIBUTED.en}`,
-        `Capture réelle de l’application, en anglais. ${NOT_DISTRIBUTED.fr}`,
-      ),
+      note: w(NOT_DISTRIBUTED.en, NOT_DISTRIBUTED.fr),
     },
     mac: {
       title: w("On your Mac", "Sur votre Mac"),

@@ -21,8 +21,18 @@ export const publicDocsIndex = (entries) => entries.filter((entry) => PUBLIC_DOC
 export const publicDocsSources = (sources) =>
   Object.fromEntries(Object.entries(sources).filter(([, slug]) => PUBLIC_DOCS.includes(slug)));
 
+/** The packs whose recorded result has its page: the same list as `src/features/landing/utils/pack-results.ts` (its test compares). */
+export const PUBLIC_PACK_RESULTS = ["media"];
+
 /** The pages under `/<locale>/` that are exported ("" is the home). No pricing page: no price is shown until sign-ups open (krizaka-internal#7321). */
-export const PUBLIC_PAGES = ["", "catalogue", "docs", ...PUBLIC_DOCS.map((slug) => `docs/${slug}`), "privacy"];
+export const PUBLIC_PAGES = [
+  "",
+  "catalogue",
+  ...PUBLIC_PACK_RESULTS.map((pack) => `catalogue/${pack}`),
+  "docs",
+  ...PUBLIC_DOCS.map((slug) => `docs/${slug}`),
+  "privacy",
+];
 
 /** The routes the export holds, as the check reads them in the output folder (`/fr`, `/fr/docs`, …). */
 export const PUBLIC_ROUTES = PUBLIC_LOCALES.flatMap((locale) =>
@@ -37,6 +47,7 @@ export const STAGED_FILES = [
   { at: "layout.tsx", from: join("public-build", "root-layout.tsx") },
   { at: "page.tsx", from: join("src", "app", "page.tsx") },
   { at: join("catalogue", "page.tsx"), from: join("src", "app", "catalogue", "page.tsx") },
+  { at: join("catalogue", "[pack]", "page.tsx"), from: join("src", "app", "catalogue", "[pack]", "page.tsx") },
   { at: join("docs", "page.tsx"), from: join("src", "app", "docs", "page.tsx") },
   { at: join("docs", "[slug]", "page.tsx"), from: join("src", "app", "docs", "[slug]", "page.tsx") },
   { at: join("privacy", "page.tsx"), from: join("src", "app", "privacy", "page.tsx") },

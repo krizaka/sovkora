@@ -5,6 +5,7 @@ import { PICTURES, type PictureEntry, sectionPictures } from "@/core/clips/pictu
 import { translations } from "@/core/context/translations";
 import { RESULTS, shownResults } from "@/features/landing/utils/home-results";
 import models from "@/features/landing/utils/models.generated.json";
+import { PACK_RESULTS, resultPicture } from "@/features/landing/utils/pack-results";
 import { PUBLIC_PACKS, type PublicPackId } from "@/features/landing/utils/public-packs";
 
 const LOCALES = ["en", "fr"] as const;
@@ -60,12 +61,11 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
     expect(names.filter((name) => said.includes(words(name)))).toEqual([]);
   });
 
-  it("leaves out a result whose picture is missing, its input included", () => {
+  it("leaves out a result whose picture is missing", () => {
     const every = PICTURES.map(({ id }) => ({ id, src: `${id}.webp` }));
     const ids = (pictures: typeof every) => shownResults(pictures).map((r) => r.id);
-    expect(ids(every)).toEqual(["miniature", "image", "video", "shot"]);
-    expect(ids(every.filter((p) => p.id !== "lamp"))).toEqual(["miniature", "video", "shot"]);
-    expect(ids(every.filter((p) => p.id !== "duck-keyframe"))).toEqual(["miniature", "image", "video"]);
+    expect(ids(every)).toEqual(["image", "video"]);
+    expect(ids(every.filter((p) => p.id !== "alps"))).toEqual(["video"]);
     expect(ids([])).toEqual([]);
   });
 
@@ -78,8 +78,16 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
     expect(sectionPictures("home", "hero", [{ ...entry, origin: "generated", founderYes: undefined }])).toEqual([]);
   });
 
-  it("has three real results on the first screen today, each published", () => {
-    expect(sectionPictures("home", "hero").map((p) => p.id)).toEqual(["cable-car", "mini-ironing", "still-table"]);
+  it("has seven real pictures on the first screen today, each published", () => {
+    expect(sectionPictures("home", "hero").map((p) => p.id)).toEqual([
+      "cable-car",
+      "desert-camp",
+      "mtl-terrasse",
+      "chefchaouen",
+      "tea-pour",
+      "old-port",
+      "mtl-snow",
+    ]);
   });
 
   it.each(LOCALES)("says of both apps that they are not distributed yet, in the same words (%s)", (locale) => {
@@ -87,7 +95,7 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
     expect(mac.note).toBe(
       { en: "Test build, not distributed yet.", fr: "Version d’essai, pas encore distribuée." }[locale],
     );
-    expect(phone.note.endsWith(` ${mac.note}`)).toBe(true);
+    expect(phone.note).toBe(mac.note);
   });
 
   it.each(LOCALES)("says that Verikora is being built on Sovkora, never that it runs on it today (%s)", (locale) => {
@@ -95,11 +103,36 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
     expect(line).toMatch({ en: /is being built on Sovkora/, fr: /se construit sur Sovkora/ }[locale]);
   });
 
-  it("has every result of the showcase and the phone's capture in both themes today, each published", () => {
-    expect(shownResults().map((r) => r.id)).toEqual(["miniature", "image", "video", "shot"]);
-    const [phone] = sectionPictures("home", "phone");
-    expect(phone.src).toContain("studio-result-light.");
-    expect(phone.dark).toContain("studio-result-dark.");
+  it("has every result of the showcase today, each published", () => {
+    expect(shownResults().map((r) => r.id)).toEqual(["image", "video"]);
+  });
+
+  it("shows no refused picture: the image result is the Alps at dawn", () => {
+    const { output } = shownResults().find((r) => r.id === "image") ?? {};
+    expect(output?.src).toContain("compare/alps-dawn--");
+    expect(translations.en.publicHome.results.items.image.given).toContain("The Alps at dawn");
+    // What the founder refused on 2026-12-26; the phone's capture had the lamp as its result.
+    const refused = /lamp|studio-result|mini-|duck|riad|still-table|arcade|ruelle|nova-ardent/;
+    expect(PICTURES.filter(({ id, location }) => refused.test(`${id} ${location}`))).toEqual([]);
+  });
+});
+
+describe("the recorded results of the packs (krizaka-internal#8544)", () => {
+  const { runs } = JSON.parse(
+    readFileSync(join(process.cwd(), "..", "..", "docs", "measurements", "runs.json"), "utf8"),
+  ) as { runs: { runId: string; outcome: string; seconds: number; model: string }[] };
+
+  it.each(PACK_RESULTS)("the result of « $pack » is published, and its facts are those of its run", (result) => {
+    expect(resultPicture(result)).toBeDefined();
+    const run = runs.find(({ runId }) => runId === result.runId);
+    expect(run).toMatchObject({ outcome: "succeeded", seconds: result.seconds });
+    expect(run?.model.replaceAll("-", " ")).toContain(result.model.toLowerCase().replaceAll("-", " "));
+  });
+
+  it("the export publishes a page for each, and no other", () => {
+    const routes = readFileSync(join(process.cwd(), "scripts", "public-routes.mjs"), "utf8");
+    const [, listed] = /PUBLIC_PACK_RESULTS = (\[[^\]]*\])/.exec(routes) ?? [];
+    expect(JSON.parse(listed)).toEqual(PACK_RESULTS.map(({ pack }) => pack));
   });
 });
 

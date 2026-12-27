@@ -13,6 +13,24 @@
 .public-home-results {
   padding-bottom: var(--kz-section-space);
 }
+/* The pictures: tall enough to be seen on a phone, wide enough to stay whole in a desktop's first screen. */
+.public-home-carousel {
+  --picture-ratio: 1 / 1;
+}
+/* A finger's size for its buttons. */
+.public-home-carousel [role="toolbar"] button {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+/* The wide frame keeps the cup under the tea. */
+.public-home-carousel :is([src*="tea-pour"], [poster*="tea-pour"]) {
+  object-position: 50% 100%;
+}
+@media (min-width: 40rem) {
+  .public-home-carousel {
+    --picture-ratio: 21 / 9;
+  }
+}
 .public-home .kz-section:last-child > .kz-frame {
   padding-bottom: calc(2 * var(--kz-section-space));
 }

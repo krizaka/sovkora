@@ -9,21 +9,14 @@ import { useTranslation } from "@/core/context/LocaleContext";
 /** The part of each picture that stays in view when its frame crops it. */
 const FOCUS: Partial<Record<PictureId, string>> = {
   "cable-car": "object-[46%_50%]",
-  "mini-ironing": "object-[50%_40%]",
-  "still-table": "object-[42%_70%]",
-  "mini-skating": "object-[52%_60%]",
-  lamp: "object-[50%_60%]",
+  alps: "object-[50%_35%]",
 };
 
 /**
  * A result filling its frame (`relative`, with its own ratio): the still, and over it the recording with its pause control. Under
  * reduced motion the still stays alone.
  */
-export function ResultPicture({
-  picture,
-  describedBy,
-  eager = false,
-}: Readonly<{ picture: ShownPicture; describedBy?: string; eager?: boolean }>) {
+export function ResultPicture({ picture, eager = false }: Readonly<{ picture: ShownPicture; eager?: boolean }>) {
   const { t } = useTranslation();
   const { alt, loop } = t.publicHome;
   const fit = cn("absolute inset-0 h-full w-full object-cover", FOCUS[picture.id]);
@@ -46,7 +39,6 @@ export function ResultPicture({
           labels={loop}
           className={fit}
           control="bottom-end"
-          describedBy={describedBy}
         />
       )}
     </>
