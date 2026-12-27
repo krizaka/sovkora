@@ -78,8 +78,16 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
     expect(sectionPictures("home", "hero", [{ ...entry, origin: "generated", founderYes: undefined }])).toEqual([]);
   });
 
-  it("has three real results on the first screen today, each published", () => {
-    expect(sectionPictures("home", "hero").map((p) => p.id)).toEqual(["cable-car", "desert-camp", "mtl-terrasse"]);
+  it("has seven real pictures on the first screen today, each published", () => {
+    expect(sectionPictures("home", "hero").map((p) => p.id)).toEqual([
+      "cable-car",
+      "desert-camp",
+      "mtl-terrasse",
+      "chefchaouen",
+      "tea-pour",
+      "old-port",
+      "mtl-snow",
+    ]);
   });
 
   it.each(LOCALES)("says of both apps that they are not distributed yet, in the same words (%s)", (locale) => {

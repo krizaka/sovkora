@@ -20,10 +20,7 @@ const WORDS = {
     ),
     contact: w("Contact us", "Nous contacter"),
     studios: w("See the Studios", "Voir les Studios"),
-    legend: w(
-      "Images and video made with AI, in {brand}’s Studios.",
-      "Images et vidéo faites par IA, dans les Studios de {brand}.",
-    ),
+    legend: w("Created in {brand}, with AI.", "Créé dans {brand}, avec l’IA."),
   },
   /** The names of the Studios whose results are shown. */
   studios: {
@@ -41,16 +38,16 @@ const WORDS = {
       "Une tente ouverte sur les dunes au couchant, un feu et deux chameaux",
     ),
     "mtl-terrasse": w(
-      "A terrace in a Montreal street at night, string lights on the wet cobblestones",
-      "Une terrasse dans une rue de Montréal la nuit, des guirlandes sur les pavés mouillés",
+      "A terrace in a Montreal street at night, string lights above the wet cobblestones",
+      "Une terrasse dans une rue de Montréal la nuit, des guirlandes au-dessus des pavés mouillés",
     ),
     chefchaouen: w(
       "A lane of blue walls going down towards sunlit mountains",
       "Une ruelle aux murs bleus qui descend vers des montagnes au soleil",
     ),
     "tea-pour": w(
-      "Tea poured from high into a small engraved glass, steam in the light",
-      "Du thé versé de haut dans un petit verre gravé, la vapeur dans la lumière",
+      "Tea poured from high into a small engraved cup, steam in the light",
+      "Du thé versé de haut dans un petit gobelet gravé, la vapeur dans la lumière",
     ),
     "old-port": w(
       "A tall ship moored in an old harbour at nightfall, the quay lamps on the water",
@@ -85,10 +82,16 @@ const WORDS = {
     retry: w("Try again", "Réessayer"),
     time: w("{time} of {duration}", "{time} sur {duration}"),
   },
-  /** The wall of pictures under the first screen. */
-  wall: {
-    title: w("Images made with AI.", "Des images faites par IA."),
-    lead: w("From {brand}’s Studios.", "Dans les Studios de {brand}."),
+  /** The carousel of pictures of the first screen. */
+  carousel: {
+    label: w("Created in {brand}", "Créé dans {brand}"),
+    previous: w("Previous picture", "Image précédente"),
+    next: w("Next picture", "Image suivante"),
+    slide: w("{n} of {total}", "{n} sur {total}"),
+    pause: w("Pause the pictures", "Mettre les images en pause"),
+    play: w("Play the pictures", "Faire défiler les images"),
+    carousel: w("carousel", "carrousel"),
+    slideRole: w("picture", "image"),
   },
   results: {
     title: w("What the Studios have made.", "Ce que les Studios ont produit."),

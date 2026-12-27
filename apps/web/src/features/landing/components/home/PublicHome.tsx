@@ -7,7 +7,6 @@ import { useTranslation } from "@/core/context/LocaleContext";
 import { ContactButton } from "@/features/landing/components/home/ContactButton";
 import { Everywhere } from "@/features/landing/components/home/Everywhere";
 import { HomeHero } from "@/features/landing/components/home/HomeHero";
-import { PictureWall } from "@/features/landing/components/home/PictureWall";
 import { PublicFrame } from "@/features/landing/components/home/PublicFrame";
 import { RuledLines } from "@/features/landing/components/home/RuledLines";
 import { StudioResults } from "@/features/landing/components/home/StudioResults";
@@ -60,7 +59,6 @@ export function PublicHome() {
   return (
     <PublicFrame onHome>
       <HomeHero />
-      <PictureWall />
       <StudioResults />
       <Everywhere />
       <HowItWorks />

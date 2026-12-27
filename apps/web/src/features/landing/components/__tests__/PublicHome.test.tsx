@@ -3,13 +3,14 @@ import "@testing-library/jest-dom";
 import axe from "axe-core";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { ThemeProvider } from "@krizaka/ui/theme";
+import { sectionPictures } from "@/core/clips/pictures";
 import { AuthFlagsProvider } from "@/core/context/AuthFlagsContext";
 import { translations, type Locale } from "@/core/context/translations";
 import { RETIRED_NAME, visibleWords } from "@/core/utils/visible-words.testkit";
 import { Everywhere } from "@/features/landing/components/home/Everywhere";
 import { PacksPage } from "@/features/landing/components/home/PacksPage";
 import { PackResultPage } from "@/features/landing/components/home/PackResultPage";
-import { PictureWall } from "@/features/landing/components/home/PictureWall";
+import { PictureCarousel } from "@/features/landing/components/home/PictureCarousel";
 import { PublicHome } from "@/features/landing/components/home/PublicHome";
 import { StudioResults } from "@/features/landing/components/home/StudioResults";
 import { PACK_RESULTS, packResultPath } from "@/features/landing/utils/pack-results";
@@ -38,7 +39,7 @@ const LOCALES: Locale[] = ["en", "fr"];
 const CONTACT = (locale: Locale) => `https://www.krizaka.com/${locale}/contact?topic=sovkora&source=sovkora-app`;
 
 describe("the public home (krizaka-internal#3339)", () => {
-  it.each(LOCALES)("first screen: one main action, « Contact us », and three real results (%s)", (locale) => {
+  it.each(LOCALES)("first screen: one main action, « Contact us », and a real result (%s)", (locale) => {
     const { container } = show(<PublicHome />, locale);
     const words = translations[locale].publicHome.hero;
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(`${words.title1} ${words.title2}`);
@@ -46,7 +47,7 @@ describe("the public home (krizaka-internal#3339)", () => {
     expect(actions.map((a) => a.textContent)).toEqual([words.contact, words.studios]);
     expect(actions[0]).toHaveAttribute("href", CONTACT(locale));
     expect(actions.map((a) => a.classList.contains("bg-accent"))).toEqual([true, false]);
-    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(3);
+    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(1);
   });
 
   it("draws every section at once, none waiting for a scroll", () => {
@@ -95,17 +96,24 @@ describe("the public home (krizaka-internal#3339)", () => {
     });
   });
 
-  it("shows the wall of pictures right under the first screen, each published and described", () => {
-    const { container } = show(<PublicHome />);
-    const wall = within(screen.getByTestId("picture-wall")).getAllByRole("img");
-    expect(wall).toHaveLength(4);
-    expect(wall.every((picture) => (picture.getAttribute("alt") ?? "").length > 20)).toBe(true);
-    const [images, studios] = ["images", "studios"].map((id) => container.querySelector(`#${id}`) as HTMLElement);
-    expect(images.compareDocumentPosition(studios) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
+  it.each(LOCALES)(
+    "turns the pictures of the first screen one at a time, each published and described (%s)",
+    (locale) => {
+      show(<PublicHome />, locale);
+      const { alt, carousel } = translations[locale].publicHome;
+      const box = within(screen.getByRole("region", { name: carousel.label }));
+      const seen = sectionPictures("home", "hero").map(({ id }) => {
+        expect(box.getByRole("img")).toHaveAccessibleName(alt[id]);
+        fireEvent.click(box.getByRole("button", { name: carousel.next }));
+        return id;
+      });
+      expect(seen).toHaveLength(7);
+      expect(box.getByRole("img")).toHaveAccessibleName(alt[seen[0]]);
+    },
+  );
 
-  it("draws no wall without a picture (no placeholder)", () => {
-    const { container } = show(<PictureWall pictures={[]} />);
+  it("draws no carousel without a picture (no placeholder)", () => {
+    const { container } = show(<PictureCarousel pictures={[]} />);
     expect(container.querySelector("section")).toBeNull();
   });
 
@@ -124,14 +132,14 @@ describe("the public home (krizaka-internal#3339)", () => {
   it("stays complete as stills under reduced motion: no recording plays", () => {
     const { container } = show(<PublicHome />);
     expect(container.querySelectorAll("video")).toHaveLength(0);
-    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(3);
+    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(1);
   });
 
   it("plays the first result where motion is allowed, over its still", () => {
     mockMotionAllowed();
     const { container } = show(<PublicHome />);
     expect(container.querySelectorAll("[data-testid=hero-results] video")).toHaveLength(1);
-    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(3);
+    expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(1);
   });
 
   it("the bar holds the Studios and the packs, the footer the packs page and the contact", () => {

@@ -31,15 +31,15 @@ const wholeOnScreen = (page: Page, selector: string) =>
       }).length,
   );
 
-for (const [size, viewport, results] of [
-  ["a phone", PHONE, 1],
-  ["a desktop", { width: 1440, height: 900 }, 3],
+for (const [size, viewport] of [
+  ["a phone", PHONE],
+  ["a desktop", { width: 1440, height: 900 }],
 ] as const) {
-  test(`the first screen of ${size} holds one main action and ${results} of the three results`, async ({ page }) => {
+  test(`the first screen of ${size} holds one main action and a whole picture`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/", { waitUntil: "networkidle" });
     expect(await wholeOnScreen(page, "main a[href*='/contact']")).toBe(1);
-    expect(await wholeOnScreen(page, "[data-testid=hero-results] li")).toBe(results);
+    expect(await wholeOnScreen(page, "[data-testid=hero-results] li[data-active]")).toBe(1);
   });
 }
 
@@ -60,7 +60,7 @@ for (const [name, viewport] of [
       }).observe({ type: "layout-shift", buffered: true });
     });
     await page.goto("/", { waitUntil: "networkidle" });
-    await expect(page.getByTestId("hero-results").getByRole("listitem")).toHaveCount(3);
+    await expect(page.getByTestId("hero-results").getByRole("listitem")).toHaveCount(1);
     expect(await page.evaluate(() => (globalThis as unknown as { shifts: number }).shifts)).toBeLessThan(0.02);
     await page.close();
   });
@@ -89,7 +89,7 @@ test("axe finds nothing with the phone panel open", async ({ page }) => {
 test("under reduced motion every result is a still, none is missing", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(page.getByTestId("hero-results").getByRole("img")).toHaveCount(3);
+  await expect(page.getByTestId("hero-results").getByRole("img")).toHaveCount(1);
   expect(await page.evaluate(() => [...document.querySelectorAll("video")].filter((v) => !v.paused).length)).toBe(0);
   for (const id of SECTIONS) await expect(page.locator(id)).toBeVisible();
 });

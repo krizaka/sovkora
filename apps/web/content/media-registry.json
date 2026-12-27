@@ -123,7 +123,7 @@
       "uses": [
         {
           "page": "home",
-          "role": "wall"
+          "role": "hero"
         }
       ]
     },
@@ -131,13 +131,14 @@
       "id": "tea-pour",
       "origin": "generated",
       "owner": "sovkora",
-      "location": "sites/sovkora/gallery-video/tea-pour-poster.webp",
-      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
+      "location": "sites/sovkora/gallery-video/tea-pour",
+      "loop": true,
+      "reason": "A shot made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
       "founderYes": true,
       "uses": [
         {
           "page": "home",
-          "role": "wall"
+          "role": "hero"
         }
       ]
     },
@@ -151,7 +152,7 @@
       "uses": [
         {
           "page": "home",
-          "role": "wall"
+          "role": "hero"
         }
       ]
     },
@@ -165,7 +166,7 @@
       "uses": [
         {
           "page": "home",
-          "role": "wall"
+          "role": "hero"
         }
       ]
     },
