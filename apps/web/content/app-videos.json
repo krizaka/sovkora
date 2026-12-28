@@ -5,34 +5,34 @@
     {
       "platform": "mac",
       "flow": "control-panel",
-      "seconds": 10.3,
-      "capturedAt": "2026-12-26T05:27:55.736Z",
+      "seconds": 10.4,
+      "capturedAt": "2026-12-28T05:30:44.941Z",
       "files": {
-        "webm": "sites/sovkora/download/mac-control-panel.bb5e977e18.webm",
-        "mp4": "sites/sovkora/download/mac-control-panel.ba886f5c10.mp4",
-        "poster": "sites/sovkora/download/mac-control-panel.a2c4f9ce33.jpg"
+        "webm": "sites/sovkora/download/mac-control-panel.80c9d0c8c3.webm",
+        "mp4": "sites/sovkora/download/mac-control-panel.7a1117308f.mp4",
+        "poster": "sites/sovkora/download/mac-control-panel.40170ee343.jpg"
       }
     },
     {
       "platform": "web",
       "flow": "chat",
-      "seconds": 13.2,
-      "capturedAt": "2026-12-27T05:27:19.514Z",
+      "seconds": 12.9,
+      "capturedAt": "2026-12-28T05:30:25.202Z",
       "files": {
-        "webm": "sites/sovkora/download/web-chat.084ad7759e.webm",
-        "mp4": "sites/sovkora/download/web-chat.6bdfb2ad79.mp4",
-        "poster": "sites/sovkora/download/web-chat.913b3ea6be.jpg"
+        "webm": "sites/sovkora/download/web-chat.17f1c581a7.webm",
+        "mp4": "sites/sovkora/download/web-chat.4264576edd.mp4",
+        "poster": "sites/sovkora/download/web-chat.2300ae33fd.jpg"
       }
     },
     {
       "platform": "web",
       "flow": "studio",
-      "seconds": 20.4,
-      "capturedAt": "2026-12-27T05:27:28.007Z",
+      "seconds": 18.9,
+      "capturedAt": "2026-12-28T05:30:37.554Z",
       "files": {
-        "webm": "sites/sovkora/download/web-studio.51662668ab.webm",
-        "mp4": "sites/sovkora/download/web-studio.84f87c54b6.mp4",
-        "poster": "sites/sovkora/download/web-studio.2ac2fc6d5e.jpg"
+        "webm": "sites/sovkora/download/web-studio.c86ce801ac.webm",
+        "mp4": "sites/sovkora/download/web-studio.53f544b139.mp4",
+        "poster": "sites/sovkora/download/web-studio.9237cf86b5.jpg"
       }
     }
   ]
