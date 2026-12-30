@@ -16,6 +16,8 @@ jest.mock("@/core/context/LocaleContext", () => ({
 }));
 
 const LOCALES: Locale[] = ["en", "fr"];
+/** The words with their own no-break spaces: the default reading turns them into plain ones. */
+const asWritten = { normalizer: (text: string) => text.trim() };
 const CLOSED = { login: false, signup: false, github: false, google: false };
 
 beforeEach(mockReducedMotion);
@@ -34,10 +36,10 @@ describe("the carousel of the packs page (krizaka-internal#8613)", () => {
     const shown = sectionPictures("packs", "packs");
     expect(shown.map(({ id }) => id)).toEqual(["cinematic-view", ...PACK_RESULTS.map(({ output }) => output)]);
     const box = within(screen.getByRole("region", { name: packs.carousel }));
-    expect(box.getByText(cinematic.soon)).toBeInTheDocument();
+    expect(box.getByText(cinematic.soon, asWritten)).toBeInTheDocument();
     for (const picture of shown) {
       expect(box.getByRole("img")).toHaveAccessibleName(alt[picture.id]);
-      expect(box.getByText(credit[picture.credit])).toBeInTheDocument();
+      expect(box.getByText(credit[picture.credit], asWritten)).toBeInTheDocument();
       fireEvent.click(box.getByRole("button", { name: carousel.next }));
     }
   });

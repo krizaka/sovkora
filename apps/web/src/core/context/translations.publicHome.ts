@@ -15,7 +15,7 @@ const NOT_DISTRIBUTED = { en: "Test build, not distributed yet.", fr: "Version d
  */
 const COMING = {
   en: "Coming soon to {brand}. On screen, our film “La même scène”.",
-  fr: "Il arrive bientôt dans {brand}. À l’écran, notre film « La même scène ».",
+  fr: "Il arrive bientôt dans {brand}. À l’écran, notre film «\u00a0La même scène\u00a0».",
 };
 
 const WORDS = {

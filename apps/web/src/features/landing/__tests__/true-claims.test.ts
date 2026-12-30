@@ -52,7 +52,7 @@ describe("the public home says only what is true today (krizaka-internal#7446)",
     const { publicHome } = translations[locale];
     const { cinematic, credit } = publicHome;
     const soon = { fr: /Il arrive bientôt dans Sovkora\./, en: /Coming soon to Sovkora\./ }[locale];
-    const film = { fr: /À l’écran, notre film « La même scène »\./, en: /On screen, our film “La même scène”\./ }[
+    const film = { fr: /À l’écran, notre film «\sLa même scène\s»\./, en: /On screen, our film “La même scène”\./ }[
       locale
     ];
     // Both sentences stand wherever the mock-up is drawn: in the section of the home, and as the credit of its slide.

@@ -11,6 +11,8 @@ jest.mock("@/core/context/LocaleContext", () => ({
 }));
 
 const LOCALES: Locale[] = ["en", "fr"];
+/** The words with their own no-break spaces: the default reading turns them into plain ones. */
+const asWritten = { normalizer: (text: string) => text.trim() };
 
 describe("the coming cinematic pack on the home (krizaka-internal#8613)", () => {
   it.each(LOCALES)("shows the pack, its pictures and that it comes soon, with nothing to press (%s)", (locale) => {
@@ -19,7 +21,7 @@ describe("the coming cinematic pack on the home (krizaka-internal#8613)", () => 
     const { alt, cinematic } = translations[locale].publicHome;
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(cinematic.title);
     for (const words of [cinematic.lead, cinematic.export, cinematic.soon]) {
-      expect(screen.getByText(words)).toBeInTheDocument();
+      expect(screen.getByText(words, asWritten)).toBeInTheDocument();
     }
     expect(screen.getAllByRole("img").map((img) => img.getAttribute("alt"))).toEqual([
       alt["cinematic-view"],
