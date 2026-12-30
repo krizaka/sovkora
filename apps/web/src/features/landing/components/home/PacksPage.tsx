@@ -99,7 +99,7 @@ export function PacksPage() {
           pictures={sectionPictures("packs", "packs")}
           label={carousel}
           className="public-packs-carousel mb-10 lg:mb-14"
-          beside={(picture) => <PackBeside picture={picture} />}
+          beside={PackBeside}
         />
         <CardGrid as="ul" aria-label={title} min={330}>
           {PUBLIC_PACKS.map((pack) => (

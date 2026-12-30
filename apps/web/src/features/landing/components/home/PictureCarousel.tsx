@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useState, useSyncExternalStore } from "react";
+import { type ComponentType, useState, useSyncExternalStore } from "react";
 import { cn } from "@krizaka/ui/cn";
 import { MediaCarousel } from "@krizaka/ui/media-carousel";
 import { sectionPictures, type ShownPicture } from "@/core/clips/pictures";
@@ -38,13 +38,13 @@ export function PictureCarousel({
   pictures = sectionPictures("home", "hero"),
   label,
   className,
-  beside,
+  beside: Beside,
 }: Readonly<{
   pictures?: ShownPicture[];
   label?: string;
   className?: string;
   /** What is said beside the picture on screen: it changes with it. */
-  beside?: (picture: ShownPicture) => ReactNode;
+  beside?: ComponentType<{ picture: ShownPicture }>;
 }>) {
   const { t, locale } = useTranslation();
   const { alt, carousel, credit: credits } = t.publicHome;
@@ -75,7 +75,7 @@ export function PictureCarousel({
         };
       })}
     >
-      {beside?.(pictures[active] ?? pictures[0])}
+      {Beside && <Beside picture={pictures[active] ?? pictures[0]} />}
     </MediaCarousel>
   );
 }
