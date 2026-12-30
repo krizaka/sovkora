@@ -10,13 +10,14 @@ import { BrandProvider } from "@/core/context/BrandContext";
 import { LocaleProvider } from "@/core/context/LocaleContext";
 import { AppCharts } from "@/core/components/AppCharts";
 import { DEFAULT_BRAND } from "@/core/brand/brand";
+import { ArrivalSignal } from "./ArrivalSignal";
 
 /** Every way in closed: the export has no sign-in and no sign-up. */
 const NO_ACCOUNTS = { login: false, signup: false, github: false, google: false };
 
 /**
  * The provider tree of the public export: the theme, the language and the charts — no session, no tenant, no job stream, no
- * command palette, no toaster (nothing that calls the API).
+ * command palette, no toaster (nothing that calls the API). `ArrivalSignal` counts the visit.
  */
 export function PublicProviders({ children }: Readonly<{ children: ReactNode }>) {
   return (
@@ -26,6 +27,7 @@ export function PublicProviders({ children }: Readonly<{ children: ReactNode }>)
           <QueryProvider>
             <LocaleProvider>
               <MotionObserver />
+              <ArrivalSignal />
               <AppCharts>
                 <PageTransition>{children}</PageTransition>
               </AppCharts>
