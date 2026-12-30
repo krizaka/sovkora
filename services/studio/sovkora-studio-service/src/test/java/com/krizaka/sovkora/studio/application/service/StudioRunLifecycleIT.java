@@ -13,6 +13,7 @@ import com.krizaka.billing.domain.port.CreditAuthorizationClient;
 import com.krizaka.sovkora.jobs.api.domain.model.FailureCause;
 import com.krizaka.sovkora.jobs.api.domain.port.CapabilityRoutingClient;
 import com.krizaka.sovkora.studio.StudioSchema;
+import com.krizaka.sovkora.studio.api.domain.exception.TurnConsentRequiredException;
 import com.krizaka.sovkora.studio.api.domain.model.RunStatus;
 import com.krizaka.sovkora.studio.api.domain.model.RunStepStatus;
 import com.krizaka.sovkora.studio.api.domain.model.StepDispatch;
@@ -892,6 +893,76 @@ class StudioRunLifecycleIT {
     assertThrows(IllegalArgumentException.class, () -> runService.resume(runId, ACTOR, "nope"));
     assertThrows(
         RunNotFoundException.class, () -> runService.resume(runId, "someone-else", "caption"));
+  }
+
+  // ── a resume is a run: the owner's current consent is required (krizaka-internal#7537) ──
+
+  private static final String REGULATED_PACK = "resume-consent-pack";
+
+  /** A finished run of an installation whose regulated pack is in force at consent 1.0. */
+  private RunDetail finishedRunUnderRegulatedPack() {
+    RunDetail origin = startRun();
+    runService.cancel(origin.id(), ACTOR);
+    jdbcTemplate.update(
+        "INSERT INTO pack_category (category_key, icon_key) VALUES ('lifestyle', 'heart')"
+            + " ON CONFLICT DO NOTHING");
+    jdbcTemplate.update(
+        "INSERT INTO pack (pack_key, category_key, icon_key, regulatory_class, scope_guard,"
+            + " consent_version, consent_statement, safety, status)"
+            + " VALUES (?, 'lifestyle', 'sparkles', 'REGULATED', '{}', '1.0', 'Statement', '{}',"
+            + " 'PUBLISHED')",
+        REGULATED_PACK);
+    jdbcTemplate.update(
+        "INSERT INTO pack_studio (pack_key, studio_key) VALUES (?, ?)", REGULATED_PACK, STUDIO_KEY);
+    jdbcTemplate.update(
+        "UPDATE studio_installation SET consent_version = '1.0', consent_recorded_at = now()"
+            + " WHERE id = ?",
+        origin.installationId());
+    return origin;
+  }
+
+  private static void dropRegulatedPack() {
+    jdbcTemplate.update("DELETE FROM pack_studio WHERE pack_key = ?", REGULATED_PACK);
+    jdbcTemplate.update("DELETE FROM pack WHERE pack_key = ?", REGULATED_PACK);
+  }
+
+  private int runRows() {
+    return jdbcTemplate.queryForObject("SELECT count(*) FROM studio_run", Integer.class);
+  }
+
+  @Test
+  @DisplayName("[#7537] a resume is refused, before any hold or row, once the consent moved on")
+  void resumeIsRefusedWhenConsentIsStale() {
+    try {
+      RunDetail origin = finishedRunUnderRegulatedPack();
+      jdbcTemplate.update(
+          "UPDATE pack SET consent_version = '2.0' WHERE pack_key = ?", REGULATED_PACK);
+      int holdsBefore = credits.holds;
+      int rowsBefore = runRows();
+
+      assertThrows(
+          TurnConsentRequiredException.class,
+          () -> runService.resume(origin.id(), ACTOR, "showcase"));
+
+      assertEquals(holdsBefore, credits.holds, "no hold was taken");
+      assertEquals(rowsBefore, runRows(), "no run row was created");
+    } finally {
+      dropRegulatedPack();
+    }
+  }
+
+  @Test
+  @DisplayName("[#7537] a resume still works when the owner agreed to the current consent")
+  void resumeWorksWithCurrentConsent() {
+    try {
+      RunDetail origin = finishedRunUnderRegulatedPack();
+
+      RunDetail resumed = runService.resume(origin.id(), ACTOR, "showcase");
+
+      assertEquals(origin.id(), resumed.resumedFrom());
+    } finally {
+      dropRegulatedPack();
+    }
   }
 
   // ── restricted#279: a run's input file is purged at its terminal state ────
