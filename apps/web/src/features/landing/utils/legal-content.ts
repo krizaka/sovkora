@@ -65,7 +65,7 @@ const PRIVACY_WORDS = {
     "What Sovkora keeps on your machine, and what leaves it when you connect a provider.",
     "Ce que Sovkora garde sur votre machine, et ce qui en sort quand vous branchez un fournisseur.",
   ),
-  lastUpdated: w("Last updated: November 5, 2026", "Dernière mise à jour : 5 novembre 2026"),
+  lastUpdated: w("Last updated: December 30, 2026", "Dernière mise à jour : 30 décembre 2026"),
   intro: w(
     "Sovkora is designed with a strict local-first architecture. We believe that your private intelligence should remain completely yours. This Privacy Policy details how data is managed within the Sovkora client interface.",
     "Sovkora est conçu avec une architecture locale stricte. Nous croyons que votre intelligence privée doit rester entièrement vôtre. Cette politique détaille comment les données sont gérées dans l'interface client de Sovkora.",
@@ -104,6 +104,13 @@ const PRIVACY_WORDS = {
       text: w(
         "Person in charge of the protection of personal information: the president of Technologies Krizaka Inc. — confidentialite@krizaka.com",
         "Responsable de la protection des renseignements personnels : le président de Technologies Krizaka Inc. — confidentialite@krizaka.com",
+      ),
+    },
+    siteVisits: {
+      title: w("6. Visits to this website", "6. Les visites de ce site"),
+      text: w(
+        "On www.sovkora.com, we count arrivals to know how many people come and from which network, LinkedIn for example. When you arrive, your browser sends us the name of the previous site and the label of the link you followed. We keep only a total per day and per network: no cookie, no identifier, no IP address and no page you read. Cloudflare runs this counter: like any request, the signal reaches it with your IP address, used for a moment to block abuse and never saved by us, and it may be processed outside Québec. The totals are then sent to Grafana Cloud, in Canada.",
+        "Sur www.sovkora.com, nous comptons les arrivées pour savoir combien de personnes viennent, et de quel réseau, LinkedIn par exemple. À votre arrivée, votre navigateur nous envoie le nom du site précédent et l'étiquette du lien que vous avez suivi. Nous ne gardons qu'un total par jour et par réseau : aucun témoin (cookie), aucun identifiant, aucune adresse IP et aucune page lue. Cloudflare fait fonctionner ce compteur : comme toute requête, le signal lui parvient avec votre adresse IP, utilisée un instant pour bloquer les abus et jamais enregistrée par nous, et il peut être traité hors du Québec. Les totaux sont ensuite envoyés à Grafana Cloud, au Canada.",
       ),
     },
   },
