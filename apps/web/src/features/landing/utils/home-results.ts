@@ -4,34 +4,50 @@ import type { PublicHomeDictionary } from "@/core/context/translations.publicHom
 export type ResultId = keyof PublicHomeDictionary["results"]["items"];
 
 interface ResultSpec {
-  /** The Studio that made it: its name is `t.publicHome.studios[id]`, its words `t.publicHome.results.items[id]`. */
+  /** Its words are `t.publicHome.results.items[id]`. */
   id: ResultId;
   /** What came back. */
   output: PictureId;
-  /** The given sentence is shown as it was typed, in this language. */
-  typedIn?: "en";
-  /** The result has sound: it plays in a player, on a press, instead of looping in silence. */
-  sound?: boolean;
+  /** The sentence typed for it, in English: the page quotes its beginning, and a translation of it in French. */
+  sentence: string;
 }
 
-/** The results of the home's showcase, in order (boards of 2026-12-24, krizaka-internal#3339). */
+/**
+ * The results of the home's showcase, in order. The images are runs of the Studio « Montreal at night », which adds its own
+ * direction (light, lens, matter) after the sentence; the video is run e8bca125-ada6-4802-a4a9-f123bb6755d6 of
+ * `docs/measurements/runs.json` (krizaka-internal#8655).
+ */
 export const RESULTS: readonly ResultSpec[] = [
-  { id: "image", output: "alps", typedIn: "en" },
-  { id: "video", output: "cable-car", sound: true },
+  {
+    id: "terrace",
+    output: "mtl-terrasse",
+    sentence:
+      "A café terrace on a Montreal street at dusk: string lights over bistro tables with wine glasses and small plates, old greystone facades with wrought-iron balconies, people seen from behind.",
+  },
+  {
+    id: "port",
+    output: "old-port",
+    sentence:
+      "Slow lateral dolly along the quay: the amber lights of the Clock Tower and the lamps shimmer in long reflections on the glassy water, the moored ship's rigging sways very slightly, thin mist drifts across the river, distant silhouettes stroll along the quay, subtle parallax between the tower, the ship and the skyline. Steady cinematic camera, smooth natural motion.",
+  },
+  {
+    id: "snow",
+    output: "mtl-snow",
+    sentence:
+      "A quiet residential street in Montreal during the first snowfall at night, snow falling through warm streetlight, exterior staircases dusted with snow, footprints on the sidewalk.",
+  },
 ];
 
-export interface ShownResult extends Pick<ResultSpec, "id" | "typedIn" | "sound"> {
+export interface ShownResult {
+  id: ResultId;
   output: ShownPicture;
 }
 
 /** The results whose picture the registry shows: one without its real files is left out, never replaced. */
-export function shownResults(
-  pictures: readonly ShownPicture[] = sectionPictures("home", "result"),
-  results: readonly ResultSpec[] = RESULTS,
-): ShownResult[] {
+export function shownResults(pictures: readonly ShownPicture[] = sectionPictures("home", "result")): ShownResult[] {
   const byId = new Map(pictures.map((p) => [p.id, p]));
-  return results.flatMap(({ output, ...result }) => {
+  return RESULTS.flatMap(({ id, output }) => {
     const made = byId.get(output);
-    return made ? [{ ...result, output: made }] : [];
+    return made ? [{ id, output: made }] : [];
   });
 }

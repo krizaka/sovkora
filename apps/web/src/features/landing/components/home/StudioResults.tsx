@@ -1,68 +1,70 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
+import { textLinkClass } from "@krizaka/ui/button/text-link";
+import { cn } from "@krizaka/ui/cn";
 import { Section } from "@krizaka/ui/page";
 import { Tabs } from "@krizaka/ui/tabs";
 import { useTranslation } from "@/core/context/LocaleContext";
-import { PackNames } from "@/features/landing/components/home/PackNames";
 import { ResultFigure } from "@/features/landing/components/home/ResultFigure";
 import { type ShownResult, shownResults } from "@/features/landing/utils/home-results";
+import { PACKS_PATH } from "@/features/landing/utils/site-nav";
 
 /**
- * On a phone the list stands under the picture: a press on it brings the result back under the bar, the one already shown included.
- * It reads the press and not the click: the panel changes on the press, and the page can move under the finger before the click.
- * Nothing moves when the list is beside the picture, nor for the keyboard, whose focus stays in view.
+ * The list stands under the result: a press on it brings the picture back under the bar when it has left the screen, the one
+ * already shown included. It reads the press and not the click: the panel changes on the press, and the page can move under the
+ * finger before the click. Nothing moves for the keyboard, whose focus stays in view.
  */
-function showPicked(list: HTMLElement, panels: HTMLElement | null) {
+function showPicked(panels: HTMLElement | null) {
   requestAnimationFrame(() => {
-    if (panels && list.getBoundingClientRect().top >= panels.getBoundingClientRect().bottom) {
-      panels.scrollIntoView({ block: "start" });
+    const media = panels?.querySelector("[role=tabpanel]:not([hidden]) [data-result-media]");
+    const bar = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+    if (media && media.getBoundingClientRect().top < bar) {
+      media.scrollIntoView({ block: "start" });
     }
   });
 }
 
 /**
- * What the Studios made: one result at a time, picked from the list, what was given above what came back; the packs under the
- * list. A result without its real files is not in the list; without any result there is no section.
+ * What the Studios made, the one place of the page that shows it: the sentence given, then its real result, one at a time, picked
+ * from the list. A result without its real files is not in the list; without any result there is no section.
  */
 export function StudioResults({ results = shownResults() }: Readonly<{ results?: readonly ShownResult[] }>) {
-  const { t } = useTranslation();
-  const { results: words, studios } = t.publicHome;
+  const { results: words, credit, packs } = useTranslation().t.publicHome;
   const panels = useRef<HTMLDivElement>(null);
   if (results.length === 0) {
     return null;
   }
   return (
-    <Section id="studios" title={words.title}>
+    <Section id="studios" title={words.title} lead={`${credit["made-in-sovkora"]}.`}>
       {/* @ephemeral: the result looked at in the home's illustration, not a view of the page someone links to */}
-      <Tabs.Root
-        orientation="vertical"
-        defaultValue={results[0].id}
-        className="grid! grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]"
-      >
-        {/* One cell for every panel, so the list keeps its place whichever is shown. */}
-        <div ref={panels} className="min-w-0 scroll-mt-24">
+      <Tabs.Root defaultValue={results[0].id}>
+        <div ref={panels}>
           {results.map((result) => (
             <Tabs.Content key={result.id} value={result.id}>
               <ResultFigure result={result} />
             </Tabs.Content>
           ))}
         </div>
-        <div className="flex min-w-0 flex-col gap-8">
-          <Tabs.List
-            aria-label={words.label}
-            className="public-home-picks gap-0"
-            onMouseDown={(press) => showPicked(press.currentTarget, panels.current)}
-          >
-            {results.map(({ id }) => (
-              <Tabs.Trigger key={id} value={id} description={words.items[id].kind}>
-                {studios[id]}
-              </Tabs.Trigger>
-            ))}
-          </Tabs.List>
-          <PackNames />
-        </div>
+        <Tabs.List
+          aria-label={words.label}
+          className="public-home-picks mt-6"
+          onMouseDown={() => showPicked(panels.current)}
+        >
+          {results.map(({ id }) => (
+            <Tabs.Trigger key={id} value={id} description={words.items[id].kind}>
+              {words.items[id].name}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
       </Tabs.Root>
+      <p className="m-0 mt-8 text-pretty text-body-sm text-fg-secondary">
+        {packs.short}{" "}
+        <Link href={PACKS_PATH} className={cn(textLinkClass, "inline-flex min-h-11 items-center underline")}>
+          {packs.all}
+        </Link>
+      </p>
     </Section>
   );
 }

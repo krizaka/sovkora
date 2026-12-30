@@ -14,7 +14,7 @@ import { PackResultPage } from "@/features/landing/components/home/PackResultPag
 import { PictureCarousel } from "@/features/landing/components/home/PictureCarousel";
 import { PublicHome } from "@/features/landing/components/home/PublicHome";
 import { StudioResults } from "@/features/landing/components/home/StudioResults";
-import { PACK_RESULTS, packResultPath } from "@/features/landing/utils/pack-results";
+import { PACK_RESULTS } from "@/features/landing/utils/pack-results";
 import { PUBLIC_PACKS } from "@/features/landing/utils/public-packs";
 import { mockMotionAllowed, mockReducedMotion } from "@/__tests__/helpers/reduced-motion";
 
@@ -61,41 +61,39 @@ describe("the public home (krizaka-internal#3339)", () => {
     expect(container.querySelector("[data-reveal]")).toBeNull();
   });
 
-  it("shows the result picked in the list, with what was given and what came back", () => {
+  it("shows the result picked in the list, with the sentence given", () => {
     show(<PublicHome />);
-    const { studios, results } = translations.en.publicHome;
-    expect(screen.getByTestId("result-image")).toBeInTheDocument();
-    fireEvent.mouseDown(screen.getByRole("tab", { name: new RegExp(studios.video) }));
-    const figure = screen.getByTestId("result-video");
-    expect(figure).toHaveTextContent(results.items.video.given);
-    expect(figure).toHaveTextContent(results.items.video.got);
+    const { terrace, port } = translations.en.publicHome.results.items;
+    expect(screen.getByTestId("result-terrace")).toHaveTextContent(terrace.given);
+    fireEvent.mouseDown(screen.getByRole("tab", { name: new RegExp(port.name) }));
+    expect(screen.getByTestId("result-port")).toHaveTextContent(port.given);
+    expect(screen.queryByTestId("result-terrace")).toBeNull();
   });
 
   describe("a pick in the list of results (krizaka-internal#8544)", () => {
-    const pick = (listTop: number, press: (tab: HTMLElement) => void = fireEvent.mouseDown) => {
-      jest.spyOn(globalThis, "requestAnimationFrame").mockImplementation((draw) => (draw(0), 0));
+    const pick = (pictureTop: number, press: (tab: HTMLElement) => void = fireEvent.mouseDown) => {
+      const draws: FrameRequestCallback[] = [];
+      jest.spyOn(globalThis, "requestAnimationFrame").mockImplementation((draw) => draws.push(draw));
       const scrolled = jest.fn();
       HTMLElement.prototype.scrollIntoView = scrolled;
-      jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-        const top = this.getAttribute("role") === "tablist" ? listTop : 0;
-        return { top, bottom: top + 400 } as DOMRect;
-      });
+      jest.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ top: pictureTop, bottom: 0 } as DOMRect);
       show(<StudioResults />);
-      press(screen.getByRole("tab", { name: new RegExp(translations.en.publicHome.studios.video) }));
+      press(screen.getByRole("tab", { name: new RegExp(translations.en.publicHome.results.items.port.name) }));
+      draws.forEach((draw) => draw(0));
       return scrolled;
     };
     afterEach(() => jest.restoreAllMocks());
 
-    it("brings the result into view when the list is below it", () => {
-      const scrolled = pick(500);
+    it("brings the picture into view when it has left the screen", () => {
+      const scrolled = pick(-200);
       expect(scrolled).toHaveBeenCalledTimes(1);
-      expect(scrolled.mock.contexts[0]).toContainElement(screen.getByTestId("result-video"));
+      expect(screen.getByTestId("result-port")).toContainElement(scrolled.mock.contexts[0] as HTMLElement);
     });
 
-    it("does not move the page when the list is beside it, nor for the keyboard", () => {
-      expect(pick(0)).not.toHaveBeenCalled();
+    it("does not move the page when the picture is in view, nor for the keyboard", () => {
+      expect(pick(100)).not.toHaveBeenCalled();
       cleanup();
-      expect(pick(500, (tab) => fireEvent.keyDown(tab, { key: "Enter" }))).not.toHaveBeenCalled();
+      expect(pick(-200, (tab) => fireEvent.keyDown(tab, { key: "Enter" }))).not.toHaveBeenCalled();
     });
   });
 
@@ -208,15 +206,6 @@ describe("the packs page (krizaka-internal#3339)", () => {
       expect(screen.getAllByText(packs.result.see)).toHaveLength(PACK_RESULTS.length);
     },
   );
-
-  it.each(LOCALES)("a dot of the home's list of packs is a link to that pack's result (%s)", (locale) => {
-    show(<PublicHome />, locale);
-    const { packs } = translations[locale].publicHome;
-    const list = screen.getByRole("region", { name: packs.title });
-    const links = within(within(list).getByRole("list")).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(PACK_RESULTS.map(({ pack }) => packResultPath(pack)));
-    expect(within(list).getAllByRole("listitem")).toHaveLength(PUBLIC_PACKS.length);
-  });
 
   it.each(LOCALES)("a result page shows the piece, its sentence, its model and its time (%s)", (locale) => {
     const { container } = show(<PackResultPage pack="media" />, locale);

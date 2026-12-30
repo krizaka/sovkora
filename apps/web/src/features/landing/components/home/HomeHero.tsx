@@ -4,18 +4,18 @@ import { Button } from "@krizaka/ui/button";
 import { cn } from "@krizaka/ui/cn";
 import { Page } from "@krizaka/ui/page";
 import { PageHero } from "@krizaka/ui/page-hero";
-import type { ShownPicture } from "@/core/clips/pictures";
+import { filmInTurn, type ShownPicture } from "@/core/clips/pictures";
 import { useTranslation } from "@/core/context/LocaleContext";
 import { ContactButton } from "@/features/landing/components/home/ContactButton";
 import { PictureCarousel } from "@/features/landing/components/home/PictureCarousel";
 
 /** How long each entry stays, in seconds: the brand film's loop, another recording, a still. */
 const PACE = { film: 6, recording: 4, still: 3.5 };
-const paceOf = ({ film, sources }: ShownPicture) => {
-  if (film) {
+const paceOf = (picture: ShownPicture) => {
+  if (filmInTurn(picture)) {
     return PACE.film;
   }
-  return sources ? PACE.recording : PACE.still;
+  return picture.sources ? PACE.recording : PACE.still;
 };
 
 /** What a Studio is, then one main action and the way to the Studios. */

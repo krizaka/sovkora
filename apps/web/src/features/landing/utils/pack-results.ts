@@ -36,4 +36,4 @@ export const packResultPath = (pack: PublicPackId): string | undefined => packRe
 
 /** The published film or image of a result. */
 export const resultPicture = ({ output }: PackResult): ShownPicture | undefined =>
-  sectionPictures("home", "result").find((p) => p.id === output);
+  sectionPictures("packs", "result").find((p) => p.id === output);

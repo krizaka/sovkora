@@ -58,8 +58,7 @@ for (const locale of ["en-CA", "fr-CA"] as const) {
       });
 
       test("everything that offers a result leads to one", async ({ page }) => {
-        const root = locale === "fr-CA" ? "/fr" : "/en";
-        for (const path of [`${root}/catalogue`, root]) {
+        for (const path of [locale === "fr-CA" ? "/fr/catalogue" : "/en/catalogue"]) {
           await page.goto(path, { waitUntil: "networkidle" });
           const offers = page.locator("main li").filter({ hasText: OFFER });
           const count = await offers.count();
