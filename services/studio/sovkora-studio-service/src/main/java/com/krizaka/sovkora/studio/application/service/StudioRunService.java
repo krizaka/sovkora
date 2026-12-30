@@ -663,6 +663,8 @@ public class StudioRunService {
         throw new IllegalStateException(
             "installation is " + installation.status() + " and cannot run");
       }
+      // A resume is a run: refused before the cap, any hold or row if the consent moved on.
+      consentGate.requireCurrentConsent(origin.installationId());
     }
     enforceConcurrencyCap(actorId);
     Map<String, Object> inputs =
