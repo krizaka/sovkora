@@ -82,11 +82,12 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
     expect(sectionPictures("home", "hero").map(({ id, credit }) => [id, credit])).toEqual([
       ["la-meme-scene", "our-film"],
       ["mtl-terrasse", "made-in-sovkora"],
-      ["nadia", "our-film"],
+      ["karine", "our-film"],
       ["old-port", "made-in-sovkora"],
-      ["theo", "our-film"],
+      ["jules", "our-film"],
       ["mtl-snow", "made-in-sovkora"],
-      ["sam", "our-film"],
+      ["tous-dehors", "our-film"],
+      ["flamant", "our-film"],
     ]);
   });
 

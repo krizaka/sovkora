@@ -108,7 +108,7 @@ describe("the public home (krizaka-internal#3339)", () => {
         fireEvent.click(box.getByRole("button", { name: carousel.next }));
         return id;
       });
-      expect(seen).toHaveLength(7);
+      expect(seen).toHaveLength(8);
       expect(box.getByRole("img")).toHaveAccessibleName(alt[seen[0]]);
     },
   );

@@ -22,9 +22,9 @@
   width: 2.75rem;
   height: 2.75rem;
 }
-/* The square frame of a phone keeps the cyclist of the canal, on the right of the shot. */
-.public-home-carousel li:has([src*="loop-theo"], [poster*="loop-theo"]) :is(img, video) {
-  object-position: 85% 50%;
+/* The square frame of a phone keeps the whole face of Karine, on the left of the shot. */
+.public-home-carousel li:has([src*="loop-karine"], [poster*="loop-karine"]) :is(img, video) {
+  object-position: 20% 50%;
 }
 @media (min-width: 40rem) {
   .public-home-carousel {

@@ -7,11 +7,12 @@ import { hasMedia, mediaUrl } from "@/core/media/cdn";
 export const PICTURE_IDS = [
   "la-meme-scene",
   "mtl-terrasse",
-  "nadia",
+  "karine",
   "old-port",
-  "theo",
+  "jules",
   "mtl-snow",
-  "sam",
+  "tous-dehors",
+  "flamant",
   "cable-car",
   "alps",
 ] as const;
