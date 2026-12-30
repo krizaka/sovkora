@@ -17,6 +17,12 @@
 .public-home-carousel {
   --picture-ratio: 4 / 5;
 }
+/* The page is sent with the stills of a phone: a larger screen waits a moment for its own rather than show them cropped. */
+@media (min-width: 40rem) and (scripting: enabled) {
+  .public-home-carousel img[src*="-phone-poster."] {
+    visibility: hidden;
+  }
+}
 /* The button of the film: over the foot of the picture, above the line that counts them. */
 .public-home-film {
   position: absolute;

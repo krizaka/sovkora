@@ -35,11 +35,14 @@ export function PictureCarousel({
   pictures = sectionPictures("home", "hero"),
   label,
   className,
+  dwell,
   beside: Beside,
 }: Readonly<{
   pictures?: ShownPicture[];
   label?: string;
   className?: string;
+  /** How long a picture stays on screen, in seconds; the carousel's own pace without it. */
+  dwell?: (picture: ShownPicture) => number;
   /** What is said beside the picture on screen: it changes with it. */
   beside?: ComponentType<{ picture: ShownPicture }>;
 }>) {
@@ -54,9 +57,11 @@ export function PictureCarousel({
     return null;
   }
   const picture = pictures[active] ?? pictures[0];
+  const seconds = dwell?.(picture);
+  const pace = seconds ? { minDwell: seconds, maxDwell: seconds } : true;
   return (
     <MediaCarousel
-      autoplay={!isWatching}
+      autoplay={!isWatching && pace}
       data-testid="hero-results"
       className={cn("public-home-carousel", className)}
       ratio="var(--picture-ratio)"

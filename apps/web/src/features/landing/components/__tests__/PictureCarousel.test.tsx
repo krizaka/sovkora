@@ -1,4 +1,3 @@
-import "@testing-library/jest-dom";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { sectionPictures } from "@/core/clips/pictures";
@@ -27,7 +26,7 @@ const filesIn = (root: HTMLElement) =>
   );
 
 describe("the size of the films in the first screen (krizaka-internal#8613, krizaka-internal#8647)", () => {
-  const [film] = sectionPictures("home", "hero");
+  const [film] = sectionPictures("home", "hero").filter(({ id }) => id === "la-meme-scene");
 
   it.each([
     [390, "-phone"],
@@ -68,8 +67,9 @@ describe("the whole film (krizaka-internal#8647)", () => {
       mockLocale = locale;
       openAt(width);
       render(<PictureCarousel pictures={pictures} />);
+      const { carousel, film } = translations[locale].publicHome;
+      fireEvent.click(screen.getByRole("button", { name: carousel.next }));
       expect(document.body.innerHTML).not.toContain(name);
-      const { film } = translations[locale].publicHome;
       fireEvent.click(screen.getByRole("button", { name: fill(film.open, { seconds: 40 }) }));
       const dialog = await screen.findByRole("dialog");
       expect(dialog.innerHTML).toContain(`/${name}.`);
@@ -83,8 +83,12 @@ describe("the whole film (krizaka-internal#8647)", () => {
     mockLocale = "fr";
     openAt(390);
     render(<PictureCarousel pictures={pictures} />);
-    expect(opener()).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: translations.fr.publicHome.carousel.next }));
-    expect(opener()).toBeNull();
+    const { next } = translations.fr.publicHome.carousel;
+    const offered = pictures.map(({ id }) => {
+      const isOffered = opener() !== null;
+      fireEvent.click(screen.getByRole("button", { name: next }));
+      return isOffered ? id : null;
+    });
+    expect(offered.filter(Boolean)).toEqual(["la-meme-scene"]);
   });
 });
