@@ -6,8 +6,8 @@ import { llmsText, llmsFullText, publicPaths } from "@/app/_seo/seo";
 const RETIRED = ["architecture", "self-hosting", "cli", "worker-protocol", "measured-runs", "packs"] as const;
 const DOCS = path.join(process.cwd(), "content", "docs");
 
-describe("the docs index", () => {
-  it("lists only served docs", () => {
+describe("docs", () => {
+  it("the docs index lists only served docs", () => {
     const slugs = listPages().map((d) => d.slug);
     for (const slug of RETIRED) {
       expect(slugs).not.toContain(slug);
