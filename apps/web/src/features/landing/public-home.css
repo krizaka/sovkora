@@ -28,7 +28,7 @@
 }
 /* On a phone the pack's screen is cut under its picture: the player's bar would run under the carousel's own. */
 .public-packs-carousel {
-  --picture-ratio: 1170 / 1060;
+  --picture-ratio: 1170 / 1219;
 }
 .public-home-carousel li:has([src*="cinematic-view-phone"]) img {
   object-position: 50% 0;

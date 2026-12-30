@@ -40,7 +40,7 @@ export function CinematicPack({
   }
   return (
     <Section id="cinematic" className="public-home-cinematic" title={cinematic.title} lead={cinematic.lead}>
-      <MockUpScreen picture={view} className="aspect-[1170/1484] sm:aspect-[16/10]" />
+      <MockUpScreen picture={view} className="aspect-[1170/1640] sm:aspect-[16/10]" />
       <div className="mt-10 grid items-center gap-x-16 gap-y-8 md:mt-14 md:grid-cols-2">
         <p className="public-home-given m-0 max-w-[24ch] text-balance font-display font-semibold text-fg-title">
           {cinematic.export}
