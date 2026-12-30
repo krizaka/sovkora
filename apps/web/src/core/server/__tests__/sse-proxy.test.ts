@@ -40,6 +40,35 @@ describe("proxyEventStream", () => {
     expect(await res.text()).toBe("data: x\n\n");
   });
 
+  it("abortsUpstreamWhenClientLeaves", async () => {
+    (backendToken as jest.Mock).mockResolvedValue("u1");
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockResolvedValue(new Response("data: x\n\n"));
+    const client = new AbortController();
+    const req = { json: async () => ({ prompt: "hi" }), signal: client.signal } as unknown as NextRequest;
+    await proxyEventStream(req, proxy);
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(init.signal?.aborted).toBe(false);
+    client.abort();
+    expect(init.signal?.aborted).toBe(true);
+  });
+
+  it("cancelsReaderOnCancel", async () => {
+    (backendToken as jest.Mock).mockResolvedValue("u1");
+    const upstreamCancel = jest.fn();
+    const upstream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("data: x\n\n"));
+      },
+      cancel: upstreamCancel,
+    });
+    jest.spyOn(globalThis, "fetch").mockResolvedValue(new Response(upstream, { status: 200 }));
+    const res = await proxyEventStream(request('{"prompt":"hi"}'), proxy);
+    const reader = (res.body as ReadableStream).getReader();
+    await reader.read();
+    await reader.cancel();
+    expect(upstreamCancel).toHaveBeenCalledTimes(1);
+  });
+
   it("answers the gateway's status when it refuses, and 500 when it is unreachable", async () => {
     (backendToken as jest.Mock).mockResolvedValue("u1");
     jest

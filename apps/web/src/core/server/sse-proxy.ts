@@ -52,6 +52,7 @@ export async function proxyEventStream(req: NextRequest, { path, payload, log }:
         Accept: "text/event-stream",
       },
       body: JSON.stringify(payload({ prompt, model, body })),
+      signal: req.signal,
     });
 
     if (!response.ok) {
@@ -61,25 +62,24 @@ export async function proxyEventStream(req: NextRequest, { path, payload, log }:
     }
 
     // Wrap the response body in a ReadableStream to stream chunks immediately without buffering
+    const reader = response.body?.getReader();
     const stream = new ReadableStream({
-      async start(controller) {
-        if (!response.body) {
+      async pull(controller) {
+        if (!reader) {
           controller.close();
           return;
         }
-        const reader = response.body.getReader();
-
         try {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            controller.enqueue(value);
-          }
+          const { done, value } = await reader.read();
+          if (done) controller.close();
+          else controller.enqueue(value);
         } catch (err) {
           controller.error(err);
-        } finally {
-          controller.close();
         }
+      },
+      // The client left: free the upstream stream at once.
+      async cancel(reason) {
+        await reader?.cancel(reason);
       },
     });
 
