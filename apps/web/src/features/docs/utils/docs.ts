@@ -120,14 +120,11 @@ export function sourcesMap(): Record<string, string> {
 
 export const DIAGRAM_LANGS = [
   "architecture",
-  "pipeline",
   "sequence",
   "states",
   "cli-replay",
   "cli-journey",
   "cli-commands",
-  "pack-index",
-  "pack",
 ] as const;
 export type DiagramLang = (typeof DIAGRAM_LANGS)[number];
 export type Segment = { kind: "markdown"; text: string } | { kind: "diagram"; lang: DiagramLang; source: string };
@@ -146,7 +143,7 @@ function processDiagramLine(
   return diagram;
 }
 
-/** Splits a page into its markdown and its schema blocks (the fenced `architecture`, `pipeline`, `sequence`, `states`, `cli-*`). */
+/** Splits a page into its markdown and its schema blocks (the fenced `architecture`, `sequence`, `states`, `cli-*`). */
 export function splitSegments(body: string): Segment[] {
   const segments: Segment[] = [];
   let text: string[] = [];
@@ -191,14 +188,12 @@ function textOf(n: InlineNode): string {
  */
 export function tocOf(segments: readonly Segment[]): { id: string; label: string }[] {
   const items: { id: string; label: string }[] = [];
-  segments.forEach((s, i) => {
+  segments.forEach((s) => {
     if (s.kind !== "markdown") return;
-    const next = segments[i + 1];
-    const packHeading = next?.kind === "diagram" && next.lang === "pack";
     const blocks = parseSource(s.text, { headingIds: true }) as BlockNode[];
-    blocks.forEach((b, j) => {
+    blocks.forEach((b) => {
       if (b.type !== "heading" || !b.id) return;
-      const wanted = b.depth === 2 || (packHeading && b.depth === 3 && j === blocks.length - 1);
+      const wanted = b.depth === 2;
       if (wanted) items.push({ id: b.id, label: plain(b.children as InlineNode[]).replace(/^\d+[.)]\s+/, "") });
     });
   });

@@ -95,7 +95,7 @@ describe("the packs have a page of their own (krizaka-internal#3339)", () => {
   });
 
   it("are the catalogue page, in the sitemap and llms.txt; /docs/packs answers 308 to it", () => {
-    expect(JOURNEY_IDS).toContain("packs");
+    expect(JOURNEY_IDS).not.toContain("packs");
     expect(publicPaths()).toContain(PACKS_PATH);
     expect(llmsText()).toContain(PACKS_PATH);
     expect(PUBLIC_REDIRECTS.find((r) => r.source === "/docs/packs")).toMatchObject({ destination: PACKS_PATH });

@@ -41,8 +41,7 @@ describe("published docs", () => {
 
   it("covers the three journeys, in reading order: quickstart, then concepts, then the guides", () => {
     const journeys = [...new Set(listPages().map((d) => d.journey))];
-    // The packs catalogue is the public /catalogue page now (krizaka-internal#8040): its docs journey is empty.
-    expect(journeys).toEqual(JOURNEY_IDS.filter((id) => id !== "packs"));
+    expect(journeys).toEqual([...JOURNEY_IDS]);
     expect(
       listPages()
         .slice(0, 3)

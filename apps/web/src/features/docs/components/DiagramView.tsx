@@ -3,7 +3,6 @@
 import { CodeBlock } from "@krizaka/ui/code-block";
 import { useTranslation } from "@/core/context/LocaleContext";
 import type { DocsDiagramLabels } from "@/core/context/translations.docs";
-import { PackIndexView, PackView } from "@/features/docs/components/PackCatalogue";
 import type { DiagramData } from "@/features/docs/utils/diagram-data";
 import { chip, Figure, mono, rowGrid } from "./DiagramFigure";
 import { Architecture, CliJourney } from "./DiagramJourneys";
@@ -18,8 +17,6 @@ export function DiagramView({ data }: Readonly<{ data: DiagramData }>) {
   switch (data.kind) {
     case "sequence":
       return <Sequence block={data.block} l={l} />;
-    case "pipeline":
-      return <Pipeline data={data} l={l} />;
     case "states":
       return <States block={data.block} l={l} />;
     case "architecture":
@@ -37,10 +34,6 @@ export function DiagramView({ data }: Readonly<{ data: DiagramData }>) {
       );
     case "cli-journey":
       return <CliJourney data={data} l={l} />;
-    case "pack-index":
-      return <PackIndexView items={data.items} />;
-    case "pack":
-      return <PackView pack={data.pack} />;
     case "cli-commands":
       return <p className="my-4 text-sm text-fg-secondary">{data.text}</p>;
   }
@@ -88,43 +81,6 @@ function Sequence({
             </li>
           ),
         )}
-      </ol>
-    </Figure>
-  );
-}
-
-function Pipeline({ data, l }: Readonly<{ data: Extract<DiagramData, { kind: "pipeline" }>; l: DocsDiagramLabels }>) {
-  return (
-    <Figure title={l.pipeline}>
-      <h4 className="mb-2 mt-0 text-sm font-semibold text-fg">{l.coreChain}</h4>
-      <ol className="m-0 mb-5 list-none space-y-2 p-0">
-        {data.coreChain.map((c) => (
-          <li key={c.interceptor} className={rowGrid}>
-            <span className="pt-0.5 text-right font-mono text-xs text-fg-muted">{c.rank}</span>
-            <span>
-              <span className={mono}>{c.interceptor}</span> <span className="text-fg-muted">· {c.concern}</span>
-              <br />
-              {c.summary}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <h4 className="mb-2 mt-0 text-sm font-semibold text-fg">{l.configuredChain}</h4>
-      <ol className="m-0 list-none space-y-2 p-0">
-        {data.pipeline.map((p) => (
-          <li key={p.interceptor} className={rowGrid}>
-            <span className="pt-0.5 text-right font-mono text-xs text-fg-muted">{p.order}</span>
-            <span>
-              <span className={mono}>{p.interceptor}</span>{" "}
-              <span className="text-fg-muted">
-                · {p.concern} · {p.phase}
-              </span>
-              {!p.implemented && <span className="ml-2 text-xs text-fg-muted">({l.notBuilt})</span>}
-              <br />
-              {p.summary}
-            </span>
-          </li>
-        ))}
       </ol>
     </Figure>
   );

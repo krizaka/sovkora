@@ -18,18 +18,15 @@ beforeAll(() => {
 });
 
 describe("the docs hub", () => {
-  it("features Packs in one block right after the quickstart, linking the catalogue", () => {
-    const { container } = render(<DocsHub index={[]} journeys={[]} quickstart="npx orazaka install" popular={[]} />);
-    const d = translations.en.docs;
-    const link = screen.getByRole("link", { name: new RegExp(d.packsEntry.title) });
-    expect(link).toHaveAttribute("href", "/docs/packs");
-    expect(link).toHaveTextContent(d.packsEntry.line);
-    const code = container.querySelector("pre")!;
-    expect(code.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  it("announces no pack, no install and no code block", () => {
+    const { container } = render(<DocsHub index={[]} journeys={[]} popular={[]} />);
+    expect(screen.queryByRole("link", { name: /pack/i })).toBeNull();
+    expect(container.querySelector("pre")).toBeNull();
+    expect(container).not.toHaveTextContent(/install/i);
   });
 
   it("shows no hub recording while the registry gives it none: the studio run shows credits (krizaka-internal#7446)", () => {
-    render(<DocsHub index={[]} journeys={[]} quickstart="npx sovkora install" popular={[]} />);
+    render(<DocsHub index={[]} journeys={[]} popular={[]} />);
     expect(screen.queryByTestId("docs-media")).toBeNull();
     expect(screen.queryByTestId("clip-phone-studio")).toBeNull();
   });
