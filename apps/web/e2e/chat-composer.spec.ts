@@ -47,6 +47,12 @@ async function mockSlowAnswer(page: Page) {
   });
 }
 
+/** Opens « c1 » and waits for the page to settle: its first requests mount the chat again, which drops a typed text or a scroll. */
+async function openStoredThread(page: Page) {
+  await page.goto("/chat?conversationId=c1");
+  await page.waitForLoadState("networkidle");
+}
+
 const pillOf = (page: Page) => page.getByTestId("chat-input").locator("..");
 
 async function box(page: Page) {
@@ -113,8 +119,9 @@ test.describe("chat composer", () => {
       { id: "m1", role: "user", content: "Hi", timestamp: 1, kind: "text" },
       { id: "m2", role: "assistant", content: "Hello", timestamp: 2, kind: "text" },
     ]);
-    await page.goto("/chat?conversationId=c1");
+    await openStoredThread(page);
     await expect(page.getByTestId("chat-input")).toBeVisible();
+    await expect(page.getByText("Hello", { exact: true })).toBeVisible(); // the stored thread is loaded: the page answers
 
     const before = await box(page);
     // answering: same box, send held, status says so
@@ -148,9 +155,10 @@ const thread = (page: Page) => page.locator("article").first();
 async function openLongThread(page: Page) {
   await signIn(page);
   await seedLongThread(page);
-  await page.goto("/chat?conversationId=c1");
+  await openStoredThread(page);
   await expect(page.getByTestId("chat-input")).toBeVisible();
-  await expect(page.getByText(/^Message 30\./)).toBeVisible();
+  // the thread opens at its end: a scroll before that would be undone, or move nothing
+  await expect(page.getByText(/^Message 30\./)).toBeInViewport();
 }
 
 async function scrollThreadToTop(page: Page) {
