@@ -166,6 +166,8 @@ describe("the coming cinematic pack (krizaka-internal#8613)", () => {
     }
     const pictures = screen.getAllByRole("img").map((img) => img.getAttribute("alt"));
     expect(pictures).toEqual([alt["cinematic-view"], alt["cinematic-export"]]);
+    const [first] = screen.getAllByRole("img");
+    expect(screen.getByText(cinematic.soon, asWritten).compareDocumentPosition(first)).toBe(4); // read before the picture
     expect(container.querySelectorAll("a, button, time, figcaption")).toHaveLength(0);
     expect(container.textContent).not.toMatch(/\d/);
   });

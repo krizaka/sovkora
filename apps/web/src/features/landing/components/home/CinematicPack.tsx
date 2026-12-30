@@ -25,7 +25,7 @@ function MockUpScreen({ picture, className }: Readonly<{ picture: ShownPicture; 
 }
 
 /**
- * The cinematic pack, before it exists (krizaka-internal#8613): its sentence, its mock-up, its export, and that it comes soon.
+ * The cinematic pack, before it exists (krizaka-internal#8613): its sentence, that it comes soon, its mock-up and its export.
  * Nothing to press and no date. Without its published pictures there is no section.
  */
 export function CinematicPack({
@@ -39,7 +39,17 @@ export function CinematicPack({
     return null;
   }
   return (
-    <Section id="cinematic" className="public-home-cinematic" title={cinematic.title} lead={cinematic.lead}>
+    <Section
+      id="cinematic"
+      className="public-home-cinematic"
+      title={cinematic.title}
+      lead={
+        <>
+          <span className="block">{cinematic.lead}</span>
+          <span className="mt-2 block">{cinematic.soon}</span>
+        </>
+      }
+    >
       <MockUpScreen picture={view} className="aspect-[1170/1640] sm:aspect-[16/10]" />
       <div className="mt-10 grid items-center gap-x-16 gap-y-8 md:mt-14 md:grid-cols-2">
         <p className="public-home-given m-0 max-w-[24ch] text-balance font-display font-semibold text-fg-title">
@@ -47,7 +57,6 @@ export function CinematicPack({
         </p>
         {exported && <MockUpScreen picture={exported} className="aspect-[1170/1418] sm:aspect-[60/47]" />}
       </div>
-      <p className="m-0 mt-10 text-pretty text-body-lg text-fg">{cinematic.soon}</p>
     </Section>
   );
 }
