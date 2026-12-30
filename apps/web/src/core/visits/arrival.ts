@@ -1,7 +1,7 @@
 /**
  * The one signal a page of www.sovkora.com sends when a person arrives, so the visits are counted by day and by network of origin
  * (Grafana, dashboard `krizaka-visits`). The site is static files: the counter is the Worker of krizaka-infra
- * (`stacks/prod/observability/visits.tf`). No cookie, nothing stored in the browser, no page address sent.
+ * (`stacks/prod/visits`). No cookie, nothing stored in the browser, no page address sent.
  */
 export const ARRIVALS_URL = "https://krizaka-visits.krizaka.workers.dev/arrivals";
 
@@ -44,8 +44,8 @@ export function signalArrival(): void {
   try {
     const [opening] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
     const arrival = arrivalOf({
-      host: window.location.host,
-      search: window.location.search,
+      host: globalThis.location.host,
+      search: globalThis.location.search,
       referrer: document.referrer,
       navigation: opening?.type,
     });
