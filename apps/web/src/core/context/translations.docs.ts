@@ -101,8 +101,6 @@ export interface DocsDictionary {
   onThisPage: string;
   previous: string;
   next: string;
-  editOnGitHub: string;
-  viewSource: string;
   generated: string;
   englishOnly: string;
   audience: Record<string, string>;
@@ -173,8 +171,6 @@ export const docs: Record<Locale, DocsDictionary> = {
     onThisPage: "On this page",
     previous: "Previous",
     next: "Next",
-    editOnGitHub: "Edit this page on GitHub",
-    viewSource: "View the source on GitHub",
     generated: "Generated from the code",
     englishOnly: "Page text in English",
     audience: {
@@ -301,8 +297,6 @@ export const docs: Record<Locale, DocsDictionary> = {
     onThisPage: "Sur cette page",
     previous: "Précédent",
     next: "Suivant",
-    editOnGitHub: "Modifier cette page sur GitHub",
-    viewSource: "Voir la source sur GitHub",
     generated: "Générée depuis le code",
     englishOnly: "Texte en anglais",
     audience: {

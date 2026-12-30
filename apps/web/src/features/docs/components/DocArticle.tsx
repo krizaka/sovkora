@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { DocsArticlePage } from "@krizaka/ui/docs-article-page";
-import { Button } from "@krizaka/ui/button";
 import { Clip } from "@/core/clips/Clip";
 import type { ClipId } from "@/core/clips/clips";
 import { useTranslation } from "@/core/context/LocaleContext";
@@ -18,7 +17,6 @@ export interface DocArticleProps {
   intro: string;
   audience: string;
   generated: boolean;
-  editUrl: string | null;
   toc: { id: string; label: string }[];
   nav: NavItem[];
   previous: { slug: string; title: string } | null;
@@ -38,7 +36,6 @@ export function DocArticle({
   intro,
   audience,
   generated,
-  editUrl,
   toc,
   nav,
   previous,
@@ -77,15 +74,6 @@ export function DocArticle({
     >
       {clip && <Clip id={clip} className="mb-8 max-w-xl" />}
       {children}
-      {editUrl && (
-        <p className="mt-10 border-t border-border-subtle pt-4 text-sm">
-          <Button asChild variant="ghost" size="sm">
-            <a href={editUrl} target="_blank" rel="noopener noreferrer">
-              {generated ? d.viewSource : d.editOnGitHub}
-            </a>
-          </Button>
-        </p>
-      )}
     </DocsArticlePage>
   );
 }

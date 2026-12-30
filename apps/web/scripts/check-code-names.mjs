@@ -20,8 +20,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const built = join(root, ".next", "server", "app");
 
-/** Developer pages that keep the code names (the engine documentation generated from its own repository; /open-source lists the repositories with their GitHub names and descriptions). */
-export const ALLOWED = ["llms", "open-source"];
+/** Developer pages that keep the code names (the engine documentation generated from its own repository;). */
+export const ALLOWED = ["llms"];
 
 /** The scratch name of a built file, or null when the guard does not read it. */
 function scratchName(entry, path) {

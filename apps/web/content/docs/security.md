@@ -26,19 +26,18 @@ GitHub security advisory with the fixed release, and credit you unless you prefe
 
 The platform's services, workers, web and admin apps, the `sovkora` CLI, Sovkora Desktop, the release
 artefacts (images on `ghcr.io/krizaka/*`, release manifests, installers) and the reference packs.
-Third-party software we ship (PostgreSQL, Ollama, stable-diffusion.cpp…) is reported upstream; tell us
+Third-party software we ship is reported upstream; tell us
 too if it affects Sovkora's defaults.
 
-## What a self-hosted installation provides (from the first release)
+## What an installation provides (from the first release)
 
 - No default password: every secret is generated at install into a local file readable by the service
   user only (mode 600).
-- Only the web entry point (the edge) listens beyond localhost; remote access goes through TLS.
+- Only the web entry point (the edge) listens beyond the machine; remote access goes through TLS.
 - Containers run as non-root, with a read-only filesystem where the service allows it, from minimal
   images that are scanned in CI (a critical finding with a fix blocks a release).
 - Images are signed (cosign keyless) with SBOM and SLSA provenance, referenced by digest, and verified
   before they run; release manifests are signed and verified offline.
 - No telemetry: Sovkora sends nothing to Krizaka.
 
-These defaults are under construction in the delivery epic ([#75](https://github.com/krizaka/sovkora/issues/75));
-`sovkora doctor` checks them on a running installation.
+These defaults are under construction.

@@ -26,7 +26,7 @@ const STEP_ICONS: ComponentType<IconProps>[] = [DownloadIcon, LocalIcon, CheckIc
 /**
  * `/desktop` — Sovkora for Mac, read in order: the promise and the app in its macOS window, one Download (its facts
  * quiet, the SHA-256 in a disclosure), the first launch of a build not yet signed by Apple in three steps (the
- * quarantine fallback folded), the two modes, the services « Start » brings up, what to do when something goes wrong.
+ * quarantine fallback folded), and the two modes.
  * Under it, the phone apps: a store button per store whose URL is configured (`store-links.ts`), else one « coming soon » line.
  * The release is read at build time and passed in; without it the page links the releases page. Words: `t.desktop`.
  */
@@ -154,51 +154,6 @@ export function DesktopPage({
 
         <SectionBackdrop className="border-b border-border-subtle">
           <PhoneSection id="phone-ask" words={d.phone} testId="desktop-phone" />
-        </SectionBackdrop>
-
-        <SectionBackdrop className="border-b border-border-subtle">
-          <article className="mx-auto max-w-6xl space-y-8 px-4 py-16 sm:px-5 lg:py-20">
-            <LandingSectionHeading eyebrow={d.hero.eyebrow} title={d.services.title} lead={d.services.lead} />
-            <dl
-              aria-label={d.services.title}
-              className="divide-y divide-border-subtle rounded-2xl border border-border-default bg-surface-1/70"
-            >
-              {d.services.rows.map((row) => (
-                <div key={row.name} className="grid gap-1 px-4 py-3 sm:grid-cols-[12rem_7rem_1fr] sm:gap-4">
-                  <dt className="font-semibold text-fg">{row.name}</dt>
-                  <dd className="font-mono text-xs text-fg-accent sm:pt-1">{row.runs}</dd>
-                  <dd className="text-sm text-fg-secondary">{row.does}</dd>
-                </div>
-              ))}
-            </dl>
-          </article>
-        </SectionBackdrop>
-
-        <SectionBackdrop>
-          <article className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:py-20">
-            <section aria-labelledby="desktop-trouble" className="space-y-5">
-              <h2 id="desktop-trouble" className="font-display text-2xl font-bold text-fg">
-                {d.trouble.title}
-              </h2>
-              {d.trouble.items.map((item) => (
-                <div key={item.title} className="space-y-2">
-                  <h3 className="font-semibold text-fg">{item.title}</h3>
-                  <p className="text-sm leading-relaxed text-fg-secondary">{item.body}</p>
-                  {item.code && <CodeBlock code={item.code} language="bash" />}
-                </div>
-              ))}
-            </section>
-            <section aria-labelledby="desktop-needs" className="space-y-4">
-              <h2 id="desktop-needs" className="font-display text-2xl font-bold text-fg">
-                {d.requirements.title}
-              </h2>
-              <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-fg-secondary">
-                {d.requirements.items.map((i) => (
-                  <li key={i}>{i}</li>
-                ))}
-              </ul>
-            </section>
-          </article>
         </SectionBackdrop>
       </main>
       <LandingFooter />

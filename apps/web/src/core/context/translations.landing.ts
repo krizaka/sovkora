@@ -65,7 +65,6 @@ const WORDS = {
     privacy: w("Privacy", "Confidentialité"),
     terms: w("Terms", "Conditions"),
     contact: w("Contact", "Contact"),
-    openSource: w("Source code", "Code source"),
     pricing: w("Pricing", "Tarifs"),
     license: w(`Licence: ${LICENCE_ID}`, `Licence ${LICENCE_ID}`),
     by: w("A Krizaka product", "Un produit Krizaka"),

@@ -26,10 +26,10 @@ Pipes make a list: `--inputs tags=a|b|c`. For text with commas, use `--inputs-fi
 
 ## Add your own
 
-A pack is a folder with a `pack.yaml` and its blueprints. The [packs reference](_generated/PACKS.md) lists every manifest field and shows how to write, validate and install one.
+A pack is a folder with a `pack.yaml` and its blueprints.
 
 ## Next
 
 - [Concepts](CONCEPTS.md): where a run fits in the engine.
-- [Packs and Studios reference](_generated/PACKS.md): the full catalogue.
+- [The packs](/catalogue): the full catalogue.
 - [Jobs and schedules](_generated/JOBS.md): runs without a person waiting.

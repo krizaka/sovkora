@@ -26,7 +26,7 @@ participant edge: @sovkora-edge-service
 participant users: @krizaka-users-service
 participant core: @krizaka-users-core
 participant persistence: @krizaka-users-persistence
-participant db: PostgreSQL · krizaka_users_db
+participant db: Users database
 
 browser -> bff: POST /api/auth/login {email, password}
 bff -> edge: POST /api/v1/auth/login
@@ -125,14 +125,13 @@ end
 - **Token Cryptography**: 48-byte `SecureRandom` token saved as SHA-256 hash (never plaintext). Expire in 15 minutes. Single-use.
 - **Password Hashing**: BCrypt is always executed outside `@Transactional` blocks to prevent pool starvation.
 - **Provider Extensibility**: Implement `OAuth2ProviderVerifier` and annotate with `@ConditionalOnProperty` to support new sign-in options.
-- **Database Schemas**: Password reset tokens and user password-change tracking are defined in `infra/local-db/01-schema.sql`. Flyway is disabled (`spring.flyway.enabled=false`); schemas load via Docker init scripts.
+- **Database Schemas**: Password reset tokens and user password-change tracking live in the users database, created at install.
 - **Concurrency**: Global security context propagation utilizes a `DelegatingSecurityContextExecutorService` wrapper bean.
 
 ---
 
 ## Related Documentation
 - [Quickstart](101.md)
-- [Architecture Reference](_generated/ARCHITECTURE.md)
 - [API Reference](_generated/API_REFERENCE.md)
 - [Concepts](CONCEPTS.md)
 

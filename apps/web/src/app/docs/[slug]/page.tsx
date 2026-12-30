@@ -5,7 +5,6 @@ import { LandingFooter } from "@/features/landing/components/LandingFooter";
 import { DocArticle } from "@/features/docs/components/DocArticle";
 import { DocBody } from "@/features/docs/components/DocBody";
 import {
-  editUrl,
   listDocs,
   navItems,
   neighbours,
@@ -50,7 +49,6 @@ export default async function DocPage({ params }: Readonly<{ params: Promise<{ s
           audience={entry.audience}
           generated={entry.generated}
           clip={entry.clip}
-          editUrl={editUrl(entry)}
           toc={tocOf([first, ...rest])}
           nav={navItems()}
           previous={previous && { slug: previous.slug, title: previous.title }}

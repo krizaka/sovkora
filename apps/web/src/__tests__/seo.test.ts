@@ -13,7 +13,6 @@ import {
   SITE_TITLE,
   SITE_TITLE_FR,
   llmsFullText,
-  LICENSE_URL,
   llmsText,
   ORG_ID,
   publicPaths,
@@ -50,7 +49,7 @@ describe("search engines and AI assistants (the Krizaka family contract)", () =>
     const xml = `<urlset>${entries.map((e) => `<url><loc>${e.url}</loc><lastmod>${new Date(e.lastModified as Date).toISOString()}</lastmod></url>`).join("")}</urlset>`;
     expect(auditSitemap(xml, { host: SITE_URL, minUrls: 10 })).toEqual([]);
     expect(entries.map((e) => e.url)).toContain(`${SITE_URL}/desktop`);
-    expect(publicPaths()).toContain("/docs/architecture");
+    expect(publicPaths()).toContain("/docs/concepts");
     expect(publicPaths()).toEqual(expect.arrayContaining(["/docs/mobile", "/docs/models", "/desktop"]));
     expect(entries.map((e) => e.url)).toContain(`${SITE_URL}/docs/models`);
   });
@@ -164,12 +163,8 @@ describe("search engines and AI assistants (the Krizaka family contract)", () =>
   });
 });
 
-describe("the product names its own licence (krizaka-internal#4148)", () => {
-  it("llms.txt says FSL-1.1-ALv2 with a link to LICENSE, never Apache-2.0 or open source", () => {
-    const text = llmsText();
-    expect(text).toContain("FSL-1.1-ALv2");
-    expect(text).toContain(LICENSE_URL);
-    // the page's address is /open-source; only its words are checked
-    expect(text.replaceAll("/open-source", "")).not.toMatch(/Apache|open[- ]source|\bMIT\b/i);
+describe("the product is private (krizaka-internal#8040)", () => {
+  it("llms.txt says nothing of the licence or the code, and links no repository", () => {
+    expect(llmsText()).not.toMatch(/Apache|open[- ]source|\bMIT\b|FSL|github\.com/i);
   });
 });

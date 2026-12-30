@@ -28,7 +28,7 @@ export interface PricingDictionary {
   /** The words of the catalogue's units (`year`, `month`…), read next to a price the catalogue holds. */
   units: Record<string, string>;
   plusTaxes: string;
-  community: Edition & { download: string; source: string };
+  community: Edition & { download: string };
   business: Edition & { soon: string };
   enterprise: Edition & { cta: string };
   custom: { title: string; lead: string; items: string[]; cta: string };
@@ -81,7 +81,6 @@ const WORDS = {
       ),
     ],
     download: w("{brand} for Mac", "{brand} pour Mac"),
-    source: w("See the source", "Voir le code source"),
   },
   business: {
     name: w("Business", "Business"),

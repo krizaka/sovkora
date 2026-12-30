@@ -6,7 +6,7 @@ Sovkora is an AI platform you run yourself. Your documents, prompts and results 
 
 1. **Clients.** The web app, the mobile app and the `sovkora` command line. They never talk to a model directly.
 2. **The engine.** One Java backend. It checks who you are, routes each request, and runs it through the pipeline.
-3. **Workers and models.** Local models (through Ollama) answer chat. Workers do the heavy jobs, such as images and video, and report back.
+3. **Workers and models.** Local models answer chat. Workers do the heavy jobs, such as images and video, and report back.
 
 ## A request, step by step
 
@@ -28,7 +28,7 @@ The ordered filters in steps 2 and 3 are the **interceptor pipeline**. A fixed c
 
 ## Jobs and workers
 
-Anything that takes more than a moment is a **job**. Jobs travel over a message queue to a **worker**, which can be written in any language. The queue contract is in the [worker protocol](WORKER_PROTOCOL.md).
+Anything that takes more than a moment is a **job**. Jobs travel over a message queue to a **worker**, which can be written in any language.
 
 ## Who decides what
 
@@ -37,7 +37,7 @@ Anything that takes more than a moment is a **job**. Jobs travel over a message 
 
 ## Where the details live
 
-The reference pages are generated from the code, so they are always current: the [API](_generated/API_REFERENCE.md), the [CLI](_generated/CLI.md), the [models](_generated/MODELS.md), the [architecture](_generated/ARCHITECTURE.md) with its modules, interceptors, business layer and decision records.
+The reference pages are generated from the code, so they are always current: the [API](_generated/API_REFERENCE.md), and the [models](_generated/MODELS.md).
 
 ## Next
 

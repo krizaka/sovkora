@@ -52,7 +52,7 @@ describe("the exported routes", () => {
   });
 
   it("leave out every page that needs an account, a server or a download", () => {
-    for (const page of ["login", "register", "download", "desktop", "terms", "open-source", "api", "settings"]) {
+    for (const page of ["login", "register", "download", "desktop", "terms", "api", "settings"]) {
       assert.ok(!PUBLIC_ROUTES.some((r) => r.split("/").includes(page)), page);
     }
   });
@@ -146,7 +146,7 @@ describe("checkRoutes", () => {
     assert.deepEqual(checkRoutes(dir), []);
   });
 
-  for (const route of ["fr/login", "en/desktop", "fr/terms", "en/open-source", "fr/docs/api", "fr/rapport/abc"]) {
+  for (const route of ["fr/login", "en/desktop", "fr/terms", "fr/docs/api", "fr/rapport/abc"]) {
     it(`fails on the route /${route}`, () => {
       cleanExport();
       put(route);

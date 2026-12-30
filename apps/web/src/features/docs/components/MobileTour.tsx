@@ -4,7 +4,7 @@ import { useTranslation } from "@/core/context/LocaleContext";
 import { DocArticle } from "@/features/docs/components/DocArticle";
 import { MobileStep } from "@/core/mobile/MobileStep";
 import { STEPS } from "@/core/mobile/mobile";
-import { editUrl, type DocEntry, type NavItem } from "@/features/docs/utils/docs-shared";
+import { type DocEntry, type NavItem } from "@/features/docs/utils/docs-shared";
 
 /** The four-step tour of the app inside the documentation: one article, each step a recording and the three things to notice. */
 export function MobileTour({
@@ -28,7 +28,6 @@ export function MobileTour({
       intro={entry.intro}
       audience={entry.audience}
       generated={false}
-      editUrl={editUrl(entry)}
       toc={STEPS.map((id, i) => ({ id: `mobile-step-${id}`, label: `${i + 1}. ${m.steps[id].goal}` }))}
       nav={nav}
       previous={previous}

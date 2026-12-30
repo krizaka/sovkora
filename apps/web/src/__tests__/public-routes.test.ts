@@ -43,9 +43,9 @@ describe("the bar", () => {
 });
 
 describe("the lean public site (#290)", () => {
-  it("/docs/licensing answers 308 to /open-source, and the licence is no longer a published doc", () => {
+  it("/docs/licensing answers 308 to the home, and the licence is no longer a published doc", () => {
     expect(PUBLIC_REDIRECTS.find((r) => r.source === "/docs/licensing")).toMatchObject({
-      destination: "/open-source",
+      destination: "/",
       permanent: true,
     });
     expect(findPage("licensing")).toBeNull();
@@ -94,10 +94,11 @@ describe("the packs have a page of their own (krizaka-internal#3339)", () => {
     expect(isPage("(protected)/packs")).toBe(true);
   });
 
-  it("stay a docs section of their own, and in the sitemap and llms.txt", () => {
+  it("are the catalogue page, in the sitemap and llms.txt; /docs/packs answers 308 to it", () => {
     expect(JOURNEY_IDS).toContain("packs");
-    expect(publicPaths()).toContain("/docs/packs");
-    expect(llmsText()).toContain("/docs/packs");
+    expect(publicPaths()).toContain(PACKS_PATH);
+    expect(llmsText()).toContain(PACKS_PATH);
+    expect(PUBLIC_REDIRECTS.find((r) => r.source === "/docs/packs")).toMatchObject({ destination: PACKS_PATH });
   });
 });
 

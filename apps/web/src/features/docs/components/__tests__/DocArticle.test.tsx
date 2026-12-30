@@ -26,7 +26,6 @@ describe("the docs sidebar (krizaka/orazaka#443)", () => {
         intro="I"
         audience="developer"
         generated={false}
-        editUrl={null}
         toc={[]}
         nav={nav}
         previous={null}

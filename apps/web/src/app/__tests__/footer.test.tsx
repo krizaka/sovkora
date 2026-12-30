@@ -52,12 +52,10 @@ describe.each<[string, React.ReactElement]>([
     expect(footers[0].closest("main")).toBeNull();
     expect(footers[0]).toHaveTextContent(/Krizaka/);
     expect(screen.queryByRole("navigation", { name: /famil/i })).toBeNull();
-    // Open source is this site's own page (#290); the contact form lives on krizaka.com (krizaka/orazaka#443).
+    // The contact form lives on krizaka.com (krizaka/orazaka#443); no page of the code.
     expect(
-      within(screen.getByRole("contentinfo")).getByRole("link", {
-        name: translations[locale].landing.footer.openSource,
-      }),
-    ).toHaveAttribute("href", "/open-source");
+      within(screen.getByRole("contentinfo")).queryByRole("link", { name: /source code|code source/i }),
+    ).toBeNull();
     expect(screen.getByRole("link", { name: translations[locale].landing.footer.contact })).toHaveAttribute(
       "href",
       `https://www.krizaka.com/${locale}/contact?topic=sovkora&source=sovkora-app`,

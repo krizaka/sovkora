@@ -11,9 +11,10 @@ export interface Redirect {
 }
 
 const LOCALE_PREFIXES = ["fr", "en"] as const;
-const PACKS_DOCS = "/docs/packs";
 /** The public page of the packs (`PACKS_PATH` of the bar). */
 const PACKS_PAGE = "/catalogue";
+/** The page that stays for what the retired internals pages used to say (krizaka-internal#8040). */
+const CONCEPTS_DOC = "/docs/concepts";
 
 /**
  * Addresses that are a page of the signed-in app: a config redirect would also hit a session, so the proxy answers 308
@@ -29,9 +30,9 @@ export const REMOVED_PUBLIC: readonly { source: string; destination: string }[] 
   { source: "/features/:id", destination: "/#studios" },
   { source: "/gallery", destination: "/#studios" },
   { source: "/models", destination: "/docs/models" },
-  { source: "/infrastructure", destination: "/docs/self-hosting" },
+  { source: "/infrastructure", destination: "/" },
   { source: "/docs/business-playbook", destination: "/docs/101" },
-  { source: "/docs/cinematic-shorts", destination: PACKS_DOCS },
+  { source: "/docs/cinematic-shorts", destination: PACKS_PAGE },
   { source: "/docs/use-cases", destination: "/docs/studio-guide" },
   // The packs have their public page again (krizaka-internal#3339), in the language of the address.
   ...LOCALE_PREFIXES.map((l) => ({ source: `/${l}/packs`, destination: `/${l}${PACKS_PAGE}` })),
@@ -52,24 +53,44 @@ const ARCHITECTURE_PAGES = [
 ] as const;
 export const REMOVED_DOCS: readonly { source: string; destination: string }[] = [
   ...CONCEPTS_PAGES.map((slug) => ({ source: `/docs/${slug}`, destination: "/docs/concepts" })),
-  ...ARCHITECTURE_PAGES.map((slug) => ({ source: `/docs/${slug}`, destination: "/docs/architecture" })),
+  ...ARCHITECTURE_PAGES.map((slug) => ({ source: `/docs/${slug}`, destination: CONCEPTS_DOC })),
   // Unpublished on 2026-10-23 (the essential only): each to the page that covers it for a reader.
   { source: "/docs/tools", destination: "/docs/api" },
-  { source: "/docs/automation", destination: "/docs/worker-protocol" },
-  { source: "/docs/jobs", destination: "/docs/architecture" },
-  { source: "/docs/admin", destination: "/docs/self-hosting" },
+  { source: "/docs/automation", destination: CONCEPTS_DOC },
+  { source: "/docs/jobs", destination: CONCEPTS_DOC },
+  { source: "/docs/admin", destination: CONCEPTS_DOC },
   { source: "/docs/mobile-guide", destination: "/docs/mobile" },
-  // The licence line moved to /open-source (krizaka/orazaka-web-client#290).
-  { source: "/docs/licensing", destination: "/open-source" },
+  { source: "/docs/licensing", destination: "/" },
 ];
+
+/**
+ * Retired on 2026-12-30 (krizaka-internal#8040): the products turn private, so the pages that describe how it runs (the services,
+ * the install, the CLI, the worker protocol, the measured runs, the architecture) and the source-code page leave the site.
+ * Each answers 308 to a page that stays, in the language of the address.
+ */
+const RETIRED_INTERNALS: readonly { source: string; destination: string }[] = [
+  { source: "/docs/architecture", destination: CONCEPTS_DOC },
+  { source: "/docs/self-hosting", destination: CONCEPTS_DOC },
+  { source: "/docs/cli", destination: CONCEPTS_DOC },
+  { source: "/docs/worker-protocol", destination: CONCEPTS_DOC },
+  { source: "/docs/measured-runs", destination: "/docs/models" },
+  { source: "/docs/packs", destination: PACKS_PAGE },
+  { source: "/open-source", destination: "/" },
+].flatMap((r) => [
+  r,
+  ...LOCALE_PREFIXES.map((l) => ({
+    source: `/${l}${r.source}`,
+    destination: `/${l}${r.destination === "/" ? "" : r.destination}`,
+  })),
+]);
 
 /** Older renames, kept (their targets are the pages that stay). */
 const RENAMED: readonly { source: string; destination: string }[] = [
   // The mobile guide is a section of the documentation; the docs' pages were renamed (slugs without underscores).
   { source: "/mobile", destination: "/docs/mobile" },
   { source: "/docs/api_reference", destination: "/docs/api" },
-  { source: "/docs/interface_contracts", destination: "/docs/architecture" },
-  { source: "/docs/worker_protocol", destination: "/docs/worker-protocol" },
+  { source: "/docs/interface_contracts", destination: CONCEPTS_DOC },
+  { source: "/docs/worker_protocol", destination: CONCEPTS_DOC },
   { source: "/docs/business_implementation", destination: "/docs/101" },
   { source: "/docs/use_cases", destination: "/docs/studio-guide" },
   // The signed-in app's addresses say the section's name (docs/ux/information-architecture.md of the workspace).
@@ -94,7 +115,7 @@ export const PUBLIC_REDIRECTS: readonly Redirect[] = [
     destination: "https://www.krizaka.com/en/contact?topic=sovkora&source=sovkora-app",
     permanent: true,
   },
-  ...[...REMOVED_PUBLIC, ...REMOVED_DOCS, ...RENAMED].map((r) => ({ ...r, permanent: true })),
+  ...[...REMOVED_PUBLIC, ...REMOVED_DOCS, ...RETIRED_INTERNALS, ...RENAMED].map((r) => ({ ...r, permanent: true })),
   // Not on admin.sovkora.com: /billing is a section of the operator console there (src/console), served by the proxy.
   {
     source: "/billing",

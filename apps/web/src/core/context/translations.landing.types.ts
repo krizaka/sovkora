@@ -43,7 +43,6 @@ export interface LandingDictionary {
     privacy: string;
     terms: string;
     contact: string;
-    openSource: string;
     pricing: string;
     license: string;
     by: string;

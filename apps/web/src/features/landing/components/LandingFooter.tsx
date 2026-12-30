@@ -87,11 +87,6 @@ function LegalLinks({ withLanguage }: Readonly<{ withLanguage: boolean }>) {
       <SiteFooter.Link asChild>
         <Link href="/pricing">{f.pricing}</Link>
       </SiteFooter.Link>
-      {!publicBuild && (
-        <SiteFooter.Link asChild>
-          <Link href="/open-source">{f.openSource}</Link>
-        </SiteFooter.Link>
-      )}
       <SiteFooter.Link asChild>
         <a href={contactUrl(locale)}>{f.contact}</a>
       </SiteFooter.Link>

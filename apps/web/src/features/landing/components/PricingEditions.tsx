@@ -10,8 +10,6 @@ import { contactUrl } from "@/core/config/contact";
 import { inDevelopment } from "@/core/config/product-status";
 import { priceFor, type PublicPrice } from "@/features/landing/utils/public-prices";
 
-const REPO_URL = "https://github.com/krizaka/sovkora";
-
 /**
  * `/pricing` — the editions on @krizaka/ui's pricing template: Community (open source, what runs), Business (soon, no
  * figure) and Enterprise (Krizaka's single custom offer, through the contact form). The price slot holds an amount
@@ -42,11 +40,6 @@ export function PricingEditions({ prices = [] }: Readonly<{ prices?: readonly Pu
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="primary" size="md" shape="cut">
             <Link href="/desktop">{p.community.download}</Link>
-          </Button>
-          <Button asChild variant="secondary" size="md" shape="cut">
-            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
-              {p.community.source}
-            </a>
           </Button>
         </div>
       ),
