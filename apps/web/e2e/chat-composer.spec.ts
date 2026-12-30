@@ -113,3 +113,109 @@ test.describe("chat composer", () => {
     expect(await box(page)).toEqual(before);
   });
 });
+
+/** 30 messages with a few lines each: far taller than any test viewport. */
+async function seedLongThread(page: Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "orazaka_threads",
+      JSON.stringify([{ conversationId: "c1", title: "Renewals", updatedAt: Date.now() }]),
+    );
+    const filler = "A line of the answer that takes room in the thread. ".repeat(6);
+    const messages = Array.from({ length: 30 }, (_, i) => ({
+      id: `m${i + 1}`,
+      role: i % 2 === 0 ? "user" : "assistant",
+      content: `Message ${i + 1}. ${filler}`,
+      timestamp: i + 1,
+      kind: "text",
+    }));
+    localStorage.setItem("orazaka_messages_e2e-user_c1", JSON.stringify(messages));
+  });
+}
+
+const thread = (page: Page) => page.locator("article").first();
+
+async function openLongThread(page: Page) {
+  await signIn(page);
+  await seedLongThread(page);
+  await page.goto("/chat?conversationId=c1");
+  await expect(page.getByTestId("chat-input")).toBeVisible();
+  await expect(page.getByText(/^Message 30\./)).toBeVisible();
+}
+
+async function scrollThreadToTop(page: Page) {
+  await thread(page).evaluate((el) => {
+    el.scrollTop = 0;
+  });
+  await expect(page.getByText(/^Message 1\./)).toBeInViewport();
+}
+
+/** The field is inside the viewport: its whole box, not only attached to the DOM. */
+async function expectFieldInViewport(page: Page) {
+  const b = await page.getByTestId("chat-input").boundingBox();
+  expect(b).not.toBeNull();
+  const viewport = page.viewportSize()!;
+  expect(b!.y).toBeGreaterThanOrEqual(0);
+  expect(b!.y + b!.height).toBeLessThanOrEqual(viewport.height);
+  return b!;
+}
+
+test.describe("chat composer on a long thread", () => {
+  test("long thread: the composer stays in view while the thread scrolls above it", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openLongThread(page);
+    await scrollThreadToTop(page);
+    await expectFieldInViewport(page);
+    const heights = await page.evaluate(() => ({
+      doc: document.documentElement.scrollHeight,
+      view: window.innerHeight,
+    }));
+    expect(heights.doc).toBeLessThanOrEqual(heights.view);
+  });
+
+  test("long thread on a phone: the composer stays in view above the tab bar", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openLongThread(page);
+    await scrollThreadToTop(page);
+    const field = await expectFieldInViewport(page);
+    const tabBar = page.locator("nav").last();
+    const tabs = await tabBar.boundingBox();
+    expect(tabs).not.toBeNull();
+    expect(field.y + field.height).toBeLessThanOrEqual(tabs!.y);
+  });
+
+  test("long thread: the new-messages button brings the last message back", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openLongThread(page);
+    const newMessages = page.getByRole("button", { name: /New messages/ });
+    await expect(newMessages).toBeHidden();
+    await scrollThreadToTop(page);
+    await expect(newMessages).toBeVisible();
+    await newMessages.click();
+    await expect(page.getByText(/^Message 30\./)).toBeInViewport();
+    await expect(newMessages).toBeHidden();
+  });
+
+  test("long thread: the composer holds still while the answer streams", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.route("**/api/chat/stream/**", async (route) => {
+      await new Promise((r) => setTimeout(r, 1000));
+      await route.fulfill({
+        status: 200,
+        contentType: "text/event-stream",
+        body: 'data: {"content":"Three contracts renew before March."}\n\n',
+      });
+    });
+    await openLongThread(page);
+    const before = await box(page);
+    await expectFieldInViewport(page);
+    const input = page.getByTestId("chat-input");
+    await input.fill("Which contracts renew?");
+    await input.press("Enter");
+    await expect(page.getByRole("status")).toContainText(/Answering|Réponse/);
+    expect(await box(page)).toEqual(before);
+    await expect(page.getByText("Three contracts renew before March.")).toBeVisible();
+    expect(await box(page)).toEqual(before);
+    await expectFieldInViewport(page);
+  });
+});
