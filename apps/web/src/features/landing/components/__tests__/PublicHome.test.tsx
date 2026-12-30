@@ -7,6 +7,7 @@ import { sectionPictures } from "@/core/clips/pictures";
 import { AuthFlagsProvider } from "@/core/context/AuthFlagsContext";
 import { translations, type Locale } from "@/core/context/translations";
 import { RETIRED_NAME, visibleWords } from "@/core/utils/visible-words.testkit";
+import { CinematicPack } from "@/features/landing/components/home/CinematicPack";
 import { Everywhere } from "@/features/landing/components/home/Everywhere";
 import { PacksPage } from "@/features/landing/components/home/PacksPage";
 import { PackResultPage } from "@/features/landing/components/home/PackResultPage";
@@ -36,6 +37,8 @@ const show = (page: React.ReactNode, locale: Locale = "en") => {
   );
 };
 const LOCALES: Locale[] = ["en", "fr"];
+/** The words with their own no-break spaces: the default reading turns them into plain ones. */
+const asWritten = { normalizer: (text: string) => text.trim() };
 const CONTACT = (locale: Locale) => `https://www.krizaka.com/${locale}/contact?topic=sovkora&source=sovkora-app`;
 
 describe("the public home (krizaka-internal#3339)", () => {
@@ -150,6 +153,49 @@ describe("the public home (krizaka-internal#3339)", () => {
     expect(within(footer).getByRole("link", { name: "Contact" })).toHaveAttribute("href", CONTACT("fr"));
     const hrefs = [...document.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? "");
     expect(hrefs.filter((h) => /github|mailto:|pricing|open-source|\/desktop/.test(h))).toEqual([]);
+  });
+});
+
+describe("the coming cinematic pack (krizaka-internal#8613)", () => {
+  it.each(LOCALES)("shows the pack, its pictures and that it comes soon, with nothing to press (%s)", (locale) => {
+    const { container } = show(<CinematicPack />, locale);
+    const { alt, cinematic } = translations[locale].publicHome;
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(cinematic.title);
+    for (const words of [cinematic.lead, cinematic.export, cinematic.soon]) {
+      expect(screen.getByText(words, asWritten)).toBeInTheDocument();
+    }
+    const pictures = screen.getAllByRole("img").map((img) => img.getAttribute("alt"));
+    expect(pictures).toEqual([alt["cinematic-view"], alt["cinematic-export"]]);
+    expect(container.querySelectorAll("a, button, time, figcaption")).toHaveLength(0);
+    expect(container.textContent).not.toMatch(/\d/);
+  });
+
+  it("stands on the home, and is not drawn without its pictures", () => {
+    expect(show(<PublicHome />).container.querySelector("#cinematic")).toBeInTheDocument();
+    cleanup();
+    expect(show(<CinematicPack views={[]} exports={[]} />).container).toBeEmptyDOMElement();
+  });
+
+  it("gives the phone its own take, and the English page the French one while no English take is published", () => {
+    for (const [view] of [sectionPictures("home", "cinematic"), sectionPictures("home", "cinematic-export")]) {
+      expect(view.screens?.fr.phone).toContain("-phone-fr.");
+      expect(view.screens?.fr.wide).toContain("-wide-fr.");
+      expect(view.screens?.en).toEqual(view.screens?.fr);
+    }
+  });
+
+  it.each(LOCALES)("opens the packs page, said to come soon, then come the recorded results (%s)", (locale) => {
+    show(<PacksPage />, locale);
+    const { alt, carousel, cinematic, credit, packs } = translations[locale].publicHome;
+    const shown = sectionPictures("packs", "packs");
+    expect(shown.map(({ id }) => id)).toEqual(["cinematic-view", ...PACK_RESULTS.map(({ output }) => output)]);
+    const box = within(screen.getByRole("region", { name: packs.carousel }));
+    expect(box.getByText(cinematic.soon, asWritten)).toBeInTheDocument();
+    for (const picture of shown) {
+      expect(box.getByRole("img")).toHaveAccessibleName(alt[picture.id]);
+      expect(box.getByText(credit[picture.credit], asWritten)).toBeInTheDocument();
+      fireEvent.click(box.getByRole("button", { name: carousel.next }));
+    }
   });
 });
 
