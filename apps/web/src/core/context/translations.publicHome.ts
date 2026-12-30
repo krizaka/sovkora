@@ -112,6 +112,11 @@ const WORDS = {
     retry: w("Try again", "Réessayer"),
     time: w("{time} of {duration}", "{time} sur {duration}"),
   },
+  /** The whole film, opened by a press: its button, and the way out. */
+  film: {
+    open: w("The film, {seconds} s", "Le film, {seconds} s"),
+    close: w("Close the film", "Fermer le film"),
+  },
   /** The carousel of pictures of the first screen. */
   carousel: {
     label: w("Our films and what the Studios made", "Nos films et ce que les Studios ont créé"),

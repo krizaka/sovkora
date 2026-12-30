@@ -1,10 +1,15 @@
-import { cleanup, render } from "@testing-library/react";
+import "@testing-library/jest-dom";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { sectionPictures } from "@/core/clips/pictures";
-import { translations } from "@/core/context/translations";
+import { fill } from "@/core/context/fill";
+import { type Locale, translations } from "@/core/context/translations";
 import { PictureCarousel } from "@/features/landing/components/home/PictureCarousel";
 
-jest.mock("@/core/context/LocaleContext", () => ({ useTranslation: () => ({ t: translations.fr, locale: "fr" }) }));
+let mockLocale: Locale = "fr";
+jest.mock("@/core/context/LocaleContext", () => ({
+  useTranslation: () => ({ t: translations[mockLocale], locale: mockLocale }),
+}));
 
 beforeEach(() => jest.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue());
 
@@ -21,25 +26,65 @@ const filesIn = (root: HTMLElement) =>
     ["src", "poster"].map((name) => el.getAttribute(name)).filter((file) => file !== null),
   );
 
-describe("the size of the films in the first screen (krizaka-internal#8613)", () => {
+describe("the size of the films in the first screen (krizaka-internal#8613, krizaka-internal#8647)", () => {
   const [film] = sectionPictures("home", "hero");
 
   it.each([
-    [390, false],
-    [1023, false],
-    [1024, true],
-    [1920, true],
-  ])("plays the film and its poster in 1920 pixels on a large screen only, never both (%s: %s)", (width, large) => {
+    [390, "-phone"],
+    [639, "-phone"],
+    [640, ""],
+    [1023, ""],
+    [1024, "-1920"],
+    [1920, "-1920"],
+  ])("plays each size of the film and its poster on its own screen, never two (%s: %s)", (width, size) => {
     openAt(width);
     const files = filesIn(render(<PictureCarousel pictures={[film]} />).container);
     expect(files).toHaveLength(4);
-    expect(files.map((file) => file.includes("-1920"))).toEqual(files.map(() => large));
+    const name = new RegExp(`/loop-la-meme-scene${size}(-poster)?\\.[0-9a-f]+\\.`);
+    expect(files.filter((file) => !name.test(file))).toEqual([]);
     cleanup();
   });
 
-  it("is sent with the small poster: a phone never asks for a large file", () => {
+  it("is sent with the poster of a phone: it never asks for the file of a larger screen", () => {
     const page = renderToString(<PictureCarousel pictures={[film]} />);
-    expect(page).toContain("loop-la-meme-scene-poster.");
-    expect(page).not.toContain("-1920");
+    expect(page).toContain("loop-la-meme-scene-phone-poster.");
+    expect(page).not.toMatch(/loop-la-meme-scene(-1920)?(-poster)?\./);
+  });
+});
+
+describe("the whole film (krizaka-internal#8647)", () => {
+  const pictures = sectionPictures("home", "hero");
+  const opener = () =>
+    screen.queryByRole("button", { name: fill(translations.fr.publicHome.film.open, { seconds: 40 }) });
+
+  it.each([
+    ["fr", 390, "la-meme-scene-fr-9x16-720"],
+    ["en", 390, "la-meme-scene-en-9x16-720"],
+    ["fr", 1440, "la-meme-scene-fr-horizontal-1280"],
+    ["en", 1440, "la-meme-scene-en-horizontal-1280"],
+  ] as const)(
+    "opens the whole film on a press only, in the shape of the screen and the language of the page (%s, %s)",
+    async (locale, width, name) => {
+      mockLocale = locale;
+      openAt(width);
+      render(<PictureCarousel pictures={pictures} />);
+      expect(document.body.innerHTML).not.toContain(name);
+      const { film } = translations[locale].publicHome;
+      fireEvent.click(screen.getByRole("button", { name: fill(film.open, { seconds: 40 }) }));
+      const dialog = await screen.findByRole("dialog");
+      expect(dialog.innerHTML).toContain(`/${name}.`);
+      expect(dialog.querySelector("video")?.muted).toBe(false);
+      fireEvent.click(within(dialog).getByRole("button", { name: film.close }));
+      expect(screen.queryByRole("dialog")).toBeNull();
+    },
+  );
+
+  it("offers the film on its own entry only", () => {
+    mockLocale = "fr";
+    openAt(390);
+    render(<PictureCarousel pictures={pictures} />);
+    expect(opener()).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: translations.fr.publicHome.carousel.next }));
+    expect(opener()).toBeNull();
   });
 });

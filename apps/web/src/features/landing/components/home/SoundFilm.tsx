@@ -2,8 +2,8 @@
 
 import { VideoPlayer } from "@krizaka/ui/video-player";
 import type { ShownPicture } from "@/core/clips/pictures";
-import { fill } from "@/core/context/fill";
 import { useTranslation } from "@/core/context/LocaleContext";
+import { playerLabels } from "@/features/landing/components/home/player-labels";
 
 /** A film with its sound: a player, started by a press, never by itself. */
 export function SoundFilm({ film, title }: Readonly<{ film: ShownPicture; title: string }>) {
@@ -14,12 +14,7 @@ export function SoundFilm({ film, title }: Readonly<{ film: ShownPicture; title:
       poster={film.src}
       title={title}
       preload="none"
-      labels={{
-        ...player,
-        speed: (rate) => fill(player.speed, { rate }),
-        captions: () => "",
-        time: (time, duration) => fill(player.time, { time, duration }),
-      }}
+      labels={playerLabels(player)}
       className="rounded-lg"
     />
   );

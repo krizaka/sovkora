@@ -42,6 +42,13 @@ const picture = z.object({
   loop: z.boolean().optional(),
   /** A recording also published in 1920 pixels: `<location>-1920` is the name of its three files, for a large screen. */
   large: z.boolean().optional(),
+  /** A recording also published upright, in 720 x 900: `<location>-phone` is the name of its three files, for a phone. */
+  phone: z.boolean().optional(),
+  /**
+   * The whole film the recording is taken from, with its sound: `<location>-<language>-9x16-720` for a phone and
+   * `<location>-<language>-horizontal-1280` for a desktop, each an .mp4 and its -poster.webp.
+   */
+  film: z.object({ location: z.string().min(1), seconds: z.number().positive() }).optional(),
   /** How long the recording lasts, in seconds: its time on screen when the pictures turn by themselves. */
   seconds: z.number().positive().optional(),
   /** A capture taken in both themes: `location` is the name its -light.jpg and -dark.jpg share. */
@@ -67,38 +74,58 @@ export interface ScreenTake {
   phone: string;
 }
 
-interface LoopSources {
-  webm: string;
-  mp4: string;
+/** A recording: its still and its two files. */
+export interface Recording {
+  src: string;
+  sources: { webm: string; mp4: string };
 }
 
-/** A picture as a page draws it: its still, its recording when it moves (and the large one), its dark version when it follows the theme. */
+/** A whole film, in each language and in the shape of each screen. */
+export interface ShownFilm {
+  seconds: number;
+  takes: Record<Locale, Record<keyof ScreenTake, { src: string; poster: string }>>;
+}
+
+/** A picture as a page draws it: its still, its recording when it moves (and the large and upright ones), its film, its dark version when it follows the theme. */
 export interface ShownPicture {
   id: PictureId;
   credit: PictureCredit;
   seconds?: number;
   src: string;
   dark?: string;
-  sources?: LoopSources;
-  large?: { src: string; sources: LoopSources };
+  sources?: Recording["sources"];
+  large?: Recording;
+  phone?: Recording;
+  film?: ShownFilm;
   screens?: Record<Locale, ScreenTake>;
 }
 
-interface PictureFiles {
-  src: string;
-  dark?: string;
-  webm?: string;
-  mp4?: string;
-  phone?: string;
-  largeSrc?: string;
-  largeWebm?: string;
-  largeMp4?: string;
+const loopFiles = (name: string) => [`${name}-poster.webp`, `${name}.webm`, `${name}.mp4`];
+const recordingOf = (name: string): Recording => {
+  const [src, webm, mp4] = loopFiles(name).map(mediaUrl);
+  return { src, sources: { webm, mp4 } };
+};
+const largeOf = ({ location }: PictureEntry) => `${location}-1920`;
+const phoneOf = ({ location }: PictureEntry) => `${location}-phone`;
+
+type FilmEntry = NonNullable<PictureEntry["film"]>;
+const FILM_SHAPE = { wide: "horizontal-1280", phone: "9x16-720" } as const;
+const filmTake = ({ location }: FilmEntry, locale: Locale, screen: keyof ScreenTake) => {
+  const name = `${location}-${locale}-${FILM_SHAPE[screen]}`;
+  return { src: `${name}.mp4`, poster: `${name}-poster.webp` };
+};
+const filmFiles = (film: FilmEntry) =>
+  (["fr", "en"] as const).flatMap((locale) =>
+    (["wide", "phone"] as const).flatMap((screen) => Object.values(filmTake(film, locale, screen))),
+  );
+function filmOf(film: FilmEntry): ShownFilm {
+  const take = (locale: Locale, screen: keyof ScreenTake) => {
+    const { src, poster } = filmTake(film, locale, screen);
+    return { src: mediaUrl(src), poster: mediaUrl(poster) };
+  };
+  const takes = (locale: Locale) => ({ wide: take(locale, "wide"), phone: take(locale, "phone") });
+  return { seconds: film.seconds, takes: { fr: takes("fr"), en: takes("en") } };
 }
-
-const loopOf = (name: string) => ({ src: `${name}-poster.webp`, webm: `${name}.webm`, mp4: `${name}.mp4` });
-
-/** The recording of an entry in 1920 pixels. */
-const largeOf = ({ location }: PictureEntry) => loopOf(`${location}-1920`);
 
 const takeOf = (location: string, locale: Locale): ScreenTake => ({
   wide: `${location}-wide-${locale}.webp`,
@@ -113,36 +140,36 @@ function screensOf(location: string): Record<Locale, ScreenTake> {
 }
 
 /** The CDN files of an entry: every one must be published before the entry is shown. */
-function filesOf(entry: PictureEntry): PictureFiles {
-  const { location, loop, looks, screens } = entry;
+function filesOf(entry: PictureEntry): string[] {
+  const { location, loop, looks, screens, large, phone, film } = entry;
   if (screens) {
-    const { wide, phone } = takeOf(location, "fr");
-    return { src: wide, phone };
+    return Object.values(takeOf(location, "fr"));
   }
   if (loop) {
-    const large = largeOf(entry);
-    return {
-      ...loopOf(location),
-      ...(entry.large ? { largeSrc: large.src, largeWebm: large.webm, largeMp4: large.mp4 } : {}),
-    };
+    const names = [location, ...(large ? [largeOf(entry)] : []), ...(phone ? [phoneOf(entry)] : [])];
+    return [...names.flatMap(loopFiles), ...(film ? filmFiles(film) : [])];
   }
-  return looks ? { src: `${location}-light.jpg`, dark: `${location}-dark.jpg` } : { src: location };
+  return looks ? [`${location}-light.jpg`, `${location}-dark.jpg`] : [location];
 }
 
 function shown(entry: PictureEntry): ShownPicture {
-  const { src, dark, webm, mp4, largeSrc, largeWebm, largeMp4 } = filesOf(entry);
-  return {
-    id: entry.id,
-    credit: entry.credit,
-    ...(entry.seconds ? { seconds: entry.seconds } : {}),
-    src: mediaUrl(src),
-    ...(dark ? { dark: mediaUrl(dark) } : {}),
-    ...(entry.screens ? { screens: screensOf(entry.location) } : {}),
-    ...(webm && mp4 ? { sources: { webm: mediaUrl(webm), mp4: mediaUrl(mp4) } } : {}),
-    ...(largeSrc && largeWebm && largeMp4
-      ? { large: { src: mediaUrl(largeSrc), sources: { webm: mediaUrl(largeWebm), mp4: mediaUrl(largeMp4) } } }
-      : {}),
-  };
+  const { id, credit, location, seconds, film } = entry;
+  const said = { id, credit, ...(seconds ? { seconds } : {}) };
+  if (entry.screens) {
+    return { ...said, src: mediaUrl(takeOf(location, "fr").wide), screens: screensOf(location) };
+  }
+  if (entry.loop) {
+    return {
+      ...said,
+      ...recordingOf(location),
+      ...(entry.large ? { large: recordingOf(largeOf(entry)) } : {}),
+      ...(entry.phone ? { phone: recordingOf(phoneOf(entry)) } : {}),
+      ...(film ? { film: filmOf(film) } : {}),
+    };
+  }
+  return entry.looks
+    ? { ...said, src: mediaUrl(`${location}-light.jpg`), dark: mediaUrl(`${location}-dark.jpg`) }
+    : { ...said, src: mediaUrl(location) };
 }
 
 /**
@@ -156,6 +183,6 @@ export function sectionPictures(
 ): ShownPicture[] {
   return pictures
     .filter((p) => showable(p) && p.uses.some((u) => u.page === page && u.role === role))
-    .filter((p) => Object.values(filesOf(p)).every(hasMedia))
+    .filter((p) => filesOf(p).every(hasMedia))
     .map(shown);
 }

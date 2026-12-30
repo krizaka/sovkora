@@ -1,13 +1,33 @@
 "use client";
 
 import { Button } from "@krizaka/ui/button";
+import { cn } from "@krizaka/ui/cn";
 import { Page } from "@krizaka/ui/page";
 import { PageHero } from "@krizaka/ui/page-hero";
 import { useTranslation } from "@/core/context/LocaleContext";
 import { ContactButton } from "@/features/landing/components/home/ContactButton";
 import { PictureCarousel } from "@/features/landing/components/home/PictureCarousel";
 
-/** The first screen: the two sentences, one main action, then our films and the pictures the Studios made. */
+/** What a Studio is, then one main action and the way to the Studios. */
+function Introduction({ className }: Readonly<{ className: string }>) {
+  const { hero } = useTranslation().t.publicHome;
+  return (
+    <div className={cn("max-w-[31rem] flex-col items-start gap-6", className)}>
+      <p className="public-home-lead m-0 text-pretty text-fg-secondary">{hero.lead}</p>
+      <p className="m-0 flex flex-wrap items-center gap-3">
+        <ContactButton />
+        <Button asChild variant="ghost" size="lg">
+          <a href="#studios">{hero.studios}</a>
+        </Button>
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The first screen: the two sentences, then our films and the pictures the Studios made. The introduction stands beside the title on a
+ * desktop and under the pictures on a phone: written at both places and drawn at one, so it is read where it is seen.
+ */
 export function HomeHero() {
   const { t } = useTranslation();
   const { hero } = t.publicHome;
@@ -22,20 +42,11 @@ export function HomeHero() {
             <span className="block">{hero.title1}</span> <span className="block">{hero.title2}</span>
           </>
         }
-        aside={
-          <div className="flex max-w-[31rem] flex-col items-start gap-6">
-            <p className="public-home-lead m-0 text-pretty text-fg-secondary">{hero.lead}</p>
-            <p className="m-0 flex flex-wrap items-center gap-3">
-              <ContactButton />
-              <Button asChild variant="ghost" size="lg">
-                <a href="#studios">{hero.studios}</a>
-              </Button>
-            </p>
-          </div>
-        }
+        aside={<Introduction className="hidden sm:flex" />}
       />
-      <Page className="public-home-results pt-8 lg:pt-12">
+      <Page className="public-home-results pt-4 sm:pt-8 lg:pt-12">
         <PictureCarousel />
+        <Introduction className="mt-6 flex sm:hidden" />
       </Page>
     </>
   );
