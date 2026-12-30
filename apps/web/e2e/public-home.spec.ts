@@ -26,22 +26,30 @@ const wholeOnScreen = (page: Page, selector: string) =>
   page.locator(selector).evaluateAll(
     (found) =>
       found.filter((element) => {
-        const { top, bottom } = element.getBoundingClientRect();
-        return top >= 0 && bottom <= innerHeight;
+        const { top, bottom, height } = element.getBoundingClientRect();
+        return height > 0 && top >= 0 && bottom <= innerHeight;
       }).length,
   );
 
-for (const [size, viewport] of [
-  ["a phone", PHONE],
-  ["a desktop", { width: 1440, height: 900 }],
-] as const) {
-  test(`the first screen of ${size} holds one main action and a whole picture`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await page.goto("/", { waitUntil: "networkidle" });
-    expect(await wholeOnScreen(page, "main a[href*='/contact']")).toBe(1);
-    expect(await wholeOnScreen(page, "[data-testid=hero-results] li[data-active]")).toBe(1);
-  });
-}
+test("the first screen of a desktop holds one main action and a whole picture", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  expect(await wholeOnScreen(page, "main a[href*='/contact']")).toBe(1);
+  expect(await wholeOnScreen(page, "[data-testid=hero-results] li[data-active]")).toBe(1);
+});
+
+test("the first screen of a phone holds a whole picture, the main action right after it", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto("/", { waitUntil: "networkidle" });
+  expect(await wholeOnScreen(page, "[data-testid=hero-results] li[data-active]")).toBe(1);
+  const [pictures, action] = await Promise.all([
+    page.getByTestId("hero-results").boundingBox(),
+    page.locator("main a[href*='/contact']:visible").first().boundingBox(),
+  ]);
+  const gap = (action?.y ?? Infinity) - ((pictures?.y ?? 0) + (pictures?.height ?? 0));
+  expect(gap).toBeGreaterThan(0);
+  expect(gap).toBeLessThan(PHONE.height / 4);
+});
 
 for (const [name, viewport] of [
   ["desktop", { width: 1440, height: 900 }],

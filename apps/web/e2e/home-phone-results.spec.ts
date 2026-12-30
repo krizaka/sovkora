@@ -47,7 +47,7 @@ for (const locale of ["en-CA", "fr-CA"] as const) {
 
       test("the way to the Studios shows a result", async ({ page }) => {
         await page.goto(locale === "fr-CA" ? "/fr" : "/en", { waitUntil: "networkidle" });
-        await page.locator("main a[href='#studios']").tap();
+        await page.locator("main a[href='#studios']:visible").tap();
         await expect.poll(() => resultIsSeen(page)).toBe("seen");
 
         const bar = page.locator("header").first();

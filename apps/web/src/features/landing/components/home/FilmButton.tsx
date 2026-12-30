@@ -38,7 +38,7 @@ export function FilmButton({
           <Button
             size="lg"
             onClick={open}
-            className="rounded-full border-transparent bg-scrim-strong text-fg-on-media hover:bg-scrim"
+            className="border-transparent bg-scrim-strong text-fg-on-media hover:bg-scrim"
           >
             <svg aria-hidden viewBox="0 0 12 14" className="h-3.5 w-3 fill-current">
               <path d="M0 0v14l12-7z" />
