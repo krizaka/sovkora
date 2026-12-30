@@ -40,6 +40,8 @@ const picture = z.object({
   location: z.string().min(1),
   /** A recording: `location` is the name its .mp4, .webm and -poster.webp share. */
   loop: z.boolean().optional(),
+  /** A recording also published in 1920 pixels: `<location>-1920` is the name of its three files, for a large screen. */
+  large: z.boolean().optional(),
   /** How long the recording lasts, in seconds: its time on screen when the pictures turn by themselves. */
   seconds: z.number().positive().optional(),
   /** A capture taken in both themes: `location` is the name its -light.jpg and -dark.jpg share. */
@@ -65,14 +67,20 @@ export interface ScreenTake {
   phone: string;
 }
 
-/** A picture as a page draws it: its still, its recording when it moves, its dark version when it follows the theme. */
+interface LoopSources {
+  webm: string;
+  mp4: string;
+}
+
+/** A picture as a page draws it: its still, its recording when it moves (and the large one), its dark version when it follows the theme. */
 export interface ShownPicture {
   id: PictureId;
   credit: PictureCredit;
   seconds?: number;
   src: string;
   dark?: string;
-  sources?: { webm: string; mp4: string };
+  sources?: LoopSources;
+  large?: { src: string; sources: LoopSources };
   screens?: Record<Locale, ScreenTake>;
 }
 
@@ -82,7 +90,15 @@ interface PictureFiles {
   webm?: string;
   mp4?: string;
   phone?: string;
+  largeSrc?: string;
+  largeWebm?: string;
+  largeMp4?: string;
 }
+
+const loopOf = (name: string) => ({ src: `${name}-poster.webp`, webm: `${name}.webm`, mp4: `${name}.mp4` });
+
+/** The recording of an entry in 1920 pixels. */
+const largeOf = ({ location }: PictureEntry) => loopOf(`${location}-1920`);
 
 const takeOf = (location: string, locale: Locale): ScreenTake => ({
   wide: `${location}-wide-${locale}.webp`,
@@ -97,19 +113,24 @@ function screensOf(location: string): Record<Locale, ScreenTake> {
 }
 
 /** The CDN files of an entry: every one must be published before the entry is shown. */
-function filesOf({ location, loop, looks, screens }: PictureEntry): PictureFiles {
+function filesOf(entry: PictureEntry): PictureFiles {
+  const { location, loop, looks, screens } = entry;
   if (screens) {
     const { wide, phone } = takeOf(location, "fr");
     return { src: wide, phone };
   }
   if (loop) {
-    return { src: `${location}-poster.webp`, webm: `${location}.webm`, mp4: `${location}.mp4` };
+    const large = largeOf(entry);
+    return {
+      ...loopOf(location),
+      ...(entry.large ? { largeSrc: large.src, largeWebm: large.webm, largeMp4: large.mp4 } : {}),
+    };
   }
   return looks ? { src: `${location}-light.jpg`, dark: `${location}-dark.jpg` } : { src: location };
 }
 
 function shown(entry: PictureEntry): ShownPicture {
-  const { src, dark, webm, mp4 } = filesOf(entry);
+  const { src, dark, webm, mp4, largeSrc, largeWebm, largeMp4 } = filesOf(entry);
   return {
     id: entry.id,
     credit: entry.credit,
@@ -118,6 +139,9 @@ function shown(entry: PictureEntry): ShownPicture {
     ...(dark ? { dark: mediaUrl(dark) } : {}),
     ...(entry.screens ? { screens: screensOf(entry.location) } : {}),
     ...(webm && mp4 ? { sources: { webm: mediaUrl(webm), mp4: mediaUrl(mp4) } } : {}),
+    ...(largeSrc && largeWebm && largeMp4
+      ? { large: { src: mediaUrl(largeSrc), sources: { webm: mediaUrl(largeWebm), mp4: mediaUrl(largeMp4) } } }
+      : {}),
   };
 }
 

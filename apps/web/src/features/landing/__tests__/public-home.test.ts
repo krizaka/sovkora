@@ -91,6 +91,13 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
     ]);
   });
 
+  it("has each of our films in 1920 pixels too, and draws none whose large files are not published", () => {
+    const films = sectionPictures("home", "hero").filter(({ credit }) => credit === "our-film");
+    expect(films.map(({ large }) => large?.sources.webm.includes("-1920."))).toEqual([true, true, true, true, true]);
+    const [entry] = PICTURES.filter(({ id }) => id === "old-port");
+    expect(sectionPictures("home", "hero", [{ ...entry, large: true }])).toEqual([]);
+  });
+
   it("gives the phone its own take, and the English page the French one while no English take is published", () => {
     for (const [view] of [sectionPictures("home", "cinematic"), sectionPictures("home", "cinematic-export")]) {
       expect(view.screens?.fr.phone).toContain("-phone-fr.");

@@ -8,17 +8,30 @@ import { useTranslation } from "@/core/context/LocaleContext";
 
 /** From this width a screen of the product is drawn as taken on a desktop: `40rem`, where the carousel's own frame widens. */
 const WIDE = "(min-width: 40rem)";
-const subscribe = (notify: () => void) => {
-  const query = globalThis.matchMedia(WIDE);
+/** From this width a recording is played in 1920 pixels: the one in 1280 looks soft there. */
+const LARGE = "(min-width: 1024px)";
+const subscribeTo = (media: string) => (notify: () => void) => {
+  const query = globalThis.matchMedia(media);
   query.addEventListener("change", notify);
   return () => query.removeEventListener("change", notify);
 };
+const [subscribeWide, subscribeLarge] = [subscribeTo(WIDE), subscribeTo(LARGE)];
 const useWide = (): boolean =>
   useSyncExternalStore(
-    subscribe,
+    subscribeWide,
     () => globalThis.matchMedia(WIDE).matches,
     () => true,
   );
+/** Not large until the browser says so: a phone never asks for a large file. */
+const useLarge = (): boolean =>
+  useSyncExternalStore(
+    subscribeLarge,
+    () => globalThis.matchMedia(LARGE).matches,
+    () => false,
+  );
+/** What a slide draws at this width. A size has its own id: the clip starts again when the window crosses the limit. */
+const sized = ({ id, src, sources, large }: ShownPicture, isLarge: boolean) =>
+  isLarge && large ? { id: `${id}-large`, src: large.src, video: large.sources } : { id, src, video: sources };
 
 /** Our films and the pictures made with Sovkora, one at a time, each with its credit: they turn by themselves, by swipe, by button or by arrow key. */
 export function PictureCarousel({
@@ -29,6 +42,7 @@ export function PictureCarousel({
   const { t, locale } = useTranslation();
   const { alt, carousel, credit: credits } = t.publicHome;
   const frame = useWide() ? "wide" : "phone";
+  const isLarge = useLarge();
   if (pictures.length === 0) {
     return null;
   }
@@ -41,14 +55,16 @@ export function PictureCarousel({
       label={label ?? carousel.label}
       labels={carousel}
       caption="bar"
-      slides={pictures.map(({ id, credit, seconds, src, sources, screens }) => ({
-        id,
-        src: screens?.[locale][frame] ?? src,
-        alt: alt[id],
-        caption: credits[credit],
-        duration: seconds,
-        video: sources,
-      }))}
+      slides={pictures.map((picture) => {
+        const slide = sized(picture, isLarge);
+        return {
+          ...slide,
+          src: picture.screens?.[locale][frame] ?? slide.src,
+          alt: alt[picture.id],
+          caption: credits[picture.credit],
+          duration: picture.seconds,
+        };
+      })}
     />
   );
 }

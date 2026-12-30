@@ -120,7 +120,7 @@ The home shows what the Studios made before it explains anything. One section pe
 
 | # | Question | Section | Proof on screen |
 | :- | :--- | :--- | :--- |
-| 1 | What do I get? | `HomeHero` | one carousel: a silent loop of the brand film, then our films and what Sovkora made in turn, each with its credit |
+| 1 | What do I get? | `HomeHero` | one carousel: a silent loop of the brand film, then our films and what Sovkora made in turn, each with its credit; our films in 1920 pixels from a window of 1024, in 1280 below |
 | 2 | From what? | `StudioResults` (`#studios`) | what was given, then what came back; the packs beside it |
 | 3 | What comes next? | `CinematicPack` (`#cinematic`) | the mock-up of the cinematic pack and of its export, said to come soon, with nothing to press |
 | 4 | Where do I use it? | `Everywhere` (`#apps`) | a real capture of the phone app; the Mac app in words, with its state |
