@@ -47,4 +47,28 @@ describe("the public home says only what is true today (krizaka-internal#7446)",
     // « The images, shots and music of our film come from Sovkora » stood here until 2026-12-30.
     expect(atWork.lines.filter((line) => /our film|notre film/i.test(line))).toEqual([]);
   });
+
+  it.each(LOCALES)("says the cinematic pack and its export only as what is coming (%s)", (locale) => {
+    const { publicHome } = translations[locale];
+    const { cinematic, credit } = publicHome;
+    const soon = { fr: /Il arrive bientôt dans Sovkora\./, en: /Coming soon to Sovkora\./ }[locale];
+    const film = { fr: /À l’écran, notre film «\sLa même scène\s»\./, en: /On screen, our film “La même scène”\./ }[
+      locale
+    ];
+    // Both sentences stand wherever the mock-up is drawn: in the section of the home, and as the credit of its slide.
+    for (const words of [cinematic.soon, credit[PictureCredit.ComingSoon]]) {
+      expect(words).toMatch(soon);
+      expect(words).toMatch(film);
+    }
+    const mockUps = PICTURES.filter((p) => p.location.includes("/cinematic-"));
+    expect(mockUps.map((p) => p.credit)).toEqual([PictureCredit.ComingSoon, PictureCredit.ComingSoon]);
+    // The export is promised, never offered, and named in one sentence only (the picture that shows it apart).
+    expect(cinematic.export).toMatch({ fr: /^Vous pourrez exporter/, en: /^You will be able to export/ }[locale]);
+    const said = JSON.stringify({ ...publicHome, alt: {} });
+    expect(said.match(/Final Cut Pro/g)).toHaveLength(1);
+    expect(JSON.stringify(cinematic)).not.toMatch(/disponible|available|dès maintenant|today|aujourd|essay|\btry\b/i);
+    expect([SITE_TITLE, SITE_DESCRIPTION, SITE_TITLE_FR, SITE_DESCRIPTION_FR, ...FEATURE_LIST].join(" ")).not.toMatch(
+      /final cut|cinemati|cinémati/i,
+    );
+  });
 });
