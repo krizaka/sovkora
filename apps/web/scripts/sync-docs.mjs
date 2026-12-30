@@ -45,6 +45,42 @@ export function omitSections(md, prefixes) {
   return out.join("\n");
 }
 
+/** The "Runs" cell of the public models page: where a model runs, never which engine runs it (krizaka-internal#8040). */
+const RUNS_BY_SECTION = { "on your hardware": "On your device", "optional: served by a provider": "In the cloud" };
+const RUNS_COLUMN = 4;
+
+/** The models page for a reader: the engine names and the table of the routing leave, a model runs on the device or in the cloud. */
+export function publicModels(md) {
+  let runs = null;
+  const lines = [];
+  for (const raw of md.split("\n")) {
+    if (raw.includes("MEASURED_RUNS.md")) {
+      continue;
+    }
+    if (raw.startsWith("## ")) {
+      runs = RUNS_BY_SECTION[raw.slice(3).trim().toLowerCase()] ?? null;
+    }
+    let line = raw;
+    if (runs && /^\| `/.test(raw)) {
+      const cells = raw.split("|");
+      cells[RUNS_COLUMN] = ` ${runs} `;
+      line = cells.join("|");
+    }
+    lines.push(
+      line
+        .replace(/\[([^\]]{1,80})\]\(https:\/\/ollama\.com[^)]{0,200}\)/g, "$1")
+        .replace(/\((Ollama|LocalAI)[^)]*\)/, "(text, image, video and voice engines on Metal or CUDA)")
+        .replace(
+          /^Every figure below is read from [^:]*: /,
+          "Every figure below comes from the catalogue the routing reads: ",
+        ),
+    );
+  }
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
+const TRANSFORMS = { "public-models": publicModels };
+
 /** The slice of the generated model the diagram blocks read — never the whole 150 kB. */
 export function modelSlice(arch) {
   return {
@@ -90,7 +126,7 @@ export function sync(srcDir, outDir = path.join(root, "content", "docs")) {
   for (const d of DOCS) {
     const file = path.join(srcDir, d.source);
     if (!fs.existsSync(file)) throw new Error(`${d.slug}: ${d.source} is not in ${srcDir}`);
-    const body = clean(fs.readFileSync(file, "utf8"), d.omit);
+    const body = (TRANSFORMS[d.transform] ?? ((md) => md))(clean(fs.readFileSync(file, "utf8"), d.omit));
     const gone = removedLinks(body);
     if (gone.length)
       throw new Error(

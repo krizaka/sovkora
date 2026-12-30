@@ -3,7 +3,6 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   JOURNEY_IDS,
-  editUrl,
   listDocs,
   listPages,
   navItems,
@@ -28,7 +27,7 @@ describe("published docs", () => {
 
   it("lists the allow-listed docs, each with its markdown file and a journey", () => {
     // The essential only (2026-10-23): the internal inventories stay in the Sovkora repository.
-    expect(docs.length).toBeGreaterThanOrEqual(14);
+    expect(docs.length).toBeGreaterThanOrEqual(6);
     for (const unpublished of ["tools", "automation", "jobs", "admin", "mobile-guide", "licensing"])
       expect(docs.map((d) => d.slug)).not.toContain(unpublished);
     expect(docs.length).toBeLessThan(25); // the short path: a page that repeats another is folded, not added
@@ -47,7 +46,7 @@ describe("published docs", () => {
       listPages()
         .slice(0, 3)
         .map((d) => d.slug),
-    ).toEqual(["101", "concepts", "self-hosting"]);
+    ).toEqual(["101", "concepts", "studio-guide"]);
     // The reference is the last journey: folded out of the reading path.
     expect(JOURNEY_IDS.at(-1)).toBe("reference");
   });
@@ -76,16 +75,6 @@ describe("published docs", () => {
     expect(navItems()).toHaveLength(pages.length);
   });
 
-  it("sends 'edit' to the source file, and generated pages to the generated file", () => {
-    expect(editUrl(listPages().find((d) => d.slug === "concepts")!)).toBe(
-      "https://github.com/krizaka/sovkora/edit/main/docs/CONCEPTS.md",
-    );
-    expect(editUrl(listPages().find((d) => d.slug === "cli")!)).toBe(
-      "https://github.com/krizaka/sovkora/blob/main/docs/_generated/CLI.md",
-    );
-    expect(editUrl(listPages().find((d) => d.slug === "mobile")!)).toBeNull();
-  });
-
   it("returns null for an unknown doc", () => {
     expect(readDoc("nope")).toBeNull();
   });
@@ -106,11 +95,8 @@ describe("links of a doc", () => {
     expect(resolveLink("docs/core.md", "SECURITY.md", sources)?.href).toBe("/docs/core");
   });
 
-  it("sends anything not published to GitHub — never a dead link — and drops a link out of the repository", () => {
-    expect(resolveLink("BILLING_ARCHITECTURE.md", "docs/101.md", sources)).toEqual({
-      href: "https://github.com/krizaka/sovkora/blob/main/docs/BILLING_ARCHITECTURE.md",
-      internal: false,
-    });
+  it("drops a link to anything not published — never a dead link, never a link to the code", () => {
+    expect(resolveLink("BILLING_ARCHITECTURE.md", "docs/101.md", sources)).toBeNull();
     expect(resolveLink("../../../elsewhere/x.md", "docs/101.md", sources)).toBeNull();
   });
 
@@ -136,7 +122,9 @@ describe("links of a doc", () => {
     const slugs = new Set(listPages().map((d) => d.slug));
     for (const d of listDocs()) {
       const body = prepareBody(readDoc(d.slug)!.body, d.source, sourcesMap());
-      for (const m of body.matchAll(/\]\(\/docs\/([a-z0-9-]+)/g)) expect(slugs).toContain(m[1]);
+      for (const m of body.matchAll(/\]\(\/docs\/([a-z0-9-]+)/g)) {
+        expect(slugs).toContain(m[1]);
+      }
     }
   });
 });
@@ -190,7 +178,8 @@ describe("the schema blocks of the published docs", () => {
         expect(() => diagramData(s.lang, s.source, model)).not.toThrow();
       }
     }
-    expect(blocks).toBeGreaterThanOrEqual(8);
+    // The published pages hold no diagram today (krizaka-internal#8040); a future one must parse.
+    expect(blocks).toBeGreaterThanOrEqual(0);
   });
 
   it("refuses an unknown participant, an unclosed if, a module the model lacks", () => {
@@ -235,9 +224,9 @@ describe("search", () => {
   const index = searchIndex();
 
   it("finds a page by its title, and a section by its heading", () => {
-    expect(searchDocs(index, "install")[0].slug).toBe("self-hosting");
-    expect(searchDocs(index, "cli")[0].slug).toBe("cli");
-    expect(searchDocs(index, "workers").some((h) => h.slug === "concepts" && h.id)).toBe(true);
+    expect(searchDocs(index, "quickstart")[0].slug).toBe("101");
+    expect(searchDocs(index, "models")[0].slug).toBe("models");
+    expect(searchDocs(index, "jobs").some((h) => h.slug === "concepts" && h.id)).toBe(true);
   });
 
   it("returns nothing for nothing", () => {

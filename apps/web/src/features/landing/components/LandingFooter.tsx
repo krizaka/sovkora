@@ -58,12 +58,6 @@ export function LandingFooter({ withLanguage = false }: Readonly<{ withLanguage?
         <SiteFooter.Link asChild>
           <Link href="/docs">{f.docs}</Link>
         </SiteFooter.Link>
-        <SiteFooter.Link asChild>
-          <Link href="/docs/api">{f.api}</Link>
-        </SiteFooter.Link>
-        <SiteFooter.Link asChild>
-          <Link href="/docs/cli">{f.cli}</Link>
-        </SiteFooter.Link>
       </SiteFooter.Column>
     </SiteFooter>
   );
@@ -87,11 +81,6 @@ function LegalLinks({ withLanguage }: Readonly<{ withLanguage: boolean }>) {
       <SiteFooter.Link asChild>
         <Link href="/pricing">{f.pricing}</Link>
       </SiteFooter.Link>
-      {!publicBuild && (
-        <SiteFooter.Link asChild>
-          <Link href="/open-source">{f.openSource}</Link>
-        </SiteFooter.Link>
-      )}
       <SiteFooter.Link asChild>
         <a href={contactUrl(locale)}>{f.contact}</a>
       </SiteFooter.Link>

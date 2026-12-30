@@ -28,7 +28,7 @@ export interface PricingDictionary {
   /** The words of the catalogue's units (`year`, `month`…), read next to a price the catalogue holds. */
   units: Record<string, string>;
   plusTaxes: string;
-  community: Edition & { download: string; source: string };
+  community: Edition & { download: string };
   business: Edition & { soon: string };
   enterprise: Edition & { cta: string };
   custom: { title: string; lead: string; items: string[]; cta: string };
@@ -74,14 +74,12 @@ const WORDS = {
         "La plateforme : clavardage, documents, images, vidéo et agents.",
       ),
       w("Runs on your own machines, with local models.", "Tourne sur vos propres machines, avec des modèles locaux."),
-      w("The source is public, and so is the documentation.", "Le code source est public, la documentation aussi."),
       w(
         "Provider keys you add are billed by those providers, not by {brand}.",
         "Les clés de fournisseurs que vous ajoutez sont facturées par ces fournisseurs, pas par {brand}.",
       ),
     ],
     download: w("{brand} for Mac", "{brand} pour Mac"),
-    source: w("See the source", "Voir le code source"),
   },
   business: {
     name: w("Business", "Business"),

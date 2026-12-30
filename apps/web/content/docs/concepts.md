@@ -1,46 +1,44 @@
 # Concepts
 
-Sovkora is an AI platform you run yourself. Your documents, prompts and results stay on your machine. There is no telemetry.
+Sovkora is an AI platform that works for you. Your documents, prompts and results stay yours. There is no telemetry.
 
-## Three layers
+## Three parts
 
-1. **Clients.** The web app, the mobile app and the `sovkora` command line. They never talk to a model directly.
-2. **The engine.** One Java backend. It checks who you are, routes each request, and runs it through the pipeline.
-3. **Workers and models.** Local models (through Ollama) answer chat. Workers do the heavy jobs, such as images and video, and report back.
+1. **The apps.** The web app, the mobile app and Sovkora Desktop. You ask, they show the answer.
+2. **The platform.** It checks who you are, picks the model for each request and records the result.
+3. **The models.** Some answer on your own device, some in the cloud, and heavy jobs such as images and video run in the background and report back.
 
 ## A request, step by step
 
-You ask for something. The engine does five things, in this order:
+You ask for something. Sovkora does five things, in this order:
 
 1. It knows who you are and what your plan allows.
 2. For a Studio run, it checks the content policy before any cost.
-3. It enriches the prompt with context and picks a model.
-4. It runs the job, on your hardware or on a provider you chose.
+3. It adds the context the request needs and picks a model.
+4. It runs the job, on your device or in the cloud.
 5. It writes a **run record**: what ran, where, how long, what it cost.
-
-The ordered filters in steps 2 and 3 are the **interceptor pipeline**. A fixed core chain runs first, then the interceptors an operator configured in the database.
 
 ## Packs and Studios
 
 - A **Studio** is a workflow: a few steps (model calls, transforms, human approvals) behind one form.
-- A **pack** is a folder that ships Studios. Installing a pack adds data, not code.
+- A **pack** is an installable offer that ships Studios. Installing a pack adds Studios, not software.
 - A **run** is one execution of a Studio. Every run has an id, a price and a result you can open again.
 
-## Jobs and workers
+## Jobs
 
-Anything that takes more than a moment is a **job**. Jobs travel over a message queue to a **worker**, which can be written in any language. The queue contract is in the [worker protocol](WORKER_PROTOCOL.md).
+Anything that takes more than a moment is a **job**. It runs in the background: you can leave, and come back to its result.
 
 ## Who decides what
 
-- **You, the operator,** decide the models, the plans, the content policy and who may sign in.
-- **Nothing is refused by default** on a fresh install, except content that sexualises minors. That one is always refused.
+- **You** decide the models, the plan, the content policy and who may sign in.
+- **Nothing is refused by default**, except content that sexualises minors. That one is always refused.
 
 ## Where the details live
 
-The reference pages are generated from the code, so they are always current: the [API](_generated/API_REFERENCE.md), the [CLI](_generated/CLI.md), the [models](_generated/MODELS.md), the [architecture](_generated/ARCHITECTURE.md) with its modules, interceptors, business layer and decision records.
+The [models](../_generated/MODELS.md) page lists every supported model.
 
 ## Next
 
-- [Quickstart](101.md): run it in five minutes.
+- [Quickstart](101.md): your first answer in five minutes.
 - [Run a Studio](STUDIO_GUIDE.md): see a run end to end.
 - [Content policy](CONTENT_POLICY.md): what you can allow or refuse.

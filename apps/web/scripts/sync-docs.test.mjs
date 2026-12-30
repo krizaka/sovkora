@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { DOCS, JOURNEYS, SPECIAL } from "./docs-manifest.mjs";
-import { clean, modelSlice, omitSections, sync } from "./sync-docs.mjs";
+import { clean, modelSlice, omitSections, publicModels, sync } from "./sync-docs.mjs";
 
 test("the manifest: unique slugs, known journeys, sources in the repository's docs", () => {
   const slugs = [...DOCS, ...SPECIAL].map((d) => d.slug);
@@ -100,10 +100,13 @@ test("sync writes the pages, the index, the model slice and the source map from 
   assert.equal(n, DOCS.length + SPECIAL.length);
   const index = JSON.parse(fs.readFileSync(path.join(out, "index.json"), "utf8"));
   assert.equal(index.find((d) => d.slug === "mobile").file, null);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(out, "sources.json"), "utf8"))["docs/CONCEPTS.md"], "concepts");
+  assert.equal(
+    JSON.parse(fs.readFileSync(path.join(out, "sources.json"), "utf8"))["docs/public/CONCEPTS.md"],
+    "concepts",
+  );
   assert.ok(fs.readFileSync(path.join(out, "concepts.md"), "utf8").startsWith("# concepts"));
   assert.equal(index.find((d) => d.slug === "studio-guide").clip, "phone-studio");
-  assert.equal(index.find((d) => d.slug === "api").clip, null);
+  assert.equal(index.find((d) => d.slug === "models").clip, null);
 });
 
 test("the published content has no link to an internal document and no <https://…> autolink", () => {
@@ -118,28 +121,12 @@ test("the published content has no link to an internal document and no <https://
   }
 });
 
-test("the Measured runs page is published beside Supported models, from the generated source, and the models page links to it", () => {
-  const entry = DOCS.find((d) => d.slug === "measured-runs");
-  assert.equal(entry.source, "docs/_generated/MEASURED_RUNS.md");
-  assert.equal(entry.journey, DOCS.find((d) => d.slug === "models").journey);
-  assert.equal(entry.generated, true);
+test("a re-sync does not bring the retired internals pages back (krizaka-internal#8040)", () => {
+  const retired = ["architecture", "self-hosting", "cli", "worker-protocol", "measured-runs", "packs", "api", "auth"];
+  const slugs = [...DOCS, ...SPECIAL].map((d) => d.slug);
+  for (const slug of retired) assert.ok(!slugs.includes(slug), `${slug} is retired`);
   const dir = path.join(path.dirname(new URL(import.meta.url).pathname), "..", "content", "docs");
-  const page = fs.readFileSync(path.join(dir, "measured-runs.md"), "utf8");
-  for (const text of [
-    "Measured runs",
-    "## Per model",
-    "## Parameters",
-    "## Failures, timeouts and limits",
-    "## What it cost",
-    "measured again when the setup changes",
-  ])
-    assert.ok(page.includes(text), `missing: ${text}`);
-  // The link is written against the source file; sources.json resolves it to the page at render time.
-  assert.match(fs.readFileSync(path.join(dir, "models.md"), "utf8"), /\(MEASURED_RUNS\.md\)/);
-  assert.equal(
-    JSON.parse(fs.readFileSync(path.join(dir, "sources.json"), "utf8"))["docs/_generated/MEASURED_RUNS.md"],
-    "measured-runs",
-  );
+  for (const slug of retired) assert.ok(!fs.existsSync(path.join(dir, `${slug}.md`)), `${slug}.md is gone`);
 });
 
 test("removedPublicRoutes reads src/core/config/redirects.ts; a doc linking one of them is refused", async () => {
@@ -187,4 +174,24 @@ test("a page's clip is one of the recordings of src/core/clips/clips.ts", () => 
       .matchAll(/"([\w-]+)"/g),
   ].map((m) => m[1]);
   for (const d of DOCS.filter((d) => d.clip)) assert.ok(ids.includes(d.clip), `${d.slug}: unknown clip ${d.clip}`);
+});
+
+test("the committed content equals what a sync of this repository writes (never edited by hand)", () => {
+  const here = path.dirname(new URL(import.meta.url).pathname);
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "docs-sync-"));
+  sync(path.join(here, "..", "..", ".."), out);
+  const committed = path.join(here, "..", "content", "docs");
+  assert.deepEqual(fs.readdirSync(committed).sort(), fs.readdirSync(out).sort());
+  for (const f of fs.readdirSync(out)) {
+    assert.equal(fs.readFileSync(path.join(committed, f), "utf8"), fs.readFileSync(path.join(out, f), "utf8"), f);
+  }
+});
+
+test("the models page names where a model runs, never which engine", () => {
+  const md =
+    "## On your hardware\n\n| Model | V | D | Runs | L |\n| `a` | v | d | LocalAI · Piper | l |\n\n## Optional: served by a provider\n\n| `b` | v | d | Runpod | l |\n";
+  const out = publicModels(md);
+  assert.match(out, /\| On your device \|/);
+  assert.match(out, /\| In the cloud \|/);
+  assert.ok(!/LocalAI|Runpod/.test(out));
 });

@@ -152,8 +152,8 @@ describe("the dev pages' footer", () => {
   it("repeats the bar's entries, the Mac app and the documentation", () => {
     renderLanding("en", <LandingFooter />);
     const hrefs = [...screen.getByRole("contentinfo").querySelectorAll("a")].map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(
-      expect.arrayContaining(["/#studios", "/catalogue", "/desktop", "/docs", "/docs/api", "/docs/cli"]),
-    );
+    expect(hrefs).toEqual(expect.arrayContaining(["/#studios", "/catalogue", "/desktop", "/docs"]));
+    expect(hrefs).not.toContain("/docs/cli");
+    expect(hrefs).not.toContain("/docs/api");
   });
 });

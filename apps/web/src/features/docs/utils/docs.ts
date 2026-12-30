@@ -9,7 +9,6 @@ import path from "node:path";
 import {
   GROUP_IDS,
   JOURNEY_IDS,
-  REPO,
   type DocEntry,
   type GroupId,
   type JourneyId,
@@ -18,7 +17,7 @@ import {
 } from "@/features/docs/utils/docs-shared";
 import { parseSource, type BlockNode, type InlineNode } from "@krizaka/ui/markdown";
 
-export { JOURNEY_IDS, REPO, editUrl, pageHref, searchDocs } from "@/features/docs/utils/docs-shared";
+export { JOURNEY_IDS, pageHref, searchDocs } from "@/features/docs/utils/docs-shared";
 export type { DocEntry, GroupId, JourneyId, NavItem, SearchEntry } from "@/features/docs/utils/docs-shared";
 const DIR = path.join(process.cwd(), "content", "docs");
 const read = <T>(name: string): T => JSON.parse(fs.readFileSync(path.join(DIR, name), "utf8")) as T;
@@ -78,13 +77,12 @@ export function resolveLink(
     const hash = fragment ? "#" + fragment : "";
     return { href: "/docs/" + hit[1] + hash, internal: true };
   }
-  const anchor = fragment ? "#" + fragment : "";
-  return { href: REPO + "/blob/main/" + target + anchor, internal: false };
+  return null;
 }
 
 /**
- * The markdown of a page ready to render: links to other docs lead to their page here, links to anything else to GitHub
- * (never a dead link), a link out of the repository is plain text, relative images come from the repository, and GitHub's
+ * The markdown of a page ready to render: links to other docs lead to their page here, links to anything else are plain text
+ * (never a dead link, never a link to the code), relative images come from the repository, and GitHub's
  * `> [!NOTE]` callouts read as a bold lead-in. Fenced code is left alone.
  */
 export function prepareBody(body: string, from: string | null, sources: Readonly<Record<string, string>>): string {
@@ -122,14 +120,11 @@ export function sourcesMap(): Record<string, string> {
 
 export const DIAGRAM_LANGS = [
   "architecture",
-  "pipeline",
   "sequence",
   "states",
   "cli-replay",
   "cli-journey",
   "cli-commands",
-  "pack-index",
-  "pack",
 ] as const;
 export type DiagramLang = (typeof DIAGRAM_LANGS)[number];
 export type Segment = { kind: "markdown"; text: string } | { kind: "diagram"; lang: DiagramLang; source: string };
@@ -148,7 +143,7 @@ function processDiagramLine(
   return diagram;
 }
 
-/** Splits a page into its markdown and its schema blocks (the fenced `architecture`, `pipeline`, `sequence`, `states`, `cli-*`). */
+/** Splits a page into its markdown and its schema blocks (the fenced `architecture`, `sequence`, `states`, `cli-*`). */
 export function splitSegments(body: string): Segment[] {
   const segments: Segment[] = [];
   let text: string[] = [];
@@ -193,14 +188,12 @@ function textOf(n: InlineNode): string {
  */
 export function tocOf(segments: readonly Segment[]): { id: string; label: string }[] {
   const items: { id: string; label: string }[] = [];
-  segments.forEach((s, i) => {
+  segments.forEach((s) => {
     if (s.kind !== "markdown") return;
-    const next = segments[i + 1];
-    const packHeading = next?.kind === "diagram" && next.lang === "pack";
     const blocks = parseSource(s.text, { headingIds: true }) as BlockNode[];
-    blocks.forEach((b, j) => {
+    blocks.forEach((b) => {
       if (b.type !== "heading" || !b.id) return;
-      const wanted = b.depth === 2 || (packHeading && b.depth === 3 && j === blocks.length - 1);
+      const wanted = b.depth === 2;
       if (wanted) items.push({ id: b.id, label: plain(b.children as InlineNode[]).replace(/^\d+[.)]\s+/, "") });
     });
   });

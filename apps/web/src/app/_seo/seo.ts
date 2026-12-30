@@ -19,9 +19,6 @@ export const SITE_URL = "https://dev.sovkora.com";
 /** The public face of the product: every page's canonical points here, dev included (the dev host is never the canonical, krizaka-internal#3286). */
 export const WWW_URL = "https://www.sovkora.com";
 export const KRIZAKA_URL = "https://www.krizaka.com";
-export const REPO_URL = "https://github.com/krizaka/sovkora";
-/** The product's own licence (FSL-1.1-ALv2): the LICENSE file of its repository. */
-export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 /** The Krizaka Organization, defined by www.krizaka.com: every JSON-LD node of the family points back to it. */
 export const ORG_ID = `${KRIZAKA_URL}/#organization`;
 
@@ -82,7 +79,6 @@ export function publicPaths(): string[] {
     ...PACK_RESULTS.map(({ pack }) => `/catalogue/${pack}`),
     "/desktop",
     "/pricing",
-    "/open-source",
     "/docs",
     ...listPages().map((d) => `/docs/${d.slug}`),
     "/privacy",
@@ -128,29 +124,23 @@ export function llmsText(): string {
   const docs = listPages().map((d) => `- [${d.title}](${WWW_URL}/docs/${d.slug}): ${d.intro}`);
   return `# ${SITE_NAME}
 
-> ${SITE_DESCRIPTION} A product of Krizaka (Montréal), source available under FSL-1.1-ALv2 ([licence](${LICENSE_URL})). Sign-in is closed on this development site.
+> ${SITE_DESCRIPTION} A product of Krizaka (Montréal). Sign-in is closed on this development site.
 
 ## Key pages
 
 - [Home](${WWW_URL}/): what the Studios make
 - [Packs](${WWW_URL}/catalogue): the packs offered today, and the Studios of each
 - [Mobile app](${WWW_URL}/docs/mobile): recordings and screenshots of the iOS and Android app
-- [Sovkora for Mac](${WWW_URL}/desktop): the Sovkora Desktop test build for Apple Silicon — what it does today, requirements, download
-- [Pricing and editions](${WWW_URL}/pricing): Community (the platform you run yourself, runs today), Business (soon), and Krizaka's Enterprise offer for anything custom
-- [Source code](${WWW_URL}/open-source): the public repositories, the FSL-1.1-ALv2 licence line, self-hosting and how to contribute
-- [Packs in the documentation](${WWW_URL}/docs/packs): the catalogue of installable offers, what each pack adds to the Studios, and how to write one
+- [Sovkora for Mac](${WWW_URL}/desktop): the Sovkora Desktop test build for Apple Silicon — what it does today, download
+- [Pricing and editions](${WWW_URL}/pricing): Community (runs today), Business (soon), and Krizaka's Enterprise offer for anything custom
 - [Models](${WWW_URL}/docs/models): the models Sovkora supports — what each does, where it runs, its licence and context window
 - [Talk to the team](${KRIZAKA_URL}/en/contact?topic=sovkora): the contact form lives on krizaka.com
 
 ## Documentation
 
-- [Documentation hub](${WWW_URL}/docs): architecture, packs and Studios, the API, administration, the CLI
+- [Documentation hub](${WWW_URL}/docs): concepts, Studios, the models, the API
 ${docs.join("\n")}
 - Full text of the documentation: ${WWW_URL}/llms-full.txt
-
-## Source
-
-- [Sovkora repository](${REPO_URL}): the engine and its workspace (FSL-1.1-ALv2, [licence](${LICENSE_URL}))
 
 ${familySection()}`;
 }

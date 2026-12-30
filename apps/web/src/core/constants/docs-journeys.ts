@@ -1,7 +1,7 @@
 /** The vocabulary of the documentation's sections, shared by the site's words (translations) and its pages (features/docs). */
 
-/** The reading path is `start`, `guides` then the `packs` catalogue; the `reference` is generated from the code and folded out of it. */
-export const JOURNEY_IDS = ["start", "guides", "packs", "reference"] as const;
+/** The reading path is `start`, `guides`; the `reference` is generated from the code and folded out of it. */
+export const JOURNEY_IDS = ["start", "guides", "reference"] as const;
 export type JourneyId = (typeof JOURNEY_IDS)[number];
 export const FOLDED_JOURNEY: JourneyId = "reference";
 

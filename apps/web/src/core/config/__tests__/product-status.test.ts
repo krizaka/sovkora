@@ -19,7 +19,7 @@ const FORBIDDEN = [
   /\bcommencer\b/i,
 ];
 
-const PUBLIC_SECTIONS = ["landing", "pricing", "desktop", "mobile", "openSource"] as const;
+const PUBLIC_SECTIONS = ["landing", "pricing", "desktop", "mobile"] as const;
 
 function leaves(value: unknown, path: string): [string, string][] {
   if (typeof value === "string") return [[path, value]];

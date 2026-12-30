@@ -116,28 +116,16 @@ describe("DesktopPage", () => {
     expect(damaged).toHaveTextContent("xattr -dr com.apple.quarantine /Applications/Sovkora.app");
   });
 
-  it("explains the two modes and every service « Start » brings up, without jargon", () => {
+  it("explains the two modes, without jargon", () => {
     const { container } = renderPage("en", release);
     const d = translations.en.desktop;
     for (const m of d.modes.items) expect(screen.getByRole("heading", { name: m.title })).toBeInTheDocument();
-    const services = container.querySelector(`dl[aria-label="${d.services.title}"]`)!;
-    expect([...services.querySelectorAll("dt")].map((dt) => dt.textContent)).toEqual(
-      d.services.rows.map((r) => r.name),
-    );
     expect(container.textContent).not.toMatch(/sagas|Metal acceleration|cryptographic|tok\/s|HIPAA/i);
   });
 
-  it("tells what to do when something goes wrong: doctor and logs, as bash", () => {
+  it("makes no claim about Windows or Linux builds", () => {
     const { container } = renderPage("en", release);
-    expect(container.textContent).toContain("sovkora doctor");
-    expect(container.textContent).toContain("sovkora logs --service router");
-  });
-
-  it("makes no claim about Windows or Linux builds, and lists the requirements", () => {
-    const { container } = renderPage("en", release);
-    expect(container.textContent).toMatch(/No Windows or Linux build/i);
     expect(container.textContent).not.toMatch(/Download for Windows/i);
-    expect(container.textContent).toMatch(/Node\.js 22/);
   });
 
   it("links the releases page when the latest build cannot be read — no guessed URL, no button", () => {

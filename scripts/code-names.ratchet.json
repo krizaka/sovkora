@@ -2,10 +2,10 @@
   "counts": {
     ".": 79,
     ".github": 27,
-    "apps": 1450,
+    "apps": 1271,
     "build": 72,
     "contracts": 45,
-    "docs": 836,
+    "docs": 835,
     "e2e": 56,
     "engine": 273,
     "infra": 222,

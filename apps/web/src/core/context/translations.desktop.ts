@@ -1,7 +1,7 @@
 /**
  * @file translations.desktop.ts
  * @description The words of /desktop (Sovkora for Mac), en and fr. What the app does is what `apps/desktop/README.md`
- * of krizaka/orazaka says the v0.1 build does, and the services are the ones `sovkora start` brings up — nothing more,
+ * of krizaka/orazaka says the v0.1 build does — nothing more, no internals (no service, no command, no requirement list),
  * no figure that was not measured. The version, the download URL, the size and the SHA-256 are never written here:
  * they are read from the GitHub release at build time.
  */
@@ -52,14 +52,6 @@ export interface DesktopDictionary {
     damaged: { summary: string; body: string; terminal: string };
   };
   modes: { title: string; lead: string; items: Titled[] };
-  services: {
-    title: string;
-    lead: string;
-    head: { service: string; runs: string; does: string };
-    rows: { name: string; runs: string; does: string }[];
-  };
-  trouble: { title: string; items: (Titled & { code?: string })[] };
-  requirements: { title: string; items: string[] };
 }
 
 export const desktop: Record<Locale, DesktopDictionary> = {
@@ -134,63 +126,6 @@ export const desktop: Record<Locale, DesktopDictionary> = {
           title: "Only the folders you choose",
           body: "Grant folders with the macOS picker, preview their files, drop files in, revoke any time. Your home folder, system folders and ~/.ssh can never be granted.",
         },
-      ],
-    },
-    services: {
-      title: "What runs when you start it",
-      lead: "« Start » runs the {brand} command line on your Mac; the panel shows each service's state.",
-      head: { service: "Service", runs: "Runs in", does: "What it does" },
-      rows: [
-        {
-          name: "PostgreSQL",
-          runs: "Docker",
-          does: "Your data: conversations, jobs, settings, and the search index of your documents.",
-        },
-        { name: "Redis", runs: "Docker", does: "Short-lived cache and sessions." },
-        {
-          name: "RabbitMQ",
-          runs: "Docker",
-          does: "The queue that hands long jobs (images, video, voice) to the workers.",
-        },
-        { name: "Ollama", runs: "Your Mac", does: "The text models, on the Mac's own chip." },
-        { name: "Image engine", runs: "Your Mac", does: "Image generation (stable-diffusion.cpp or LocalAI)." },
-        { name: "Media worker", runs: "Your Mac", does: "Runs image, video and voice jobs from the queue." },
-        {
-          name: "Engine API",
-          runs: "Your Mac",
-          does: "The router every request goes through: security, rules, the right model.",
-        },
-        { name: "Workspace", runs: "Your Mac", does: "The web app, opened in the app's window (Open workspace)." },
-      ],
-    },
-    trouble: {
-      title: "If something goes wrong",
-      items: [
-        {
-          title: "Run doctor",
-          body: "In the panel, Run doctor checks your Mac (Node.js, the chip) and whether each service answers, then lists what to fix.",
-          code: "sovkora doctor",
-        },
-        {
-          title: "Read the logs",
-          body: "The panel shows the live output; for one service, open its logs.",
-          code: "sovkora logs --service router",
-        },
-        { title: "Docker is not running", body: "Start OrbStack, Colima or Docker Desktop, then Start again." },
-        {
-          title: "Node.js is missing",
-          body: "This build needs Node.js 22 or later on the Mac.",
-          code: "brew install node",
-        },
-      ],
-    },
-    requirements: {
-      title: "What you need",
-      items: [
-        "A Mac with Apple Silicon, macOS 14 or later.",
-        "Node.js 22 or later.",
-        "For everything on this Mac: Docker (OrbStack, Colima or Docker Desktop).",
-        "No Windows or Linux build yet: on those, run {brand} on a server (/docs/self-hosting).",
       ],
     },
   },
@@ -268,75 +203,6 @@ export const desktop: Record<Locale, DesktopDictionary> = {
           title: "Seulement les dossiers choisis",
           body: "Accordez des dossiers avec le sélecteur de macOS, prévisualisez leurs fichiers, déposez-en, retirez l'accès quand vous voulez. Votre dossier personnel, les dossiers système et ~/.ssh ne peuvent jamais être accordés.",
         },
-      ],
-    },
-    services: {
-      title: "Ce qui tourne quand vous démarrez",
-      lead: "« Démarrer » lance la ligne de commande {brand} sur votre Mac ; le panneau montre l'état de chaque service.",
-      head: { service: "Service", runs: "Tourne dans", does: "Ce qu'il fait" },
-      rows: [
-        {
-          name: "PostgreSQL",
-          runs: "Docker",
-          does: "Vos données : conversations, tâches, réglages, et l'index de recherche de vos documents.",
-        },
-        { name: "Redis", runs: "Docker", does: "Cache court et sessions." },
-        {
-          name: "RabbitMQ",
-          runs: "Docker",
-          does: "La file qui confie les longues tâches (images, vidéo, voix) aux workers.",
-        },
-        { name: "Ollama", runs: "Votre Mac", does: "Les modèles de texte, sur la puce du Mac." },
-        {
-          name: "Moteur d'images",
-          runs: "Votre Mac",
-          does: "La génération d'images (stable-diffusion.cpp ou LocalAI).",
-        },
-        {
-          name: "Worker média",
-          runs: "Votre Mac",
-          does: "Exécute les tâches d'image, de vidéo et de voix de la file.",
-        },
-        {
-          name: "API du moteur",
-          runs: "Votre Mac",
-          does: "Le routeur par lequel passe chaque requête : sécurité, règles, le bon modèle.",
-        },
-        {
-          name: "Espace de travail",
-          runs: "Votre Mac",
-          does: "L'app web, ouverte dans la fenêtre de l'app (Ouvrir l'espace).",
-        },
-      ],
-    },
-    trouble: {
-      title: "Si quelque chose ne va pas",
-      items: [
-        {
-          title: "Lancer le diagnostic",
-          body: "Dans le panneau, le diagnostic vérifie votre Mac (Node.js, la puce) et si chaque service répond, puis liste quoi corriger.",
-          code: "sovkora doctor",
-        },
-        {
-          title: "Lire les journaux",
-          body: "Le panneau montre la sortie en direct ; pour un service, ouvrez ses journaux.",
-          code: "sovkora logs --service router",
-        },
-        { title: "Docker ne tourne pas", body: "Lancez OrbStack, Colima ou Docker Desktop, puis Démarrer à nouveau." },
-        {
-          title: "Node.js manque",
-          body: "Cette version demande Node.js 22 ou plus sur le Mac.",
-          code: "brew install node",
-        },
-      ],
-    },
-    requirements: {
-      title: "Ce qu'il vous faut",
-      items: [
-        "Un Mac Apple Silicon, macOS 14 ou plus.",
-        "Node.js 22 ou plus.",
-        "Pour tout faire sur ce Mac : Docker (OrbStack, Colima ou Docker Desktop).",
-        "Pas encore de version Windows ou Linux : sur ces systèmes, faites tourner {brand} sur un serveur (/docs/self-hosting).",
       ],
     },
   },

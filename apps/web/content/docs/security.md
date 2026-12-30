@@ -1,17 +1,14 @@
 # Security policy — Sovkora
 
-**Please do not report vulnerabilities in public issues.**
+**Please do not report vulnerabilities in public.**
 
 ## Reporting
 
-Use GitHub's private vulnerability reporting: open the affected repository of the Sovkora platform
-(this repository, `krizaka/sovkora`, or a Krizaka component), then
-**Security → Report a vulnerability**. If that is not possible, write to us through the
-[Krizaka contact form](https://www.krizaka.com/en/contact) without technical details, and we will open a
-private channel.
+Write to us through the [Krizaka contact form](https://www.krizaka.com/en/contact) without technical details, and we
+will open a private channel.
 
-We acknowledge a report within **two business days**, keep you informed while we fix it, publish a
-GitHub security advisory with the fixed release, and credit you unless you prefer otherwise.
+We acknowledge a report within **two business days**, keep you informed while we fix it, publish an advisory with the
+fixed release, and credit you unless you prefer otherwise.
 
 ## Supported versions
 
@@ -19,26 +16,16 @@ GitHub security advisory with the fixed release, and credit you unless you prefe
 | ------------------------------------------------------------- | ----------------------------------------------- |
 | The latest Sovkora release (one version for the whole bundle) | yes                                             |
 | The previous minor release                                    | security fixes for 90 days after the next minor |
-| `main`                                                        | yes (development)                               |
-| Anything older                                                | no — update with `sovkora update`               |
+| Anything older                                                | no — update to the latest release               |
 
 ## In scope
 
-The platform's services, workers, web and admin apps, the `sovkora` CLI, Sovkora Desktop, the release
-artefacts (images on `ghcr.io/krizaka/*`, release manifests, installers) and the reference packs.
-Third-party software we ship (PostgreSQL, Ollama, stable-diffusion.cpp…) is reported upstream; tell us
-too if it affects Sovkora's defaults.
+The platform, its web and admin apps, Sovkora Desktop and the mobile app, the release artefacts and the reference packs.
+Third-party software we ship is reported to its authors; tell us too if it affects Sovkora's defaults.
 
-## What a self-hosted installation provides (from the first release)
+## What an installation provides
 
-- No default password: every secret is generated at install into a local file readable by the service
-  user only (mode 600).
-- Only the web entry point (the edge) listens beyond localhost; remote access goes through TLS.
-- Containers run as non-root, with a read-only filesystem where the service allows it, from minimal
-  images that are scanned in CI (a critical finding with a fix blocks a release).
-- Images are signed (cosign keyless) with SBOM and SLSA provenance, referenced by digest, and verified
-  before they run; release manifests are signed and verified offline.
+- No default password: every secret is generated at install and readable by the platform only.
+- Remote access goes through TLS.
+- Release artefacts are signed and verified before they run.
 - No telemetry: Sovkora sends nothing to Krizaka.
-
-These defaults are under construction in the delivery epic ([#75](https://github.com/krizaka/sovkora/issues/75));
-`sovkora doctor` checks them on a running installation.

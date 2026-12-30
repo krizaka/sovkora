@@ -9,7 +9,6 @@ import {
   parseStates,
   type DocsModel,
 } from "@/features/docs/utils/diagrams";
-import { parsePack, parsePackIndex } from "@/features/docs/utils/packs";
 import { DiagramView } from "@/features/docs/components/DiagramView";
 
 /** Parses a schema block against the generated model (a block that cannot be right fails the build) and hands its text version to the view. */
@@ -26,8 +25,6 @@ export function diagramData(lang: DiagramLang, source: string, model: DocsModel)
         block: { ...b, participants: b.participants.map((p) => ({ key: p.key, label: p.label })) },
       };
     }
-    case "pipeline":
-      return { kind: "pipeline", coreChain: model.coreChain, pipeline: model.pipeline };
     case "states":
       return { kind: "states", block: parseStates(source) };
     case "architecture": {
@@ -55,10 +52,6 @@ export function diagramData(lang: DiagramLang, source: string, model: DocsModel)
       return { kind: "cli-replay", code: source.trim() };
     case "cli-journey":
       return { kind: "cli-journey", bin: model.cli.bin, journey: model.cli.journey };
-    case "pack-index":
-      return { kind: "pack-index", items: parsePackIndex(source) };
-    case "pack":
-      return { kind: "pack", pack: parsePack(source) };
     case "cli-commands":
       return { kind: "cli-commands", text: source.trim() };
   }

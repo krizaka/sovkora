@@ -16,11 +16,8 @@ export interface DocsJourneyCopy {
 
 export interface DocsDiagramLabels {
   sequence: string;
-  pipeline: string;
   states: string;
   architecture: string;
-  coreChain: string;
-  configuredChain: string;
   participants: string;
   reply: string;
   step: string;
@@ -29,7 +26,6 @@ export interface DocsDiagramLabels {
   calls: string;
   calledBy: string;
   none: string;
-  notBuilt: string;
   initial: string;
   final: string;
   terminal: string;
@@ -37,37 +33,6 @@ export interface DocsDiagramLabels {
   role: string;
   owner: string;
   moduleMap: string;
-}
-
-/** The chrome of the pack catalogue drawn on /docs/packs (the packs' own words are data, in English like the page). */
-export interface DocsPackLabels {
-  findLabel: string;
-  tier: string;
-  category: string;
-  all: string;
-  found: string;
-  none: string;
-  studios: string;
-  studiosOne: string;
-  open: string;
-  facts: string;
-  tierFact: string;
-  regulatoryFact: string;
-  workerFact: string;
-  rulesets: string;
-  jurisdiction: string;
-  ruleset: string;
-  rules: string;
-  versions: string;
-  asks: string;
-  steps: string;
-  credits: string;
-  more: string;
-  less: string;
-  guard: string;
-  consent: string;
-  safety: string;
-  noInputs: string;
 }
 
 export interface DocsDictionary {
@@ -87,9 +52,6 @@ export interface DocsDictionary {
   journeysTitle: string;
   journeys: Record<JourneyId, DocsJourneyCopy>;
   groups: Record<GroupId, string>;
-  quickstartTitle: string;
-  /** The hub's entry block, right after the quickstart: what a pack is, and the way to the catalogue. */
-  packsEntry: { title: string; line: string; cta: string };
   popularTitle: string;
   modelsTitle: string;
   modelsLine: string;
@@ -101,15 +63,12 @@ export interface DocsDictionary {
   onThisPage: string;
   previous: string;
   next: string;
-  editOnGitHub: string;
-  viewSource: string;
   generated: string;
   englishOnly: string;
   audience: Record<string, string>;
   copy: string;
   copied: string;
   diagrams: DocsDiagramLabels;
-  packs: DocsPackLabels;
 }
 
 export const docs: Record<Locale, DocsDictionary> = {
@@ -128,14 +87,14 @@ export const docs: Record<Locale, DocsDictionary> = {
       cta: "Read the Studio guide",
     },
     searchLabel: "Search the documentation",
-    searchPlaceholder: "Search: install, packs, API, backup…",
+    searchPlaceholder: "Search: Studios, models, security…",
     searchEmpty: "Nothing matches. Try a shorter word, or pick a journey below.",
     searchHint: "Pages and their headings",
     journeysTitle: "Where do you want to go?",
     journeys: {
       start: {
         title: "Start",
-        blurb: "Five minutes to a running install, then the whole model on one page.",
+        blurb: "Five minutes to your first answer, then the whole model on one page.",
         start: "Open the quickstart",
       },
       guides: {
@@ -143,24 +102,13 @@ export const docs: Record<Locale, DocsDictionary> = {
         blurb: "One task each, short: install, run a Studio, decide what is refused, use the phone app.",
         start: "Run a Studio",
       },
-      packs: {
-        title: "Packs",
-        blurb: "The catalogue: what each pack installs, every manifest field, how to write and install one.",
-        start: "Open the catalogue",
-      },
       reference: {
         title: "Reference",
-        blurb: "Generated from the code: the API, the CLI, packs, models, architecture, policies.",
-        start: "Open the API reference",
+        blurb: "The supported models and the security policy.",
+        start: "See the models",
       },
     },
     groups: { integrate: "Integrate", platform: "The platform", policies: "Policies and apps" },
-    quickstartTitle: "From zero to a running stack",
-    packsEntry: {
-      title: "Packs",
-      line: "A pack is an installable offer, one per trade: the Studios, models and rules a job needs, in one install.",
-      cta: "Browse the packs",
-    },
     popularTitle: "Most read",
     modelsTitle: "Supported models",
     modelsLine: "Every model {brand} supports: what it does, where it runs, its licence and context window.",
@@ -173,8 +121,6 @@ export const docs: Record<Locale, DocsDictionary> = {
     onThisPage: "On this page",
     previous: "Previous",
     next: "Next",
-    editOnGitHub: "Edit this page on GitHub",
-    viewSource: "View the source on GitHub",
     generated: "Generated from the code",
     englishOnly: "Page text in English",
     audience: {
@@ -185,42 +131,10 @@ export const docs: Record<Locale, DocsDictionary> = {
     },
     copy: "Copy",
     copied: "Copied",
-    packs: {
-      findLabel: "Find a pack",
-      tier: "Tier",
-      category: "Category",
-      all: "All",
-      found: "{count} of {total} packs",
-      none: "No pack matches these filters.",
-      studios: "{count} Studios",
-      studiosOne: "1 Studio",
-      open: "Open the pack",
-      facts: "About this pack",
-      tierFact: "Tier",
-      regulatoryFact: "Regulatory class",
-      workerFact: "Own worker",
-      rulesets: "Rulesets",
-      jurisdiction: "Jurisdiction",
-      ruleset: "Ruleset",
-      rules: "Rules",
-      versions: "Versions",
-      asks: "Asks for",
-      steps: "Steps",
-      credits: "Credits held",
-      more: "More",
-      less: "Less",
-      guard: "A scope guard refuses anything outside this pack's domain.",
-      consent: "Versioned consent is asked before install.",
-      safety: "A fixed, reviewed crisis response is built in.",
-      noInputs: "No input — it starts from the run.",
-    },
     diagrams: {
       sequence: "Sequence — text version",
-      pipeline: "Interceptor pipeline — text version",
       states: "States — text version",
       architecture: "Architecture",
-      coreChain: "Core chain: always, in the order of the code",
-      configuredChain: "Configured chain: in the database order",
       participants: "Participants",
       reply: "replies to",
       step: "Step",
@@ -229,7 +143,6 @@ export const docs: Record<Locale, DocsDictionary> = {
       calls: "Calls",
       calledBy: "Called by",
       none: "None",
-      notBuilt: "not built yet",
       initial: "start",
       final: "end",
       terminal: "Terminal",
@@ -254,14 +167,14 @@ export const docs: Record<Locale, DocsDictionary> = {
       cta: "Lire le guide des Studios",
     },
     searchLabel: "Rechercher dans la documentation",
-    searchPlaceholder: "Rechercher : installer, packs, API, sauvegarde…",
+    searchPlaceholder: "Rechercher : Studios, modèles, sécurité…",
     searchEmpty: "Aucun résultat. Essayez un mot plus court, ou choisissez un parcours ci-dessous.",
     searchHint: "Pages et leurs titres",
     journeysTitle: "Où voulez-vous aller ?",
     journeys: {
       start: {
         title: "Démarrer",
-        blurb: "Cinq minutes pour une installation qui tourne, puis tout le modèle sur une page.",
+        blurb: "Cinq minutes pour votre première réponse, puis tout le modèle sur une page.",
         start: "Ouvrir le démarrage",
       },
       guides: {
@@ -269,25 +182,13 @@ export const docs: Record<Locale, DocsDictionary> = {
         blurb: "Une tâche chacun, court : installer, lancer un Studio, décider ce qui est refusé, l'app mobile.",
         start: "Lancer un Studio",
       },
-      packs: {
-        title: "Packs",
-        blurb:
-          "Le catalogue : ce que chaque pack installe, chaque champ du manifeste, comment en écrire et en installer un.",
-        start: "Ouvrir le catalogue",
-      },
       reference: {
         title: "Référence",
-        blurb: "Générée depuis le code : l'API, la CLI, les packs, les modèles, l'architecture, les politiques.",
-        start: "Ouvrir la référence API",
+        blurb: "Les modèles pris en charge et la politique de sécurité.",
+        start: "Voir les modèles",
       },
     },
     groups: { integrate: "Intégrer", platform: "La plateforme", policies: "Politiques et apps" },
-    quickstartTitle: "De zéro à une pile qui tourne",
-    packsEntry: {
-      title: "Packs",
-      line: "Un pack est une offre installable, une par métier : les Studios, modèles et règles d'un travail, en une installation.",
-      cta: "Parcourir les packs",
-    },
     popularTitle: "Les plus lues",
     modelsTitle: "Modèles pris en charge",
     modelsLine:
@@ -301,8 +202,6 @@ export const docs: Record<Locale, DocsDictionary> = {
     onThisPage: "Sur cette page",
     previous: "Précédent",
     next: "Suivant",
-    editOnGitHub: "Modifier cette page sur GitHub",
-    viewSource: "Voir la source sur GitHub",
     generated: "Générée depuis le code",
     englishOnly: "Texte en anglais",
     audience: {
@@ -313,42 +212,10 @@ export const docs: Record<Locale, DocsDictionary> = {
     },
     copy: "Copier",
     copied: "Copié",
-    packs: {
-      findLabel: "Trouver un pack",
-      tier: "Niveau",
-      category: "Catégorie",
-      all: "Tous",
-      found: "{count} packs sur {total}",
-      none: "Aucun pack ne correspond à ces filtres.",
-      studios: "{count} Studios",
-      studiosOne: "1 Studio",
-      open: "Ouvrir le pack",
-      facts: "À propos de ce pack",
-      tierFact: "Niveau",
-      regulatoryFact: "Classe réglementaire",
-      workerFact: "Worker dédié",
-      rulesets: "Jeux de règles",
-      jurisdiction: "Juridiction",
-      ruleset: "Jeu de règles",
-      rules: "Règles",
-      versions: "Versions",
-      asks: "Demande",
-      steps: "Étapes",
-      credits: "Crédits bloqués",
-      more: "Plus",
-      less: "Moins",
-      guard: "Un garde-fou de périmètre refuse tout ce qui sort du domaine de ce pack.",
-      consent: "Un consentement versionné est demandé avant l'installation.",
-      safety: "Une réponse de crise fixe et relue est intégrée.",
-      noInputs: "Aucune entrée — il démarre depuis le lancement.",
-    },
     diagrams: {
       sequence: "Séquence — version texte",
-      pipeline: "Pipeline d'intercepteurs — version texte",
       states: "États — version texte",
       architecture: "Architecture",
-      coreChain: "Chaîne du cœur : toujours, dans l'ordre du code",
-      configuredChain: "Chaîne configurée : dans l'ordre de la base",
       participants: "Participants",
       reply: "répond à",
       step: "Étape",
@@ -357,7 +224,6 @@ export const docs: Record<Locale, DocsDictionary> = {
       calls: "Appelle",
       calledBy: "Appelé par",
       none: "Aucun",
-      notBuilt: "pas encore construit",
       initial: "début",
       final: "fin",
       terminal: "Terminal",
