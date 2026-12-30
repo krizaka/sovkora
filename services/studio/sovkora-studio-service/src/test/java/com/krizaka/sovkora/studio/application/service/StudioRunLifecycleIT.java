@@ -939,10 +939,10 @@ class StudioRunLifecycleIT {
           "UPDATE pack SET consent_version = '2.0' WHERE pack_key = ?", REGULATED_PACK);
       int holdsBefore = credits.holds;
       int rowsBefore = runRows();
+      UUID originId = origin.id();
 
       assertThrows(
-          TurnConsentRequiredException.class,
-          () -> runService.resume(origin.id(), ACTOR, "showcase"));
+          TurnConsentRequiredException.class, () -> runService.resume(originId, ACTOR, "showcase"));
 
       assertEquals(holdsBefore, credits.holds, "no hold was taken");
       assertEquals(rowsBefore, runRows(), "no run row was created");
