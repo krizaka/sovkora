@@ -26,9 +26,41 @@
 .public-home-carousel li:has([src*="loop-karine"], [poster*="loop-karine"]) :is(img, video) {
   object-position: 20% 50%;
 }
+/* On a phone the pack's screen is cut under its picture: the player's bar would run under the carousel's own. */
+.public-packs-carousel {
+  --picture-ratio: 1170 / 1219;
+}
+.public-home-carousel li:has([src*="cinematic-view-phone"]) img {
+  object-position: 50% 0;
+}
 @media (min-width: 40rem) {
   .public-home-carousel {
     --picture-ratio: 21 / 9;
+  }
+  /* The packs page shows a whole screen of the product, in a smaller frame. */
+  .public-packs-carousel {
+    --picture-ratio: 16 / 10;
+    max-width: 56rem;
+  }
+}
+/* With room for it, the pack's name and its sentence stand beside the picture, up to the edge of the cards below. */
+@media (min-width: 64rem) {
+  .public-packs-carousel {
+    display: grid;
+    max-width: none;
+    grid-template-columns: minmax(0, 56rem) minmax(16rem, 1fr);
+    column-gap: 2.5rem;
+  }
+  .public-packs-carousel > * {
+    grid-column: 1;
+  }
+  .public-packs-carousel > .public-packs-beside {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+  /* The sentence is read beside the picture: under it, only the count is seen, and the whole is still read aloud. */
+  .public-packs-carousel p[aria-live] {
+    font-size: 0;
   }
 }
 .public-home .kz-section:last-child > .kz-frame {
