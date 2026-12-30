@@ -7,7 +7,7 @@ import { useTranslation } from "@/core/context/LocaleContext";
 import { ContactButton } from "@/features/landing/components/home/ContactButton";
 import { PictureCarousel } from "@/features/landing/components/home/PictureCarousel";
 
-/** The first screen: the two sentences, one main action, and the pictures the Studios made. */
+/** The first screen: the two sentences, one main action, then our films and the pictures the Studios made. */
 export function HomeHero() {
   const { t } = useTranslation();
   const { hero } = t.publicHome;
@@ -36,7 +36,6 @@ export function HomeHero() {
       />
       <Page className="public-home-results pt-8 lg:pt-12">
         <PictureCarousel />
-        <p className="m-0 mt-4 text-body-sm text-fg-secondary">{hero.legend}</p>
       </Page>
     </>
   );

@@ -20,7 +20,11 @@ const WORDS = {
     ),
     contact: w("Contact us", "Nous contacter"),
     studios: w("See the Studios", "Voir les Studios"),
-    legend: w("Created in {brand}, with AI.", "Créé dans {brand}, avec l’IA."),
+  },
+  /** Where each picture of the first screen comes from, by the `credit` of its entry in the registry. */
+  credit: {
+    "our-film": w("Our film", "Notre film"),
+    "made-in-sovkora": w("Created in {brand}, with AI", "Créé dans {brand}, avec l’IA"),
   },
   /** The names of the Studios whose results are shown. */
   studios: {
@@ -29,29 +33,33 @@ const WORDS = {
   },
   /** What each picture shows, by its id in `content/media-registry.json`. */
   alt: {
+    "la-meme-scene": w(
+      "Street shots side by side: a rapper in a hood, streetball under the lamps, a skateboard, boxing, breakdance",
+      "Des scènes de rue côte à côte : un rappeur en capuche, du basket sous les lampes, une planche à roulettes, de la boxe, du breakdance",
+    ),
+    nadia: w(
+      "A cobbled street at nightfall, then a green lamp lit in the window of a stone building",
+      "Une rue pavée à la tombée de la nuit, puis une lampe verte allumée à la fenêtre d’un immeuble de pierre",
+    ),
+    theo: w(
+      "A cyclist along a canal in autumn, brick buildings and the low sun",
+      "Un cycliste le long d’un canal en automne, des immeubles de brique et le soleil bas",
+    ),
+    sam: w(
+      "An office tower at night under the snow, one window still lit in blue",
+      "Une tour de bureaux la nuit sous la neige, une seule fenêtre encore allumée, en bleu",
+    ),
     "cable-car": w(
       "An orange cable car above a mountain valley at dawn",
       "Une cabine de téléphérique orange au-dessus d’une vallée de montagne à l’aube",
-    ),
-    "desert-camp": w(
-      "A tent open on the dunes at sunset, a fire and two camels",
-      "Une tente ouverte sur les dunes au couchant, un feu et deux chameaux",
     ),
     "mtl-terrasse": w(
       "A terrace in a Montreal street at night, string lights above the wet cobblestones",
       "Une terrasse dans une rue de Montréal la nuit, des guirlandes au-dessus des pavés mouillés",
     ),
-    chefchaouen: w(
-      "A lane of blue walls going down towards sunlit mountains",
-      "Une ruelle aux murs bleus qui descend vers des montagnes au soleil",
-    ),
-    "tea-pour": w(
-      "Tea poured from high into a small engraved cup, steam in the light",
-      "Du thé versé de haut dans un petit gobelet gravé, la vapeur dans la lumière",
-    ),
     "old-port": w(
-      "A tall ship moored in an old harbour at nightfall, the quay lamps on the water",
-      "Un grand voilier amarré dans un vieux port à la tombée de la nuit, les lampes du quai sur l’eau",
+      "An old harbour at nightfall, boats at the quay and the lamps on the water",
+      "Un vieux port à la tombée de la nuit, des bateaux à quai et les lampes sur l’eau",
     ),
     "mtl-snow": w(
       "A Montreal street under the snow at night, its outside stairs and a pink light",
@@ -84,7 +92,7 @@ const WORDS = {
   },
   /** The carousel of pictures of the first screen. */
   carousel: {
-    label: w("Created in {brand}", "Créé dans {brand}"),
+    label: w("Our films and what the Studios made", "Nos films et ce que les Studios ont créé"),
     previous: w("Previous picture", "Image précédente"),
     next: w("Next picture", "Image suivante"),
     slide: w("{n} of {total}", "{n} sur {total}"),
@@ -370,10 +378,6 @@ const WORDS = {
   atWork: {
     title: w("Already at work.", "Déjà au travail."),
     lines: [
-      w(
-        "The images, shots and music of our film come from {brand}.",
-        "Les images, les plans et la musique de notre film viennent de {brand}.",
-      ),
       w(
         "Verikora is being built on {brand}, to read leases.",
         "Verikora se construit sur {brand}, pour lire des baux.",

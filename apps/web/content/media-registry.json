@@ -67,30 +67,14 @@
   "$picturesComment": "The results and captures the public home shows, by ROLE like the recordings above. `location` is the file on the CDN; with `loop`, the name shared by its .mp4, .webm and -poster.webp; with `looks`, the name shared by its -light.jpg and -dark.jpg. A picture whose file is not in src/core/media/media.generated.json is not shown, and neither is the result or the section that needs it. Read by src/core/clips/pictures.ts. Boards of round 2 approved by the founder on 2026-12-24 (krizaka-internal#3339).",
   "pictures": [
     {
-      "id": "cable-car",
-      "origin": "generated",
-      "owner": "sovkora",
-      "location": "sites/sovkora/video/grenoble",
+      "id": "la-meme-scene",
+      "origin": "founder",
+      "credit": "our-film",
+      "owner": "krizaka",
+      "location": "sites/sovkora/films/loop-la-meme-scene",
       "loop": true,
-      "reason": "A shot and its music, made by the video Studio.",
-      "founderYes": true,
-      "uses": [
-        {
-          "page": "home",
-          "role": "hero"
-        },
-        {
-          "page": "home",
-          "role": "result"
-        }
-      ]
-    },
-    {
-      "id": "desert-camp",
-      "origin": "generated",
-      "owner": "sovkora",
-      "location": "sites/sovkora/gallery/desert-camp.webp",
-      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
+      "seconds": 10.2,
+      "reason": "The brand film « La même scène »: its street sequence, silent and without words, so one file serves both languages. Never said to be made by Sovkora. Accepted by the founder on 2026-12-30 at 10:02, his words are in krizaka-internal#8607.",
       "founderYes": true,
       "uses": [
         {
@@ -102,6 +86,7 @@
     {
       "id": "mtl-terrasse",
       "origin": "generated",
+      "credit": "made-in-sovkora",
       "owner": "sovkora",
       "location": "sites/sovkora/gallery/mtl-terrasse.webp",
       "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
@@ -114,26 +99,14 @@
       ]
     },
     {
-      "id": "chefchaouen",
-      "origin": "generated",
-      "owner": "sovkora",
-      "location": "sites/sovkora/showcase/chefchaouen.webp",
-      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
-      "founderYes": true,
-      "uses": [
-        {
-          "page": "home",
-          "role": "hero"
-        }
-      ]
-    },
-    {
-      "id": "tea-pour",
-      "origin": "generated",
-      "owner": "sovkora",
-      "location": "sites/sovkora/gallery-video/tea-pour",
+      "id": "nadia",
+      "origin": "founder",
+      "credit": "our-film",
+      "owner": "krizaka",
+      "location": "sites/sovkora/films/loop-nadia",
       "loop": true,
-      "reason": "A shot made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
+      "seconds": 5.2,
+      "reason": "The opening of our film « Nadia »: Old Montreal at nightfall, without words. Its origin is not recorded, so it is only called our film. Accepted by the founder on 2026-12-30 at 10:02, his words are in krizaka-internal#8607.",
       "founderYes": true,
       "uses": [
         {
@@ -145,9 +118,29 @@
     {
       "id": "old-port",
       "origin": "generated",
+      "credit": "made-in-sovkora",
       "owner": "sovkora",
-      "location": "sites/sovkora/showcase/old-port.webp",
-      "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
+      "location": "sites/sovkora/video/old-port",
+      "loop": true,
+      "seconds": 5,
+      "reason": "The old port kept by the founder on 2026-12-26 (krizaka-internal#8544), now in motion. Accepted by the founder on 2026-12-30 at 10:02, his words are in krizaka-internal#8607.",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "hero"
+        }
+      ]
+    },
+    {
+      "id": "theo",
+      "origin": "founder",
+      "credit": "our-film",
+      "owner": "krizaka",
+      "location": "sites/sovkora/films/loop-theo",
+      "loop": true,
+      "seconds": 5.2,
+      "reason": "The opening of our film « Théo »: a canal in autumn, without words. Its origin is not recorded, so it is only called our film. Accepted by the founder on 2026-12-30 at 10:02, his words are in krizaka-internal#8607.",
       "founderYes": true,
       "uses": [
         {
@@ -159,6 +152,7 @@
     {
       "id": "mtl-snow",
       "origin": "generated",
+      "credit": "made-in-sovkora",
       "owner": "sovkora",
       "location": "sites/sovkora/gallery/mtl-snow.webp",
       "reason": "An image made with Sovkora, kept by the founder on 2026-12-26 (krizaka-internal#8544).",
@@ -171,8 +165,42 @@
       ]
     },
     {
+      "id": "sam",
+      "origin": "founder",
+      "credit": "our-film",
+      "owner": "krizaka",
+      "location": "sites/sovkora/films/loop-sam",
+      "loop": true,
+      "seconds": 4.7,
+      "reason": "The opening of our film « Sam »: an office lit late at night, without words. Its origin is not recorded, so it is only called our film. Accepted by the founder on 2026-12-30 at 10:02, his words are in krizaka-internal#8607.",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "hero"
+        }
+      ]
+    },
+    {
+      "id": "cable-car",
+      "origin": "generated",
+      "credit": "made-in-sovkora",
+      "owner": "sovkora",
+      "location": "sites/sovkora/video/grenoble",
+      "loop": true,
+      "reason": "A shot and its music, made by the video Studio.",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "result"
+        }
+      ]
+    },
+    {
       "id": "alps",
       "origin": "generated",
+      "credit": "made-in-sovkora",
       "owner": "sovkora",
       "location": "sites/sovkora/compare/alps-dawn--flux-2-klein-4b.webp",
       "reason": "An image made by the Image generation Studio from the sentence shown beside it (run ecfdbd20-0abc-4b65-8ff1-42d52e5c3957 of docs/measurements/runs.json).",

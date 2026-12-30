@@ -97,13 +97,14 @@ describe("the public home (krizaka-internal#3339)", () => {
   });
 
   it.each(LOCALES)(
-    "turns the pictures of the first screen one at a time, each published and described (%s)",
+    "turns the pictures of the first screen one at a time, each published, described and credited (%s)",
     (locale) => {
       show(<PublicHome />, locale);
-      const { alt, carousel } = translations[locale].publicHome;
+      const { alt, carousel, credit: credits } = translations[locale].publicHome;
       const box = within(screen.getByRole("region", { name: carousel.label }));
-      const seen = sectionPictures("home", "hero").map(({ id }) => {
+      const seen = sectionPictures("home", "hero").map(({ id, credit }) => {
         expect(box.getByRole("img")).toHaveAccessibleName(alt[id]);
+        expect(box.getByText(credits[credit])).toBeInTheDocument();
         fireEvent.click(box.getByRole("button", { name: carousel.next }));
         return id;
       });

@@ -120,16 +120,17 @@ The home shows what the Studios made before it explains anything. One section pe
 
 | # | Question | Section | Proof on screen |
 | :- | :--- | :--- | :--- |
-| 1 | What do I get? | `HomeHero` | three real results, each with its Studio's name |
+| 1 | What do I get? | `HomeHero` | one carousel: a silent loop of the brand film, then our films and what Sovkora made in turn, each with its credit |
 | 2 | From what? | `StudioResults` (`#studios`) | what was given, then what came back; the packs beside it |
 | 3 | Where do I use it? | `Everywhere` (`#apps`) | a real capture of the phone app; the Mac app in words, with its state |
 | 4 | How does it work? | `HowItWorks` | words: start with a sentence, choose the model, see what happened |
-| 5 | Is it used? | `#at-work` | two facts |
+| 5 | Is it used? | `#at-work` | one fact |
 | 6 | What does it not do? | `#limits` | three plain lines |
 | 7 | How do I ask? | `#contact` | the one action, and the state of the product |
 
 Honest media: every picture is an entry of `apps/web/content/media-registry.json` (`pictures`) with its files on the CDN. A
-result, or a section, without its real files is not drawn: no placeholder. Nothing waits for a scroll to appear, and under
+result, or a section, without its real files is not drawn: no placeholder. Each entry declares its `credit`: a film of ours
+is « Our film », never « Created in Sovkora ». Nothing waits for a scroll to appear, and under
 reduced motion the recordings stay stills.
 
 ## 5. /desktop — Sovkora for Mac
