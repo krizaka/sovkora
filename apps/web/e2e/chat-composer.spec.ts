@@ -55,6 +55,15 @@ async function box(page: Page) {
   return { x: Math.round(b!.x), y: Math.round(b!.y), width: Math.round(b!.width), height: Math.round(b!.height) };
 }
 
+/** Sends a question; while the answer streams, the status says so and the composer's box has not moved. */
+async function askWhileStill(page: Page, before: Awaited<ReturnType<typeof box>>) {
+  const input = page.getByTestId("chat-input");
+  await input.fill("Which contracts renew?");
+  await input.press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: /Answering|Réponse/ })).toBeVisible();
+  expect(await box(page)).toEqual(before);
+}
+
 test.describe("chat composer", () => {
   test("empty state: one pill, same width as the suggestion cards, centred, send enabled by text", async ({ page }) => {
     await signIn(page);
@@ -105,15 +114,11 @@ test.describe("chat composer", () => {
       { id: "m2", role: "assistant", content: "Hello", timestamp: 2, kind: "text" },
     ]);
     await page.goto("/chat?conversationId=c1");
-    const input = page.getByTestId("chat-input");
-    await expect(input).toBeVisible();
+    await expect(page.getByTestId("chat-input")).toBeVisible();
 
     const before = await box(page);
-    await input.fill("Which contracts renew?");
-    await input.press("Enter");
     // answering: same box, send held, status says so
-    await expect(page.getByRole("status").filter({ hasText: /Answering|Réponse/ })).toBeVisible();
-    expect(await box(page)).toEqual(before);
+    await askWhileStill(page, before);
     await expect(pillOf(page).getByTestId("chat-submit")).toBeDisabled();
     // answered: same box, and the status is computed from the routing the engine reported
     await expect(page.getByText("Three contracts renew before March.")).toBeVisible();
@@ -207,11 +212,7 @@ test.describe("chat composer on a long thread", () => {
     await openLongThread(page);
     const before = await box(page);
     await expectFieldInViewport(page);
-    const input = page.getByTestId("chat-input");
-    await input.fill("Which contracts renew?");
-    await input.press("Enter");
-    await expect(page.getByRole("status").filter({ hasText: /Answering|Réponse/ })).toBeVisible();
-    expect(await box(page)).toEqual(before);
+    await askWhileStill(page, before);
     await expect(page.getByText("Three contracts renew before March.")).toBeVisible();
     expect(await box(page)).toEqual(before);
     await expectFieldInViewport(page);
