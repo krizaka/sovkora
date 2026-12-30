@@ -7,6 +7,16 @@ import { fill } from "@/core/context/fill";
 import { useTranslation } from "@/core/context/LocaleContext";
 import { playerLabels } from "@/features/landing/components/home/player-labels";
 
+/** The button that opens the film, with these words. */
+const openWith = (words: string) => (open: () => void) => (
+  <Button size="lg" onClick={open} className="border-transparent bg-scrim-strong text-fg-on-media hover:bg-scrim">
+    <svg aria-hidden viewBox="0 0 12 14" className="h-3.5 w-3 fill-current">
+      <path d="M0 0v14l12-7z" />
+    </svg>
+    {words}
+  </Button>
+);
+
 /** The whole film behind one button, over the foot of the picture: a press opens it with its sound, nothing of it is asked for before. */
 export function FilmButton({
   film,
@@ -34,18 +44,7 @@ export function FilmButton({
         labels={playerLabels(player)}
         closeLabel={words.close}
         onOpenChange={onOpenChange}
-        trigger={(open) => (
-          <Button
-            size="lg"
-            onClick={open}
-            className="border-transparent bg-scrim-strong text-fg-on-media hover:bg-scrim"
-          >
-            <svg aria-hidden viewBox="0 0 12 14" className="h-3.5 w-3 fill-current">
-              <path d="M0 0v14l12-7z" />
-            </svg>
-            {fill(words.open, { seconds: film.seconds })}
-          </Button>
-        )}
+        trigger={openWith(fill(words.open, { seconds: film.seconds }))}
       />
     </div>
   );
