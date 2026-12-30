@@ -19,6 +19,34 @@ async function signIn(page: Page) {
   await mockEmptyBackend(page);
 }
 
+type SeededMessage = { id: string; role: string; content: string; timestamp: number; kind: string };
+
+/** The conversation « c1 » as the page keeps it: under the account's email, not its id. */
+async function seedThread(page: Page, messages: SeededMessage[]) {
+  await page.addInitScript((seeded) => {
+    localStorage.setItem(
+      "orazaka_threads",
+      JSON.stringify([{ conversationId: "c1", title: "Renewals", updatedAt: Date.now() }]),
+    );
+    localStorage.setItem("orazaka_messages_eric@orazaka.dev_c1", JSON.stringify(seeded));
+  }, messages);
+}
+
+/** One answer that takes 1.5 s: long enough to look at the page while it streams. */
+async function mockSlowAnswer(page: Page) {
+  await page.route("**/api/chat/stream/**", async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.fulfill({
+      status: 200,
+      contentType: "text/event-stream",
+      body: [
+        `event: routing\ndata: ${JSON.stringify({ provider: "ollama", local: true, estimatedCredits: 30 })}\n\n`,
+        'data: {"content":"Three contracts renew before March."}\n\n',
+      ].join(""),
+    });
+  });
+}
+
 const pillOf = (page: Page) => page.getByTestId("chat-input").locator("..");
 
 async function box(page: Page) {
@@ -71,30 +99,11 @@ test.describe("chat composer", () => {
 
   test("mid-conversation: the composer's box is constant while the answer streams", async ({ page }) => {
     await signIn(page);
-    await page.route("**/api/chat/stream/**", async (route) => {
-      await new Promise((r) => setTimeout(r, 1500));
-      await route.fulfill({
-        status: 200,
-        contentType: "text/event-stream",
-        body: [
-          `event: routing\ndata: ${JSON.stringify({ provider: "ollama", local: true, estimatedCredits: 30 })}\n\n`,
-          'data: {"content":"Three contracts renew before March."}\n\n',
-        ].join(""),
-      });
-    });
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        "orazaka_threads",
-        JSON.stringify([{ conversationId: "c1", title: "Renewals", updatedAt: Date.now() }]),
-      );
-      localStorage.setItem(
-        "orazaka_messages_eric@orazaka.dev_c1",
-        JSON.stringify([
-          { id: "m1", role: "user", content: "Hi", timestamp: 1, kind: "text" },
-          { id: "m2", role: "assistant", content: "Hello", timestamp: 2, kind: "text" },
-        ]),
-      );
-    });
+    await mockSlowAnswer(page);
+    await seedThread(page, [
+      { id: "m1", role: "user", content: "Hi", timestamp: 1, kind: "text" },
+      { id: "m2", role: "assistant", content: "Hello", timestamp: 2, kind: "text" },
+    ]);
     await page.goto("/chat?conversationId=c1");
     const input = page.getByTestId("chat-input");
     await expect(input).toBeVisible();
@@ -116,21 +125,17 @@ test.describe("chat composer", () => {
 
 /** 30 messages with a few lines each: far taller than any test viewport. */
 async function seedLongThread(page: Page) {
-  await page.addInitScript(() => {
-    localStorage.setItem(
-      "orazaka_threads",
-      JSON.stringify([{ conversationId: "c1", title: "Renewals", updatedAt: Date.now() }]),
-    );
-    const filler = "A line of the answer that takes room in the thread. ".repeat(6);
-    const messages = Array.from({ length: 30 }, (_, i) => ({
+  const filler = "A line of the answer that takes room in the thread. ".repeat(6);
+  await seedThread(
+    page,
+    Array.from({ length: 30 }, (_, i) => ({
       id: `m${i + 1}`,
       role: i % 2 === 0 ? "user" : "assistant",
       content: `Message ${i + 1}. ${filler}`,
       timestamp: i + 1,
       kind: "text",
-    }));
-    localStorage.setItem("orazaka_messages_eric@orazaka.dev_c1", JSON.stringify(messages));
-  });
+    })),
+  );
 }
 
 const thread = (page: Page) => page.locator("article").first();
@@ -198,14 +203,7 @@ test.describe("chat composer on a long thread", () => {
 
   test("long thread: the composer holds still while the answer streams", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.route("**/api/chat/stream/**", async (route) => {
-      await new Promise((r) => setTimeout(r, 1000));
-      await route.fulfill({
-        status: 200,
-        contentType: "text/event-stream",
-        body: 'data: {"content":"Three contracts renew before March."}\n\n',
-      });
-    });
+    await mockSlowAnswer(page);
     await openLongThread(page);
     const before = await box(page);
     await expectFieldInViewport(page);
