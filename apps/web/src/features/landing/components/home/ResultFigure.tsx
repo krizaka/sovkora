@@ -9,18 +9,19 @@ export function ResultFigure({ result: { id, output } }: Readonly<{ result: Show
   const { given, note } = useTranslation().t.publicHome.results.items[id];
   return (
     <figure
-      className="m-0 grid items-center gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      className="m-0 grid gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-2"
       data-testid={`result-${id}`}
     >
-      <figcaption>
-        <blockquote className="public-home-sentence m-0 text-pretty font-display font-semibold text-fg-title">
-          {given}
-        </blockquote>
-        <p className="m-0 mt-3 text-pretty text-body-sm text-fg-secondary">{note}</p>
-      </figcaption>
-      <div className="relative aspect-square overflow-hidden rounded-xl bg-media sm:aspect-[5/4]" data-result-media>
+      <blockquote className="public-home-sentence m-0 text-pretty font-display font-semibold text-fg-title lg:self-end">
+        {given}
+      </blockquote>
+      <div
+        className="relative aspect-[10/9] overflow-hidden rounded-xl bg-media sm:aspect-[5/4] lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        data-result-media
+      >
         <ResultPicture picture={output} />
       </div>
+      <figcaption className="text-pretty text-body-sm text-fg-secondary">{note}</figcaption>
     </figure>
   );
 }

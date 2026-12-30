@@ -59,8 +59,8 @@ export function StudioResults({ results = shownResults() }: Readonly<{ results?:
           ))}
         </Tabs.List>
       </Tabs.Root>
-      <p className="m-0 mt-8 text-pretty text-body-sm text-fg-secondary">
-        {packs.short}{" "}
+      <p className="m-0 mt-6 flex flex-wrap items-center gap-x-2 text-pretty text-body-sm text-fg-secondary">
+        {packs.short}
         <Link href={PACKS_PATH} className={cn(textLinkClass, "inline-flex min-h-11 items-center underline")}>
           {packs.all}
         </Link>

@@ -138,14 +138,14 @@ const WORDS = {
   results: {
     title: w("What the Studios have made.", "Ce que les Studios ont produit."),
     label: w("Results from the Studios", "Résultats des Studios"),
-    /** `given` is the sentence typed for the run, cut at the « … »: its record is `utils/home-results.ts`. */
+    /** `given` is the sentence typed for the run, cut at the « … »: its record is `utils/home-results.ts`. */
     items: {
       terrace: {
         name: w("The terrace", "La terrasse"),
         kind: w("Image", "Image"),
         given: w(
           "“A café terrace on a Montreal street at dusk: string lights over bistro tables…”",
-          "« Une terrasse de café dans une rue de Montréal au crépuscule : des guirlandes lumineuses au-dessus des tables de bistro… »",
+          "« Une terrasse de café dans une rue de Montréal au crépuscule : des guirlandes lumineuses au‑dessus des tables de bistro… »",
         ),
         note: w("The original sentence, shortened.", "Phrase d’origine en anglais, traduite et abrégée."),
       },
@@ -154,7 +154,7 @@ const WORDS = {
         kind: w("Video", "Vidéo"),
         given: w(
           "“Slow lateral dolly along the quay: the amber lights of the Clock Tower and the lamps shimmer in long reflections on the glassy water…”",
-          "« Travelling latéral lent le long du quai : les lumières ambrées de la tour de l’Horloge et les lampes scintillent en longs reflets sur l’eau lisse… »",
+          "« Travelling latéral lent le long du quai : les lumières ambrées de la tour de l’Horloge et les lampes scintillent en longs reflets sur l’eau lisse… »",
         ),
         note: w(
           "The original sentence, shortened. The video starts from an image made in {brand}.",
@@ -166,7 +166,7 @@ const WORDS = {
         kind: w("Image", "Image"),
         given: w(
           "“A quiet residential street in Montreal during the first snowfall at night, snow falling through warm streetlight…”",
-          "« Une rue résidentielle calme de Montréal pendant la première neige, la nuit, la neige qui tombe dans la lumière chaude des lampadaires… »",
+          "« Une rue résidentielle calme de Montréal pendant la première neige, la nuit, la neige qui tombe dans la lumière chaude des lampadaires… »",
         ),
         note: w("The original sentence, shortened.", "Phrase d’origine en anglais, traduite et abrégée."),
       },
