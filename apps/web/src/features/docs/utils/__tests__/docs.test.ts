@@ -123,7 +123,9 @@ describe("links of a doc", () => {
     const slugs = new Set(listPages().map((d) => d.slug));
     for (const d of listDocs()) {
       const body = prepareBody(readDoc(d.slug)!.body, d.source, sourcesMap());
-      for (const m of body.matchAll(/\]\(\/docs\/([a-z0-9-]+)/g)) expect(slugs).toContain(m[1]);
+      for (const m of body.matchAll(/\]\(\/docs\/([a-z0-9-]+)/g)) {
+        expect(slugs).toContain(m[1]);
+      }
     }
   });
 });

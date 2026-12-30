@@ -13,7 +13,7 @@
     "retiredImport": 0,
     "routeStateSelection": 0,
     "cognitiveComplexity": 7,
-    "sonar": 28,
+    "sonar": 25,
     "codeRules": 785,
     "code/curly": 699,
     "code/max-depth": 69,
@@ -21,10 +21,9 @@
     "sonarjs/super-linear-regex": 3,
     "sonarjs/regex-complexity": 1,
     "sonarjs/no-nested-conditional": 2,
-    "sonarjs/no-os-command-from-path": 15,
-    "sonarjs/void-use": 1,
-    "code/no-console": 17,
+    "sonarjs/no-os-command-from-path": 13,
     "sonarjs/no-hardcoded-passwords": 1,
+    "code/no-console": 17,
     "pageTemplate": 33
   },
   "stackGlobs": [
