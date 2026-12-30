@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { type ReactNode, useState, useSyncExternalStore } from "react";
 import { cn } from "@krizaka/ui/cn";
 import { MediaCarousel } from "@krizaka/ui/media-carousel";
 import { sectionPictures, type ShownPicture } from "@/core/clips/pictures";
@@ -38,11 +38,19 @@ export function PictureCarousel({
   pictures = sectionPictures("home", "hero"),
   label,
   className,
-}: Readonly<{ pictures?: ShownPicture[]; label?: string; className?: string }>) {
+  beside,
+}: Readonly<{
+  pictures?: ShownPicture[];
+  label?: string;
+  className?: string;
+  /** What is said beside the picture on screen: it changes with it. */
+  beside?: (picture: ShownPicture) => ReactNode;
+}>) {
   const { t, locale } = useTranslation();
   const { alt, carousel, credit: credits } = t.publicHome;
   const frame = useWide() ? "wide" : "phone";
   const isLarge = useLarge();
+  const [active, setActive] = useState(0);
   if (pictures.length === 0) {
     return null;
   }
@@ -55,6 +63,7 @@ export function PictureCarousel({
       label={label ?? carousel.label}
       labels={carousel}
       caption="bar"
+      onSlideChange={setActive}
       slides={pictures.map((picture) => {
         const slide = sized(picture, isLarge);
         return {
@@ -65,6 +74,8 @@ export function PictureCarousel({
           duration: picture.seconds,
         };
       })}
-    />
+    >
+      {beside?.(pictures[active] ?? pictures[0])}
+    </MediaCarousel>
   );
 }

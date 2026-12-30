@@ -184,10 +184,12 @@ describe("the coming cinematic pack (krizaka-internal#8613)", () => {
     const shown = sectionPictures("packs", "packs");
     expect(shown.map(({ id }) => id)).toEqual(["cinematic-view", ...PACK_RESULTS.map(({ output }) => output)]);
     const box = within(screen.getByRole("region", { name: packs.carousel }));
-    expect(box.getByText(cinematic.soon, asWritten)).toBeInTheDocument();
-    for (const picture of shown) {
+    const names = [cinematic.title, ...PACK_RESULTS.map(({ pack }) => packs.items[pack].name)];
+    expect(credit["coming-soon"]).toBe(cinematic.soon);
+    for (const [i, picture] of shown.entries()) {
+      expect(box.getByRole("heading", { level: 2 })).toHaveTextContent(names[i]);
       expect(box.getByRole("img")).toHaveAccessibleName(alt[picture.id]);
-      expect(box.getByText(credit[picture.credit], asWritten)).toBeInTheDocument();
+      expect(box.getAllByText(credit[picture.credit], asWritten).length).toBeGreaterThan(0);
       fireEvent.click(box.getByRole("button", { name: carousel.next }));
     }
   });
