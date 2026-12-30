@@ -62,7 +62,7 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
   });
 
   it("leaves out a result whose picture is missing", () => {
-    const every = PICTURES.map(({ id }) => ({ id, src: `${id}.webp` }));
+    const every = PICTURES.map(({ id, credit }) => ({ id, credit, src: `${id}.webp` }));
     const ids = (pictures: typeof every) => shownResults(pictures).map((r) => r.id);
     expect(ids(every)).toEqual(["image", "video"]);
     expect(ids(every.filter((p) => p.id !== "alps"))).toEqual(["video"]);
@@ -78,15 +78,16 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
     expect(sectionPictures("home", "hero", [{ ...entry, origin: "generated", founderYes: undefined }])).toEqual([]);
   });
 
-  it("has seven real pictures on the first screen today, each published", () => {
-    expect(sectionPictures("home", "hero").map((p) => p.id)).toEqual([
-      "cable-car",
-      "desert-camp",
-      "mtl-terrasse",
-      "chefchaouen",
-      "tea-pour",
-      "old-port",
-      "mtl-snow",
+  it("opens the first screen with the brand film, then alternates our films and what Sovkora made", () => {
+    expect(sectionPictures("home", "hero").map(({ id, credit }) => [id, credit])).toEqual([
+      ["la-meme-scene", "our-film"],
+      ["mtl-terrasse", "made-in-sovkora"],
+      ["karine", "our-film"],
+      ["old-port", "made-in-sovkora"],
+      ["jules", "our-film"],
+      ["mtl-snow", "made-in-sovkora"],
+      ["tous-dehors", "our-film"],
+      ["flamant", "our-film"],
     ]);
   });
 

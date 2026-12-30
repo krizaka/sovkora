@@ -22,9 +22,9 @@
   width: 2.75rem;
   height: 2.75rem;
 }
-/* The wide frame keeps the cup under the tea. */
-.public-home-carousel :is([src*="tea-pour"], [poster*="tea-pour"]) {
-  object-position: 50% 100%;
+/* The square frame of a phone keeps the whole face of Karine, on the left of the shot. */
+.public-home-carousel li:has([src*="loop-karine"], [poster*="loop-karine"]) :is(img, video) {
+  object-position: 20% 50%;
 }
 @media (min-width: 40rem) {
   .public-home-carousel {
