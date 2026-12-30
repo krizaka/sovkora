@@ -88,7 +88,7 @@ test.describe("chat composer", () => {
         JSON.stringify([{ conversationId: "c1", title: "Renewals", updatedAt: Date.now() }]),
       );
       localStorage.setItem(
-        "orazaka_messages_e2e-user_c1",
+        "orazaka_messages_eric@orazaka.dev_c1",
         JSON.stringify([
           { id: "m1", role: "user", content: "Hi", timestamp: 1, kind: "text" },
           { id: "m2", role: "assistant", content: "Hello", timestamp: 2, kind: "text" },
@@ -103,7 +103,7 @@ test.describe("chat composer", () => {
     await input.fill("Which contracts renew?");
     await input.press("Enter");
     // answering: same box, send held, status says so
-    await expect(page.getByRole("status")).toContainText(/Answering|Réponse/);
+    await expect(page.getByRole("status").filter({ hasText: /Answering|Réponse/ })).toBeVisible();
     expect(await box(page)).toEqual(before);
     await expect(pillOf(page).getByTestId("chat-submit")).toBeDisabled();
     // answered: same box, and the status is computed from the routing the engine reported
@@ -129,7 +129,7 @@ async function seedLongThread(page: Page) {
       timestamp: i + 1,
       kind: "text",
     }));
-    localStorage.setItem("orazaka_messages_e2e-user_c1", JSON.stringify(messages));
+    localStorage.setItem("orazaka_messages_eric@orazaka.dev_c1", JSON.stringify(messages));
   });
 }
 
@@ -187,7 +187,7 @@ test.describe("chat composer on a long thread", () => {
   test("long thread: the new-messages button brings the last message back", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await openLongThread(page);
-    const newMessages = page.getByRole("button", { name: /New messages/ });
+    const newMessages = page.getByRole("button").filter({ hasText: "New messages" });
     await expect(newMessages).toBeHidden();
     await scrollThreadToTop(page);
     await expect(newMessages).toBeVisible();
@@ -212,7 +212,7 @@ test.describe("chat composer on a long thread", () => {
     const input = page.getByTestId("chat-input");
     await input.fill("Which contracts renew?");
     await input.press("Enter");
-    await expect(page.getByRole("status")).toContainText(/Answering|Réponse/);
+    await expect(page.getByRole("status").filter({ hasText: /Answering|Réponse/ })).toBeVisible();
     expect(await box(page)).toEqual(before);
     await expect(page.getByText("Three contracts renew before March.")).toBeVisible();
     expect(await box(page)).toEqual(before);
