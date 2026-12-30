@@ -73,3 +73,16 @@ test("every module of modules.json is in the scan's sources", () => {
     assert.ok(sources.some((s) => path === s || path.startsWith(`${s}/`) || s.startsWith(`${path}/`)), `${name} (${path}) is analysed`);
   }
 });
+
+// A dictionary repeats its keys in English and in French, so its files leave the duplication check; a file with logic never does.
+test("only word lists leave the duplication check: each listed file exists and holds no function", () => {
+  const p = readFileSync(new URL("../../sonar-project.properties", import.meta.url), "utf8");
+  const listed = (p.match(/^sonar\.cpd\.exclusions=(.*)$/m)?.[1] ?? "").split(",");
+  assert.ok(listed.length > 1, "the dictionaries are listed");
+  for (const path of listed) {
+    assert.match(path, /^apps\/web\/src\/core\/context\/translations\.[A-Za-z]+\.ts$/, `${path}: one dictionary, never a pattern`);
+    assert.ok(existsSync(new URL(`../../${path}`, import.meta.url)), `${path} exists`);
+    const source = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /=>|\bfunction\b\s*\w*\s*\(|^\s*(?:return|if|for|while|switch)\b\s*[({]/m, `${path} holds logic`);
+  }
+});
