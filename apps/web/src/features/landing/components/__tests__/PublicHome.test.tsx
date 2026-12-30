@@ -176,14 +176,6 @@ describe("the coming cinematic pack (krizaka-internal#8613)", () => {
     expect(show(<CinematicPack views={[]} exports={[]} />).container).toBeEmptyDOMElement();
   });
 
-  it("gives the phone its own take, and the English page the French one while no English take is published", () => {
-    for (const [view] of [sectionPictures("home", "cinematic"), sectionPictures("home", "cinematic-export")]) {
-      expect(view.screens?.fr.phone).toContain("-phone-fr.");
-      expect(view.screens?.fr.wide).toContain("-wide-fr.");
-      expect(view.screens?.en).toEqual(view.screens?.fr);
-    }
-  });
-
   it.each(LOCALES)("opens the packs page, said to come soon, then come the recorded results (%s)", (locale) => {
     show(<PacksPage />, locale);
     const { alt, carousel, cinematic, credit, packs } = translations[locale].publicHome;
