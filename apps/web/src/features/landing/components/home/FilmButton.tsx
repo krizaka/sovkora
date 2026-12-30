@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@krizaka/ui/button";
 import { MediaPlayer } from "@krizaka/ui/media-player";
 import type { ScreenTake, ShownFilm } from "@/core/clips/pictures";
 import { fill } from "@/core/context/fill";
@@ -34,16 +35,16 @@ export function FilmButton({
         closeLabel={words.close}
         onOpenChange={onOpenChange}
         trigger={(open) => (
-          <button
-            type="button"
+          <Button
+            size="lg"
             onClick={open}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-scrim-strong px-4 text-body-md font-semibold text-fg-on-media transition-colors hover:bg-scrim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+            className="rounded-full border-transparent bg-scrim-strong text-fg-on-media hover:bg-scrim"
           >
             <svg aria-hidden viewBox="0 0 12 14" className="h-3.5 w-3 fill-current">
               <path d="M0 0v14l12-7z" />
             </svg>
             {fill(words.open, { seconds: film.seconds })}
-          </button>
+          </Button>
         )}
       />
     </div>
