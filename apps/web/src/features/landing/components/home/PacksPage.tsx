@@ -7,7 +7,9 @@ import { CardGrid } from "@krizaka/ui/card-grid";
 import { cn } from "@krizaka/ui/cn";
 import { Page } from "@krizaka/ui/page";
 import { PageHero } from "@krizaka/ui/page-hero";
+import { sectionPictures } from "@/core/clips/pictures";
 import { useTranslation } from "@/core/context/LocaleContext";
+import { PictureCarousel } from "@/features/landing/components/home/PictureCarousel";
 import { PublicFrame } from "@/features/landing/components/home/PublicFrame";
 import { packResultPath } from "@/features/landing/utils/pack-results";
 import { PUBLIC_PACKS, type PublicPackId } from "@/features/landing/utils/public-packs";
@@ -64,10 +66,10 @@ function PackCard({ id }: Readonly<{ id: PublicPackId }>) {
   );
 }
 
-/** The packs of the catalogue (`/catalogue`): what a pack is, how it is used, and the Studios of each. */
+/** The packs of the catalogue (`/catalogue`): the pack that is coming and the results of the others, what a pack is, how it is used, and the Studios of each. */
 export function PacksPage() {
   const { t } = useTranslation();
-  const { page, title } = t.publicHome.packs;
+  const { carousel, page, title } = t.publicHome.packs;
   return (
     <PublicFrame onHome={false}>
       <PageHero
@@ -79,6 +81,11 @@ export function PacksPage() {
         aside={<Steps />}
       />
       <Page className="pt-10 pb-20 lg:pt-14">
+        <PictureCarousel
+          pictures={sectionPictures("packs", "packs")}
+          label={carousel}
+          className="public-packs-carousel mb-10 lg:mb-14"
+        />
         <CardGrid as="ul" aria-label={title} min={330}>
           {PUBLIC_PACKS.map((pack) => (
             <PackCard key={pack.id} {...pack} />

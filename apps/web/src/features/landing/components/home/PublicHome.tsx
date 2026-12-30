@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@krizaka/ui/button";
 import { Section, SectionHeading } from "@krizaka/ui/page";
 import { useTranslation } from "@/core/context/LocaleContext";
+import { CinematicPack } from "@/features/landing/components/home/CinematicPack";
 import { ContactButton } from "@/features/landing/components/home/ContactButton";
 import { Everywhere } from "@/features/landing/components/home/Everywhere";
 import { HomeHero } from "@/features/landing/components/home/HomeHero";
@@ -60,6 +61,7 @@ export function PublicHome() {
     <PublicFrame onHome>
       <HomeHero />
       <StudioResults />
+      <CinematicPack />
       <Everywhere />
       <HowItWorks />
       <Section id="at-work" title={atWork.title}>

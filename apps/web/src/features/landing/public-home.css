@@ -26,9 +26,21 @@
 .public-home-carousel li:has([src*="loop-karine"], [poster*="loop-karine"]) :is(img, video) {
   object-position: 20% 50%;
 }
+/* On a phone the pack's screen is cut under its picture: the player's bar would run under the carousel's own. */
+.public-packs-carousel {
+  --picture-ratio: 1170 / 1060;
+}
+.public-home-carousel li:has([src*="cinematic-view-phone"]) img {
+  object-position: 50% 0;
+}
 @media (min-width: 40rem) {
   .public-home-carousel {
     --picture-ratio: 21 / 9;
+  }
+  /* The packs page shows a whole screen of the product, in a smaller frame. */
+  .public-packs-carousel {
+    --picture-ratio: 16 / 10;
+    max-width: 56rem;
   }
 }
 .public-home .kz-section:last-child > .kz-frame {

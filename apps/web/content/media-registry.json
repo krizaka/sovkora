@@ -64,7 +64,7 @@
       "uses": []
     }
   ],
-  "$picturesComment": "The results and captures the public home shows, by ROLE like the recordings above. `location` is the file on the CDN; with `loop`, the name shared by its .mp4, .webm and -poster.webp; with `looks`, the name shared by its -light.jpg and -dark.jpg. A picture whose file is not in src/core/media/media.generated.json is not shown, and neither is the result or the section that needs it. Read by src/core/clips/pictures.ts. Boards of round 2 approved by the founder on 2026-12-24 (krizaka-internal#3339).",
+  "$picturesComment": "The results and captures the public home shows, by ROLE like the recordings above. `location` is the file on the CDN; with `loop`, the name shared by its .mp4, .webm and -poster.webp; with `looks`, the name shared by its -light.jpg and -dark.jpg; with `screens`, the name shared by its -wide-fr.webp and -phone-fr.webp (and -en when taken). A picture whose file is not in src/core/media/media.generated.json is not shown, and neither is the result or the section that needs it. Read by src/core/clips/pictures.ts. Boards of round 2 approved by the founder on 2026-12-24 (krizaka-internal#3339).",
   "pictures": [
     {
       "id": "la-meme-scene",
@@ -199,6 +199,42 @@
       ]
     },
     {
+      "id": "cinematic-view",
+      "origin": "founder",
+      "credit": "coming-soon",
+      "owner": "sovkora",
+      "location": "sites/sovkora/home/cinematic-view",
+      "screens": true,
+      "reason": "The mock-up of the coming cinematic pack: its editing screen. It shows our film « La même scène », not made in Sovkora: the page says so beside it. The founder asked for it on the site on 2026-12-30, with a sentence that says it comes soon (krizaka-internal#8613).",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "cinematic"
+        },
+        {
+          "page": "packs",
+          "role": "packs"
+        }
+      ]
+    },
+    {
+      "id": "cinematic-export",
+      "origin": "founder",
+      "credit": "coming-soon",
+      "owner": "sovkora",
+      "location": "sites/sovkora/home/cinematic-export",
+      "screens": true,
+      "reason": "The mock-up of the coming cinematic pack: its export window. It shows our film « La même scène », not made in Sovkora: the page says so beside it. The founder asked for it on the site on 2026-12-30, with a sentence that says it comes soon (krizaka-internal#8613).",
+      "founderYes": true,
+      "uses": [
+        {
+          "page": "home",
+          "role": "cinematic-export"
+        }
+      ]
+    },
+    {
       "id": "cable-car",
       "origin": "generated",
       "credit": "made-in-sovkora",
@@ -211,6 +247,10 @@
         {
           "page": "home",
           "role": "result"
+        },
+        {
+          "page": "packs",
+          "role": "packs"
         }
       ]
     },
