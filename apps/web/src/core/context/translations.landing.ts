@@ -72,8 +72,6 @@ const WORDS = {
     docsTitle: w("Docs", "Docs"),
     docs: w("Documentation", "Documentation"),
     download: w("Download", "Télécharger"),
-    api: w("API reference", "Référence de l'API"),
-    cli: w("CLI", "CLI"),
     legal: w("Legal", "Légal"),
     label: w("Footer", "Pied de page"),
     home: w("Home", "Accueil"),

@@ -13,3 +13,4 @@ pnpm-lock.yaml
 CHANGELOG.md
 .public-build
 out-public
+content/docs/model.json

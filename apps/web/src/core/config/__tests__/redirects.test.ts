@@ -9,6 +9,8 @@ const RETIRED = [
   "/docs/worker-protocol",
   "/docs/measured-runs",
   "/docs/packs",
+  "/docs/api",
+  "/docs/auth",
   "/open-source",
 ] as const;
 

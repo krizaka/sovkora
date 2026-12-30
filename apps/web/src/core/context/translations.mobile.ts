@@ -41,7 +41,7 @@ export const mobile: Record<Locale, MobileDictionary> = {
   en: {
     eyebrow: "On your phone",
     title: "{brand} in your pocket",
-    lead: "The mobile app runs your work from anywhere — make an image from a sentence, ask the model, and see where your jobs stand — against the same edge, services and interceptor pipeline as the web client. This is the real app, not a mock-up. Press play; nothing starts by itself.",
+    lead: "The mobile app runs your work from anywhere — make an image from a sentence, ask the model, and see where your jobs stand — on the same platform as the web client. This is the real app, not a mock-up. Press play; nothing starts by itself.",
     all: "Follow every step",
     recordedOn:
       "Recorded on the iOS 27 simulator (iPhone 17), in dark and light, against dev.sovkora.com, signed in as the demo persona, Mira. Typing is sped up and waits are cut — each cut says how long it was.",
@@ -83,9 +83,9 @@ export const mobile: Record<Locale, MobileDictionary> = {
         short: "Type a request; the answer streams in.",
         purpose:
           "When you only need an answer, not a workflow, you just ask. The reply arrives word by word instead of after a long wait, and the request goes through {brand}'s own pipeline.",
-        alt: "A request for a reply to a customer is typed; the model's answer appears in the conversation as it is written, with the interceptors that ran listed under it.",
+        alt: "A request for a reply to a customer is typed; the model's answer appears in the conversation as it is written, with the checks that ran listed under it.",
         notice: [
-          "The chips under the answer are the interceptors that really ran for this request, as the router reported them — not a canned list.",
+          "The chips under the answer are the checks that really ran for this request, as the platform reported them — not a canned list.",
           'The model chip says which model answers. The line "0 bytes left your network" appears only when that model runs on your own server — never otherwise.',
           "Leaving the screen mid-answer closes the request.",
         ],
@@ -107,7 +107,7 @@ export const mobile: Record<Locale, MobileDictionary> = {
   fr: {
     eyebrow: "Sur votre téléphone",
     title: "{brand} dans la poche",
-    lead: "L'app mobile mène votre travail de n'importe où — faire une image à partir d'une phrase, interroger le modèle, voir où en sont vos jobs — face au même edge, aux mêmes services et à la même chaîne d'intercepteurs que le client web. C'est la vraie app, pas une maquette. Appuyez sur lecture ; rien ne démarre seul.",
+    lead: "L'app mobile mène votre travail de n'importe où — faire une image à partir d'une phrase, interroger le modèle, voir où en sont vos jobs — sur la même plateforme que le client web. C'est la vraie app, pas une maquette. Appuyez sur lecture ; rien ne démarre seul.",
     all: "Suivre chaque étape",
     recordedOn:
       "Enregistré sur le simulateur iOS 27 (iPhone 17), en sombre et en clair, face à dev.sovkora.com, connecté en tant que la persona de démonstration, Mira. La saisie est accélérée et les attentes coupées — chaque coupe dit sa durée.",
@@ -149,9 +149,9 @@ export const mobile: Record<Locale, MobileDictionary> = {
         short: "Saisir une demande ; la réponse arrive en flux.",
         purpose:
           "Quand il vous faut une réponse et non un flux de travail, vous demandez. La réponse arrive mot à mot plutôt qu'après une longue attente, et la requête passe par la chaîne propre à {brand}.",
-        alt: "Une demande de réponse à un client est saisie ; la réponse du modèle apparaît dans la conversation au fil de l'écriture, avec les intercepteurs exécutés listés dessous.",
+        alt: "Une demande de réponse à un client est saisie ; la réponse du modèle apparaît dans la conversation au fil de l'écriture, avec les vérifications exécutées listées dessous.",
         notice: [
-          "Les pastilles sous la réponse sont les intercepteurs réellement exécutés pour cette requête, tels que le routeur les a rapportés — pas une liste figée.",
+          "Les pastilles sous la réponse sont les vérifications réellement exécutées pour cette requête, telles que la plateforme les a rapportées — pas une liste figée.",
           "La pastille du modèle dit lequel répond. La ligne « 0 octet n'a quitté votre réseau » n'apparaît que si ce modèle tourne sur votre propre serveur — jamais autrement.",
           "Quitter l'écran en pleine réponse ferme la requête.",
         ],

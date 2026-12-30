@@ -14,13 +14,26 @@ const INTERNALS = new RegExp(
     String.raw`\b[a-z]+:\/\/[^\s"']+:\d{4}\b`,
     String.raw`:(8080|8088|5432|6379|5672|11434)\b`,
     String.raw`self-host`,
-    String.raw`/docs/(self-hosting|architecture|cli|worker-protocol|measured-runs)\b`,
+    String.raw`/docs/(self-hosting|architecture|cli|worker-protocol|measured-runs|packs|api|auth)\b`,
     String.raw`/open-source`,
     String.raw`github\.com/krizaka`,
+    String.raw`krizaka/sovkora`,
+    String.raw`ghcr\.io`,
+    String.raw`orazaka`,
+    String.raw`/internal/`,
+    String.raw`LocalAI|worker-media|stable-diffusion\.cpp|whisper\.cpp|Spring|Java backend|interceptor|Flyway|Hibernate`,
+    String.raw`\b(sovkora|orazaka)-[a-z]+(-[a-z]+)*\b`,
+    String.raw`apps/web|workers/media|infra/initdb|docs/_generated`,
+    String.raw`source is public`,
+    String.raw`code source est public`,
   ].join("|"),
   "i",
 );
 
+/**
+ * Not read here, on purpose: the terms and the privacy page are legal text (they name the processors and the
+ * operator by law), so their words are the legal owner's, not this guard's.
+ */
 /** The catalogues a visitor of the public site reads (the signed-in app's words are not public). */
 const PUBLIC_SECTIONS = ["landing", "publicHome", "pricing", "desktop", "mobile", "catalogue", "docs"] as const;
 

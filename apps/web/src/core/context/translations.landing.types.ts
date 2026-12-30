@@ -50,8 +50,6 @@ export interface LandingDictionary {
     docsTitle: string;
     docs: string;
     download: string;
-    api: string;
-    cli: string;
     legal: string;
     /** The public export's footer (content/public-footer.json): its navigation's name, its columns and their links. */
     label: string;

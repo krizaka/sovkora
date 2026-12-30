@@ -126,14 +126,14 @@ export const docs: Record<Locale, DocsDictionary> = {
       cta: "Read the Studio guide",
     },
     searchLabel: "Search the documentation",
-    searchPlaceholder: "Search: install, packs, API, backup…",
+    searchPlaceholder: "Search: Studios, models, security…",
     searchEmpty: "Nothing matches. Try a shorter word, or pick a journey below.",
     searchHint: "Pages and their headings",
     journeysTitle: "Where do you want to go?",
     journeys: {
       start: {
         title: "Start",
-        blurb: "Five minutes to a running install, then the whole model on one page.",
+        blurb: "Five minutes to your first answer, then the whole model on one page.",
         start: "Open the quickstart",
       },
       guides: {
@@ -148,12 +148,12 @@ export const docs: Record<Locale, DocsDictionary> = {
       },
       reference: {
         title: "Reference",
-        blurb: "Generated from the code: the API, the CLI, packs, models, architecture, policies.",
-        start: "Open the API reference",
+        blurb: "The supported models and the security policy.",
+        start: "See the models",
       },
     },
     groups: { integrate: "Integrate", platform: "The platform", policies: "Policies and apps" },
-    quickstartTitle: "From zero to a running stack",
+    quickstartTitle: "Your first five minutes",
     packsEntry: {
       title: "Packs",
       line: "A pack is an installable offer, one per trade: the Studios, models and rules a job needs, in one install.",
@@ -212,7 +212,7 @@ export const docs: Record<Locale, DocsDictionary> = {
     },
     diagrams: {
       sequence: "Sequence — text version",
-      pipeline: "Interceptor pipeline — text version",
+      pipeline: "Request pipeline — text version",
       states: "States — text version",
       architecture: "Architecture",
       coreChain: "Core chain: always, in the order of the code",
@@ -250,14 +250,14 @@ export const docs: Record<Locale, DocsDictionary> = {
       cta: "Lire le guide des Studios",
     },
     searchLabel: "Rechercher dans la documentation",
-    searchPlaceholder: "Rechercher : installer, packs, API, sauvegarde…",
+    searchPlaceholder: "Rechercher : Studios, modèles, sécurité…",
     searchEmpty: "Aucun résultat. Essayez un mot plus court, ou choisissez un parcours ci-dessous.",
     searchHint: "Pages et leurs titres",
     journeysTitle: "Où voulez-vous aller ?",
     journeys: {
       start: {
         title: "Démarrer",
-        blurb: "Cinq minutes pour une installation qui tourne, puis tout le modèle sur une page.",
+        blurb: "Cinq minutes pour votre première réponse, puis tout le modèle sur une page.",
         start: "Ouvrir le démarrage",
       },
       guides: {
@@ -273,12 +273,12 @@ export const docs: Record<Locale, DocsDictionary> = {
       },
       reference: {
         title: "Référence",
-        blurb: "Générée depuis le code : l'API, la CLI, les packs, les modèles, l'architecture, les politiques.",
-        start: "Ouvrir la référence API",
+        blurb: "Les modèles pris en charge et la politique de sécurité.",
+        start: "Voir les modèles",
       },
     },
     groups: { integrate: "Intégrer", platform: "La plateforme", policies: "Politiques et apps" },
-    quickstartTitle: "De zéro à une pile qui tourne",
+    quickstartTitle: "Vos cinq premières minutes",
     packsEntry: {
       title: "Packs",
       line: "Un pack est une offre installable, une par métier : les Studios, modèles et règles d'un travail, en une installation.",
@@ -338,7 +338,7 @@ export const docs: Record<Locale, DocsDictionary> = {
     },
     diagrams: {
       sequence: "Séquence — version texte",
-      pipeline: "Pipeline d'intercepteurs — version texte",
+      pipeline: "Pipeline de requête — version texte",
       states: "États — version texte",
       architecture: "Architecture",
       coreChain: "Chaîne du cœur : toujours, dans l'ordre du code",

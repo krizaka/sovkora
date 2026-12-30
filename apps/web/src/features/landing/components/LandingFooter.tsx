@@ -58,12 +58,6 @@ export function LandingFooter({ withLanguage = false }: Readonly<{ withLanguage?
         <SiteFooter.Link asChild>
           <Link href="/docs">{f.docs}</Link>
         </SiteFooter.Link>
-        <SiteFooter.Link asChild>
-          <Link href="/docs/api">{f.api}</Link>
-        </SiteFooter.Link>
-        <SiteFooter.Link asChild>
-          <Link href="/docs/cli">{f.cli}</Link>
-        </SiteFooter.Link>
       </SiteFooter.Column>
     </SiteFooter>
   );

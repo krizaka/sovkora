@@ -1,10 +1,8 @@
 {
-  "docs/101.md": "101",
-  "docs/CONCEPTS.md": "concepts",
-  "docs/STUDIO_GUIDE.md": "studio-guide",
-  "docs/CONTENT_POLICY.md": "content-policy",
-  "docs/_generated/API_REFERENCE.md": "api",
+  "docs/public/101.md": "101",
+  "docs/public/CONCEPTS.md": "concepts",
+  "docs/public/STUDIO_GUIDE.md": "studio-guide",
+  "docs/public/CONTENT_POLICY.md": "content-policy",
   "docs/_generated/MODELS.md": "models",
-  "docs/AUTH.md": "auth",
-  "SECURITY.md": "security"
+  "docs/public/SECURITY.md": "security"
 }

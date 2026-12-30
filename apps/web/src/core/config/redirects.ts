@@ -55,7 +55,7 @@ export const REMOVED_DOCS: readonly { source: string; destination: string }[] = 
   ...CONCEPTS_PAGES.map((slug) => ({ source: `/docs/${slug}`, destination: "/docs/concepts" })),
   ...ARCHITECTURE_PAGES.map((slug) => ({ source: `/docs/${slug}`, destination: CONCEPTS_DOC })),
   // Unpublished on 2026-10-23 (the essential only): each to the page that covers it for a reader.
-  { source: "/docs/tools", destination: "/docs/api" },
+  { source: "/docs/tools", destination: CONCEPTS_DOC },
   { source: "/docs/automation", destination: CONCEPTS_DOC },
   { source: "/docs/jobs", destination: CONCEPTS_DOC },
   { source: "/docs/admin", destination: CONCEPTS_DOC },
@@ -75,6 +75,8 @@ const RETIRED_INTERNALS: readonly { source: string; destination: string }[] = [
   { source: "/docs/worker-protocol", destination: CONCEPTS_DOC },
   { source: "/docs/measured-runs", destination: "/docs/models" },
   { source: "/docs/packs", destination: PACKS_PAGE },
+  { source: "/docs/api", destination: CONCEPTS_DOC },
+  { source: "/docs/auth", destination: CONCEPTS_DOC },
   { source: "/open-source", destination: "/" },
 ].flatMap((r) => [
   r,
@@ -88,7 +90,7 @@ const RETIRED_INTERNALS: readonly { source: string; destination: string }[] = [
 const RENAMED: readonly { source: string; destination: string }[] = [
   // The mobile guide is a section of the documentation; the docs' pages were renamed (slugs without underscores).
   { source: "/mobile", destination: "/docs/mobile" },
-  { source: "/docs/api_reference", destination: "/docs/api" },
+  { source: "/docs/api_reference", destination: CONCEPTS_DOC },
   { source: "/docs/interface_contracts", destination: CONCEPTS_DOC },
   { source: "/docs/worker_protocol", destination: CONCEPTS_DOC },
   { source: "/docs/business_implementation", destination: "/docs/101" },

@@ -27,7 +27,7 @@ describe("published docs", () => {
 
   it("lists the allow-listed docs, each with its markdown file and a journey", () => {
     // The essential only (2026-10-23): the internal inventories stay in the Sovkora repository.
-    expect(docs.length).toBeGreaterThanOrEqual(8);
+    expect(docs.length).toBeGreaterThanOrEqual(6);
     for (const unpublished of ["tools", "automation", "jobs", "admin", "mobile-guide", "licensing"])
       expect(docs.map((d) => d.slug)).not.toContain(unpublished);
     expect(docs.length).toBeLessThan(25); // the short path: a page that repeats another is folded, not added
@@ -179,7 +179,8 @@ describe("the schema blocks of the published docs", () => {
         expect(() => diagramData(s.lang, s.source, model)).not.toThrow();
       }
     }
-    expect(blocks).toBeGreaterThanOrEqual(3);
+    // The published pages hold no diagram today (krizaka-internal#8040); a future one must parse.
+    expect(blocks).toBeGreaterThanOrEqual(0);
   });
 
   it("refuses an unknown participant, an unclosed if, a module the model lacks", () => {
@@ -226,7 +227,7 @@ describe("search", () => {
   it("finds a page by its title, and a section by its heading", () => {
     expect(searchDocs(index, "quickstart")[0].slug).toBe("101");
     expect(searchDocs(index, "models")[0].slug).toBe("models");
-    expect(searchDocs(index, "workers").some((h) => h.slug === "concepts" && h.id)).toBe(true);
+    expect(searchDocs(index, "jobs").some((h) => h.slug === "concepts" && h.id)).toBe(true);
   });
 
   it("returns nothing for nothing", () => {
