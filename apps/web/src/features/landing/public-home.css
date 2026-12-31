@@ -181,6 +181,19 @@
   font-size: clamp(1.25rem, 2.4vw, 2rem);
   line-height: 1.3;
 }
+/* The cursor of a sentence being typed: after its last character, without a place of its own. */
+.public-home-cursor {
+  position: relative;
+}
+.public-home-cursor::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -0.15em;
+  width: 2px;
+  height: 1.1em;
+  background: var(--kz-accent);
+}
 [data-result-media] {
   scroll-margin-top: 5.5rem;
 }

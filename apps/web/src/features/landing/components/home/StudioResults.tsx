@@ -28,7 +28,7 @@ function showPicked(panels: HTMLElement | null) {
 
 /**
  * What the Studios made, the one place of the page that shows it: the sentence given, then its real result, one at a time, picked
- * from the list. A result without its real files is not in the list; without any result there is no section.
+ * from the list, which arrives by itself: a pick never makes it arrive again. A result without its real files is not in the list; without any result there is no section.
  */
 export function StudioResults({ results = shownResults() }: Readonly<{ results?: readonly ShownResult[] }>) {
   const { results: words, credit, packs } = useTranslation().t.publicHome;
@@ -49,6 +49,7 @@ export function StudioResults({ results = shownResults() }: Readonly<{ results?:
         </div>
         <Tabs.List
           aria-label={words.label}
+          data-reveal="rise"
           className="public-home-picks mt-6"
           onMouseDown={() => showPicked(panels.current)}
         >
