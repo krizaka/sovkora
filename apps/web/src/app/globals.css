@@ -20,6 +20,9 @@
 @import "tailwindcss";
 @import "@krizaka/ui/tailwind.css";
 @import "@krizaka/orazaka-design-system/theme.css";
+/* theme.css brings the kit's own copy of @krizaka/ui, 3.87.0: the gestures of the components the app draws come from the version it
+   installs. Both lines below go with the kit (krizaka-internal#8665). */
+@import "@krizaka/ui/motion.css";
 
 /* The app's own files, named: Tailwind scans the folder the build runs in, and the public export runs in a staged one that links the
    pages only (scripts/build-public.mjs), so a utility written in src/ was missing from www.sovkora.com. */
@@ -30,6 +33,12 @@
    the family; this points the role at the loaded face (preloaded, fingerprinted), so no second download and no Google Fonts. */
 html[data-surface="product"] {
   --kz-font-product-display: var(--font-product-display), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* The kit's 3.87.0 hides every [data-reveal] until the script runs; since 5.16.0 only what the script marks `data-unseen` is hidden. */
+[data-reveal]:not([data-unseen]),
+[data-reveal="section"] {
+  opacity: 1;
 }
 
 /* Phone recordings — the app was recorded in dark and in light (PhoneClip): the one that matches the page is shown. */

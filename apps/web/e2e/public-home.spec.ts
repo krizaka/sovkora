@@ -140,3 +140,61 @@ for (const [width, height] of [
     }
   });
 }
+
+/** The parts that arrive, below the first screen: the state of each, and what the script has hidden. */
+const arrivals = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("main [data-reveal=section]")].map((section) => ({
+      isBelow: section.getBoundingClientRect().top > innerHeight,
+      isHidden: "unseen" in section.dataset,
+    })),
+  );
+
+for (const [name, viewport] of [
+  ["desktop", { width: 1440, height: 900 }],
+  ["phone", PHONE],
+] as const) {
+  test(`each section arrives once, when it is reached (${name})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/fr", { waitUntil: "networkidle" });
+    const atFirst = await arrivals(page);
+    expect(atFirst.length).toBeGreaterThan(6);
+    for (const { isBelow, isHidden } of atFirst) {
+      expect(isHidden).toBe(isBelow);
+    }
+    const contact = page.locator(".kz-heading:has(#contact)");
+    await expect(contact).toHaveCSS("opacity", "0");
+    await contact.scrollIntoViewIfNeeded();
+    await expect(contact).toHaveCSS("opacity", "1");
+    for (const section of await page.locator("main [data-reveal=section]").all()) {
+      await section.scrollIntoViewIfNeeded();
+    }
+    await page.evaluate(() => scrollTo(0, 0));
+    expect((await arrivals(page)).filter(({ isHidden }) => isHidden)).toEqual([]);
+  });
+}
+
+test("under reduced motion everything is there at once", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/fr", { waitUntil: "networkidle" });
+  expect((await arrivals(page)).filter(({ isHidden }) => isHidden)).toEqual([]);
+  const moving = await page.evaluate(
+    () =>
+      document.getAnimations().filter((a) => ["kz-write", "kz-rise"].includes((a as CSSAnimation).animationName))
+        .length,
+  );
+  expect(moving).toBe(0);
+  await expect(page.locator("[data-held]")).toHaveCount(0);
+});
+
+test("a film's length stays on one line on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/fr", { waitUntil: "networkidle" });
+  const heights = await page
+    .locator(".public-home-film-card > p")
+    .evaluateAll((names) => names.map((name) => name.getBoundingClientRect().height));
+  expect(heights).toHaveLength(2);
+  for (const height of heights) {
+    expect(height).toBeLessThan(36);
+  }
+});

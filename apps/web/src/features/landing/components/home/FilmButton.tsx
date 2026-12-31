@@ -5,6 +5,7 @@ import { MediaPlayer } from "@krizaka/ui/media-player";
 import type { ScreenTake, ShownFilm } from "@/core/clips/pictures";
 import { fill } from "@/core/context/fill";
 import { useTranslation } from "@/core/context/LocaleContext";
+import { PlayMark } from "@/features/landing/components/home/PlayMark";
 import { playerLabels } from "@/features/landing/components/home/player-labels";
 
 /** The button that opens the film, with these words. */
@@ -12,9 +13,7 @@ const openWith = (words: string) =>
   function OpenFilm(open: () => void) {
     return (
       <Button size="lg" onClick={open} className="border-transparent bg-scrim-strong text-fg-on-media hover:bg-scrim">
-        <svg aria-hidden viewBox="0 0 12 14" className="h-3.5 w-3 fill-current">
-          <path d="M0 0v14l12-7z" />
-        </svg>
+        <PlayMark className="h-3.5 w-3" />
         {words}
       </Button>
     );

@@ -4,8 +4,10 @@ import { type ComponentType, useState } from "react";
 import { cn } from "@krizaka/ui/cn";
 import { MediaCarousel } from "@krizaka/ui/media-carousel";
 import { filmInTurn, sectionPictures, type ShownPicture } from "@/core/clips/pictures";
+import { useRefusedPlay } from "@/core/clips/refused-play";
 import { useTranslation } from "@/core/context/LocaleContext";
 import { FilmButton } from "@/features/landing/components/home/FilmButton";
+import { PlayHeld } from "@/features/landing/components/home/PlayHeld";
 import { useLarge, useWide } from "@/features/landing/utils/screen";
 
 /** What a slide draws at this width. A size has its own id: the clip starts again when the window crosses the limit. */
@@ -39,15 +41,17 @@ export function PictureCarousel({
   const [active, setActive] = useState(0);
   // Behind an open film the pictures wait, as stills: its button would leave with its entry, and the film with it.
   const [isWatching, setWatching] = useState(false);
-  if (pictures.length === 0) {
+  const picture: ShownPicture | undefined = pictures[active] ?? pictures[0];
+  const { isHeld, frame: held } = useRefusedPlay(picture?.sources && picture.id);
+  if (!picture) {
     return null;
   }
-  const picture = pictures[active] ?? pictures[0];
   const film = filmInTurn(picture);
   const seconds = dwell?.(picture);
   const pace = seconds ? { minDwell: seconds, maxDwell: seconds } : true;
   return (
     <MediaCarousel
+      {...held}
       autoplay={!isWatching && pace}
       data-testid="hero-results"
       className={cn("public-home-carousel", className)}
@@ -69,6 +73,7 @@ export function PictureCarousel({
       })}
     >
       {film && <FilmButton film={film} screen={frame} title={alt[picture.id]} onOpenChange={setWatching} />}
+      {isHeld && !film && <PlayHeld className="public-home-play" />}
       {Beside && <Beside picture={picture} />}
     </MediaCarousel>
   );

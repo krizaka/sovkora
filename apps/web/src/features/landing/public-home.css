@@ -37,6 +37,11 @@
 .public-home-film > button {
   pointer-events: auto;
 }
+/* The play button of a recording the browser would not start: at the centre of the picture. */
+.public-home-play {
+  inset: 0 0 auto;
+  aspect-ratio: var(--picture-ratio);
+}
 /* The window of a film: as large as the screen allows, the whole film and its bar in view. Krizaka UI stops it at 42rem,
    whatever its shape: these rules go when it no longer does. */
 .kz-dialog:has(> [style*="1920 / 804"]) {
@@ -175,6 +180,19 @@
 .public-home-sentence {
   font-size: clamp(1.25rem, 2.4vw, 2rem);
   line-height: 1.3;
+}
+/* The cursor of a sentence being typed: after its last character, without a place of its own. */
+.public-home-cursor {
+  position: relative;
+}
+.public-home-cursor::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -0.15em;
+  width: 2px;
+  height: 1.1em;
+  background: var(--kz-accent);
 }
 [data-result-media] {
   scroll-margin-top: 5.5rem;

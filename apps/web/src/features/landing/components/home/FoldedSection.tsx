@@ -41,14 +41,14 @@ export function FoldedSection({
   const [isOpen, setOpen] = useFold(id);
   if (isWide) {
     return (
-      <Section id={id} title={title} lead={lead}>
+      <Section id={id} reveal="section" title={title} lead={lead}>
         {children}
       </Section>
     );
   }
   return (
-    <Section aria-labelledby={id} className="public-home-fold">
-      <details open={isOpen} onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <Section aria-labelledby={id} reveal="section" className="public-home-fold">
+      <details data-rise open={isOpen} onToggle={(event) => setOpen(event.currentTarget.open)}>
         <summary>
           <h2 id={id} className="kz-heading-title">
             {title}

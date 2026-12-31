@@ -30,9 +30,11 @@ function FilmCard({ id, name, film }: Readonly<{ id: ShownPicture["id"]; name: s
         labels={playerLabels(player)}
         closeLabel={words.close}
       />
-      <p className="m-0 mt-3 flex items-baseline justify-between gap-4 text-body-lg text-fg">
+      <p className="m-0 mt-3 flex items-baseline justify-between gap-2 text-body-lg text-fg">
         {name}
-        <span className="text-body-sm text-fg-secondary">{fill(films.length, { seconds: film.seconds })}</span>
+        <span className="shrink-0 whitespace-nowrap text-body-sm text-fg-secondary">
+          {fill(films.length, { seconds: film.seconds })}
+        </span>
       </p>
     </li>
   );
@@ -47,7 +49,7 @@ export function OurFilms({ pictures = sectionPictures("home", "film") }: Readonl
     return null;
   }
   return (
-    <Section id="films" title={films.title} lead={films.credit}>
+    <Section id="films" reveal="section" title={films.title} lead={films.credit}>
       <ul className="public-home-row">
         {pictures.map(
           ({ id, film }) =>
@@ -68,7 +70,7 @@ export function Techniques({
     return null;
   }
   return (
-    <Section id="techniques" title={techniques.title} lead={`${credit["our-film"]}.`}>
+    <Section id="techniques" reveal="section" title={techniques.title} lead={`${credit["our-film"]}.`}>
       {/* On a phone the row scrolls and holds nothing to press: the keyboard stops on the row itself. */}
       <ul className="public-home-row" aria-label={techniques.title} tabIndex={isWide ? undefined : 0}>
         {pictures.map(

@@ -20,8 +20,8 @@ function HowItWorks() {
   const { t } = useTranslation();
   const { start, trace } = t.publicHome;
   return (
-    <Section>
-      <div className="public-home-pair grid items-start gap-x-16 gap-y-12 md:grid-cols-2">
+    <Section reveal="section">
+      <div data-rise className="public-home-pair grid items-start gap-x-16 gap-y-12 md:grid-cols-2">
         <SectionHeading className="mb-0!" title={start.title} lead={start.text} />
         <div>
           <SectionHeading className="mb-0!" title={trace.title} lead={trace.text} />
@@ -37,7 +37,7 @@ function Closing() {
   const { t } = useTranslation();
   const { closing, packs } = t.publicHome;
   return (
-    <Section id="contact" title={closing.title}>
+    <Section id="contact" reveal="section" title={closing.title}>
       <p className="m-0 flex flex-wrap items-center gap-3">
         <ContactButton />
         <Button asChild variant="ghost" size="lg">
@@ -53,8 +53,8 @@ function Closing() {
 
 /**
  * Sovkora's public home (krizaka-internal#3339, boards approved on 2026-12-24): one page for the dev app and for the export of
- * www.sovkora.com. Our films come first, the text last; a result or a section without its real media is not drawn. Nothing waits for
- * a scroll to appear.
+ * www.sovkora.com. Our films come first, the text last; a result or a section without its real media is not drawn. Below the first
+ * screen each section arrives once, when it is reached (UI-013): only the script hides one, never the HTML.
  */
 export function PublicHome() {
   const { t } = useTranslation();
