@@ -28,7 +28,9 @@ const listen = (notify: () => void) => {
     isRefused = refused;
     listeners.forEach((tell) => tell());
   });
-  return () => void listeners.delete(notify);
+  return () => {
+    listeners.delete(notify);
+  };
 };
 const readRefused = () => isRefused;
 const notOnServer = () => false;

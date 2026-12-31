@@ -30,7 +30,7 @@ function FilmCard({ id, name, film }: Readonly<{ id: ShownPicture["id"]; name: s
         labels={playerLabels(player)}
         closeLabel={words.close}
       />
-      <p className="m-0 mt-3 flex items-baseline justify-between gap-4 text-body-lg text-fg">
+      <p className="m-0 mt-3 flex items-baseline justify-between gap-2 text-body-lg text-fg">
         {name}
         <span className="shrink-0 whitespace-nowrap text-body-sm text-fg-secondary">
           {fill(films.length, { seconds: film.seconds })}
