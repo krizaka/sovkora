@@ -33,7 +33,7 @@ afterEach(() => {
 });
 
 describe("the text sections of the home (krizaka-internal#8655)", () => {
-  it.each<Locale>(["en", "fr"])(
+  it.each(["en", "fr"] as const)(
     "folds the three text sections on a phone, their text still in the page (%s)",
     (locale) => {
       const page = home(locale);
