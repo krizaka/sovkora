@@ -15,16 +15,32 @@
 }
 /* The pictures: tall enough to be seen on a phone, wide enough to stay whole in a desktop's first screen. */
 .public-home-carousel {
-  --picture-ratio: 1 / 1;
+  --picture-ratio: 4 / 5;
+}
+/* The page is sent with the stills of a phone: a larger screen waits a moment for its own rather than show them cropped. */
+@media (min-width: 40rem) and (scripting: enabled) {
+  .public-home-carousel img[src*="-phone-poster."] {
+    visibility: hidden;
+  }
+}
+/* The button of the film: over the foot of the picture, above the line that counts them. */
+.public-home-film {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: var(--picture-ratio);
+  padding: 0 0.75rem 1.5rem;
+  pointer-events: none;
+}
+.public-home-film > button {
+  pointer-events: auto;
 }
 /* A finger's size for its buttons. */
 .public-home-carousel [role="toolbar"] button {
   width: 2.75rem;
   height: 2.75rem;
-}
-/* The square frame of a phone keeps the whole face of Karine, on the left of the shot. */
-.public-home-carousel li:has([src*="loop-karine"], [poster*="loop-karine"]) :is(img, video) {
-  object-position: 20% 50%;
 }
 /* On a phone the pack's screen is cut under its picture: the player's bar would run under the carousel's own. */
 .public-packs-carousel {
@@ -110,6 +126,19 @@
   font-weight: 600;
   letter-spacing: -0.022em;
   line-height: 1.06;
+}
+/* On a phone each sentence of the title keeps to its line, and the pictures are whole in the first screen. */
+@media (max-width: 39.99rem) {
+  .public-home-hero:not(.public-packs-hero) {
+    --kz-hero-top: 1.25rem;
+  }
+  .public-home-hero:not(.public-packs-hero) .kz-hero-title {
+    font-size: clamp(1.25rem, 6.7vw, 2.375rem);
+    line-height: 1.15;
+  }
+  .public-home .kz-heading-title {
+    font-size: 1.5rem;
+  }
 }
 /* The packs page: its title at the top, the three steps in the wider column beside it. */
 .public-packs-hero .kz-hero-title {
