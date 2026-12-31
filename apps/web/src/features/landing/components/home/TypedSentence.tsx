@@ -20,13 +20,13 @@ function look(at: number, count: number, total: number) {
  * from the start, so nothing moves around it, and a screen reader has it whole. Not for reduced motion: the caller writes it plainly.
  */
 export function TypedSentence({ text, onTyped }: Readonly<{ text: string; onTyped: () => void }>) {
-  const characters = [...text];
-  const place = useRef<HTMLSpanElement>(null);
-  const isOnScreen = useOnScreen(place);
-  const [hasStarted, setStarted] = useState(false);
+  const characters = [...text].map((character, place) => ({ character, place }));
+  const sentence = useRef<HTMLSpanElement>(null);
+  const isOnScreen = useOnScreen(sentence);
+  const [hasStarted, setHasStarted] = useState(false);
   const [count, setCount] = useState(0);
   if (isOnScreen && !hasStarted) {
-    setStarted(true);
+    setHasStarted(true);
   }
   useEffect(() => {
     if (!hasStarted) {
@@ -46,12 +46,12 @@ export function TypedSentence({ text, onTyped }: Readonly<{ text: string; onType
     return () => cancelAnimationFrame(frame);
   }, [hasStarted, text, onTyped]);
   return (
-    <span ref={place}>
+    <span ref={sentence}>
       <span className="sr-only">{text}</span>
       <span aria-hidden data-typed={count}>
         {/* Each character has its own place from the start: a word cut in two while it is typed could change lines. */}
-        {characters.map((character, at) => (
-          <span key={`${at}`} className={look(at, count, characters.length)}>
+        {characters.map(({ character, place }) => (
+          <span key={place} className={look(place, count, characters.length)}>
             {character}
           </span>
         ))}
