@@ -25,11 +25,7 @@ export function ResultFigure({ result: { id, output } }: Readonly<{ result: Show
       >
         <ResultPicture picture={output} />
       </div>
-      <figcaption
-        data-reveal="rise"
-        style={AFTER_THE_SENTENCE}
-        className="text-pretty text-body-sm [--kz-delay:900ms] text-fg-secondary"
-      >
+      <figcaption data-reveal="rise" className="text-pretty text-body-sm [--kz-delay:900ms] text-fg-secondary">
         {note}
       </figcaption>
     </figure>
