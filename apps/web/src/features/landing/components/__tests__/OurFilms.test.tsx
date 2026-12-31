@@ -61,6 +61,16 @@ describe("our films and their techniques (krizaka-internal#8655)", () => {
     expect(section.queryByText(/Sovkora/)).toBeNull();
   });
 
+  it("lets a keyboard reach the row of techniques where it scrolls, and only there", () => {
+    mockLocale = "en";
+    const { unmount } = render(<Techniques />);
+    expect(screen.getByRole("list", { name: "The techniques." })).toHaveAttribute("tabindex", "0");
+    unmount();
+    wideScreen();
+    render(<Techniques />);
+    expect(screen.getByRole("list", { name: "The techniques." })).not.toHaveAttribute("tabindex");
+  });
+
   it("draws neither section without a published film (no placeholder)", () => {
     const { container } = render(
       <>

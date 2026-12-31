@@ -63,12 +63,14 @@ export function Techniques({
   pictures = sectionPictures("home", "technique"),
 }: Readonly<{ pictures?: ShownPicture[] }>) {
   const { techniques, credit } = useTranslation().t.publicHome;
+  const isWide = useWide();
   if (pictures.length === 0) {
     return null;
   }
   return (
     <Section id="techniques" title={techniques.title} lead={`${credit["our-film"]}.`}>
-      <ul className="public-home-row">
+      {/* On a phone the row scrolls and holds nothing to press: the keyboard stops on the row itself. */}
+      <ul className="public-home-row" aria-label={techniques.title} tabIndex={isWide ? undefined : 0}>
         {pictures.map(
           (picture) =>
             isNamed(techniques.names, picture.id) && (

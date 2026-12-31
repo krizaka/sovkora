@@ -37,6 +37,14 @@
 .public-home-film > button {
   pointer-events: auto;
 }
+/* The window of a film: as large as the screen allows, the whole film and its bar in view. Krizaka UI stops it at 42rem,
+   whatever its shape: these rules go when it no longer does. */
+.kz-dialog:has(> [style*="1920 / 804"]) {
+  max-width: min(100vw - 4rem, 80rem, 85dvh * 1920 / 804);
+}
+.kz-dialog:has(> [style*="9 / 16"]) {
+  max-width: min(100vw - 2rem, 85dvh * 9 / 16);
+}
 /* A finger's size for its buttons. */
 .public-home-carousel [role="toolbar"] button {
   width: 2.75rem;

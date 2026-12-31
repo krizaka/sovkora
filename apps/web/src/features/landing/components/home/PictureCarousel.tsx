@@ -37,7 +37,7 @@ export function PictureCarousel({
   const [isWide, isLarge] = [useWide(), useLarge()];
   const frame = isWide ? "wide" : "phone";
   const [active, setActive] = useState(0);
-  // The pictures wait while a film is open: its button would leave with its entry, and the film with it.
+  // Behind an open film the pictures wait, as stills: its button would leave with its entry, and the film with it.
   const [isWatching, setWatching] = useState(false);
   if (pictures.length === 0) {
     return null;
@@ -61,6 +61,7 @@ export function PictureCarousel({
         return {
           ...slide,
           src: shown.screens?.[locale][frame] ?? slide.src,
+          video: isWatching ? undefined : slide.video,
           alt: alt[shown.id],
           caption: credits[shown.credit],
           duration: shown.seconds,
