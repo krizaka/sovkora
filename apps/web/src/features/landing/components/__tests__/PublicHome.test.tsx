@@ -7,7 +7,7 @@ import { sectionPictures } from "@/core/clips/pictures";
 import { AuthFlagsProvider } from "@/core/context/AuthFlagsContext";
 import { translations, type Locale } from "@/core/context/translations";
 import { RETIRED_NAME, visibleWords } from "@/core/utils/visible-words.testkit";
-import { CinematicPack } from "@/features/landing/components/home/CinematicPack";
+import { CinemaStudio } from "@/features/landing/components/home/CinemaStudio";
 import { Everywhere } from "@/features/landing/components/home/Everywhere";
 import { PacksPage } from "@/features/landing/components/home/PacksPage";
 import { PackResultPage } from "@/features/landing/components/home/PackResultPage";
@@ -154,9 +154,9 @@ describe("the public home (krizaka-internal#3339)", () => {
   });
 });
 
-describe("the coming cinematic pack (krizaka-internal#8613)", () => {
-  it.each(LOCALES)("shows the pack, its pictures and that it comes soon, with nothing to press (%s)", (locale) => {
-    const { container } = show(<CinematicPack />, locale);
+describe("the coming Cinema Studio (krizaka-internal#8613)", () => {
+  it.each(LOCALES)("shows the Studio, its pictures and that it comes soon, with nothing to press (%s)", (locale) => {
+    const { container } = show(<CinemaStudio />, locale);
     const { alt, cinematic } = translations[locale].publicHome;
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(cinematic.title);
     for (const words of [cinematic.lead, cinematic.export, cinematic.soon]) {
@@ -173,7 +173,7 @@ describe("the coming cinematic pack (krizaka-internal#8613)", () => {
   it("stands on the home, and is not drawn without its pictures", () => {
     expect(show(<PublicHome />).container.querySelector("#cinematic")).toBeInTheDocument();
     cleanup();
-    expect(show(<CinematicPack views={[]} exports={[]} />).container).toBeEmptyDOMElement();
+    expect(show(<CinemaStudio views={[]} exports={[]} />).container).toBeEmptyDOMElement();
   });
 
   it.each(LOCALES)("opens the packs page, said to come soon, then come the recorded results (%s)", (locale) => {

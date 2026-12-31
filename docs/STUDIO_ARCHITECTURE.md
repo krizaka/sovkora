@@ -38,12 +38,18 @@ failure `CatalogPack`'s javadoc warns against.
 
 | Term | Owner | Means | Never means |
 |:---|:---|:---|:---|
-| **Studio** | `orazaka-studio-service` | An installable business workflow product: identity, marketing copy, blueprint versions, inputs, assets | A payment, a plan, a Spring bean |
+| **Pack** | `packs/<key>/` | The toolbox of a trade or a need: its Studios and the lists of choices they offer. It says what it wants, never which model or provider | A Studio, an engine feature |
+| **Studio** | `orazaka-studio-service` | One tool of a pack, opened to make one precise thing, with its settings, its steps and its result. An installable business workflow product: identity, marketing copy, blueprint versions, inputs, assets | A payment, a plan, a Spring bean |
 | **Blueprint** | Studio context | One immutable, semver'd version of a Studio's DAG (steps, prompts, schema) | A running instance |
 | **Installation** | Studio context | One actor's copy of a Studio: pinned blueprint version + their configuration | Ownership of the Studio itself |
 | **Run** | Studio context | One execution of an Installation, fanned out into `orazaka_jobs` | A job |
 | **Package** | `krizaka-billing-service` | The *priced* bundle that grants entitlement to one or more Studios | The workflow |
 | **Capability / feature_key** | Conversation/Job context | An atomic AI operation (`orazaka.core.media.video`) | A workflow |
+
+**Pack or Studio?** The Media pack holds many Studios: image generation, video with sound, the script and the cut
+of a short. Its four art directions (`art-*`) are Studios too, not settings. One screen that would bring the steps of a film together is
+named **the Cinema Studio, in the Media pack**; it is not built, and it is not a « cinema pack ». A new pack is for another trade or
+need. The engine runs every pack and knows none in particular: no pack key in its code.
 
 **Rejected alternatives**: `Playbook` (collides with `docs/BUSINESS_IMPLEMENTATION.md`, "the CinePulse
 Playbook"), `Atelier` (French term in an English codebase), `Solution` (no evocative power in code or

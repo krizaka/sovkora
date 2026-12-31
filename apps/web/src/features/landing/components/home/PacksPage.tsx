@@ -80,7 +80,7 @@ function PackBeside({ picture }: Readonly<{ picture: ShownPicture }>) {
   );
 }
 
-/** The packs of the catalogue (`/catalogue`): the pack that is coming and the results of the others, what a pack is, how it is used, and the Studios of each. */
+/** The packs of the catalogue (`/catalogue`): the Studio that is coming and the results of the others, what a pack is, how it is used, and the Studios of each. */
 export function PacksPage() {
   const { t } = useTranslation();
   const { carousel, page, title } = t.publicHome.packs;

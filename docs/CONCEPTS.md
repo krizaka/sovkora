@@ -28,9 +28,14 @@ The ordered filters in steps 2 and 3 are the **interceptor pipeline**. A fixed c
 
 ## Packs and Studios
 
-- A **Studio** is a workflow: a few steps (model calls, transforms, human approvals) behind one form.
-- A **pack** is a folder that ships Studios. Installing a pack adds data, not code.
+- A **pack** is the toolbox of a trade or a need: its Studios and the lists of choices they offer. It says what it wants, never which model or provider.
+- A **Studio** is one tool of a pack, the one you open to make one precise thing. It has settings, steps and a result.
+- The **engine** runs every pack. It picks the model when you chose none, and it knows no pack in particular.
 - A **run** is one execution of a Studio. Every run has an id, a price and a result you can open again.
+
+Example: **Image generation** is a Studio, in the **Media** pack. A pack is never called a Studio, nor a Studio a pack.
+
+On disk, a pack is a folder. Installing one adds data, not code.
 
 ## Jobs and workers
 

@@ -12,6 +12,9 @@ order: 16
 
 ## 1. Core Terms & Patterns
 
+- **Pack**: The toolbox of a trade or a need: its Studios and the lists of choices they offer. It says what it wants, never which model or provider.
+- **Studio**: One tool of a pack, the one you open to make one precise thing. It has settings, steps and a result.
+- **Engine**: the engine runs every pack. It picks the model when you chose none, and it knows no pack in particular.
 - **Bridge Pattern 2.0**: Core model wrappers ensuring Spring AI types do not leak outside `orazaka-core`.
 - **Ports & Adapters**: Decouples business logic (`core` ports) from framework details (`gateway`, `tools` adapters).
 - **Context-Matrix Pipeline**: 15-stage ordered filter chain enriching prompt context.
