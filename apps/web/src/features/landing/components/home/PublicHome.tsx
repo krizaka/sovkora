@@ -7,7 +7,9 @@ import { useTranslation } from "@/core/context/LocaleContext";
 import { CinematicPack } from "@/features/landing/components/home/CinematicPack";
 import { ContactButton } from "@/features/landing/components/home/ContactButton";
 import { Everywhere } from "@/features/landing/components/home/Everywhere";
+import { FoldedSection } from "@/features/landing/components/home/FoldedSection";
 import { HomeHero } from "@/features/landing/components/home/HomeHero";
+import { OurFilms, Techniques } from "@/features/landing/components/home/OurFilms";
 import { PublicFrame } from "@/features/landing/components/home/PublicFrame";
 import { RuledLines } from "@/features/landing/components/home/RuledLines";
 import { StudioResults } from "@/features/landing/components/home/StudioResults";
@@ -51,7 +53,7 @@ function Closing() {
 
 /**
  * Sovkora's public home (krizaka-internal#3339, boards approved on 2026-12-24): one page for the dev app and for the export of
- * www.sovkora.com. What the Studios made comes first; a result or a section without its real media is not drawn. Nothing waits for
+ * www.sovkora.com. Our films come first, the text last; a result or a section without its real media is not drawn. Nothing waits for
  * a scroll to appear.
  */
 export function PublicHome() {
@@ -60,16 +62,18 @@ export function PublicHome() {
   return (
     <PublicFrame onHome>
       <HomeHero />
-      <StudioResults />
+      <OurFilms />
+      <Techniques />
       <CinematicPack />
-      <Everywhere />
       <HowItWorks />
-      <Section id="at-work" title={atWork.title}>
+      <StudioResults />
+      <Everywhere />
+      <FoldedSection id="at-work" title={atWork.title}>
         <RuledLines lines={atWork.lines} large />
-      </Section>
-      <Section id="limits" title={limits.title}>
+      </FoldedSection>
+      <FoldedSection id="limits" title={limits.title}>
         <RuledLines lines={limits.lines} large />
-      </Section>
+      </FoldedSection>
       <Closing />
     </PublicFrame>
   );

@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import { cn } from "@krizaka/ui/cn";
-import { Section } from "@krizaka/ui/page";
 import { DeviceFrame } from "@krizaka/ui/step-showcase";
 import { sectionPictures, type ShownPicture } from "@/core/clips/pictures";
 import { useTranslation } from "@/core/context/LocaleContext";
+import { FoldedSection } from "@/features/landing/components/home/FoldedSection";
 import { RuledLines } from "@/features/landing/components/home/RuledLines";
 
 /** The capture's own size: the screen stops under the result. */
@@ -49,7 +49,7 @@ export function Everywhere({
   const { everywhere, alt } = t.publicHome;
   const [capture] = captures;
   return (
-    <Section id="apps" title={everywhere.title} lead={everywhere.lead}>
+    <FoldedSection id="apps" title={everywhere.title} lead={everywhere.lead}>
       <div
         className={cn(
           "grid gap-x-8 gap-y-12",
@@ -64,6 +64,6 @@ export function Everywhere({
           <Device words={everywhere.mac} />
         </article>
       </div>
-    </Section>
+    </FoldedSection>
   );
 }

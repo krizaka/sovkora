@@ -114,3 +114,29 @@ test.describe("with JavaScript off", () => {
     }
   });
 });
+
+for (const [width, height] of [
+  [1440, 900],
+  [1024, 768],
+  [1366, 650],
+] as const) {
+  test(`an open film is large and whole (${width} x ${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/fr", { waitUntil: "networkidle" });
+    for (const [name, share] of [
+      ["La même scène", width * 0.8],
+      ["Tous dehors", height * 0.4],
+    ] as const) {
+      await page.locator("#films").locator("xpath=ancestor::section[1]").getByRole("button", { name }).click();
+      const film = page.getByRole("dialog").locator("video");
+      await expect(film).toBeVisible();
+      const box = await film.boundingBox();
+      expect(box?.width, name).toBeGreaterThan(share);
+      expect(box?.y, name).toBeGreaterThanOrEqual(0);
+      const frame = await page.getByRole("dialog").evaluate((d) => [d.scrollHeight, d.clientHeight]);
+      expect(frame[0], `${name}: nothing of it is cut`).toBeLessThanOrEqual(frame[1]);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
+  });
+}

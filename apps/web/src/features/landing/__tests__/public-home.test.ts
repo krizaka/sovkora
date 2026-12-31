@@ -41,11 +41,11 @@ function labels(id: PublicPackId, locale: string): string[] {
 }
 
 describe("the showcase of the public home (krizaka-internal#3339)", () => {
-  it.each(LOCALES)("each result carries its Studio, what was given and what came back (%s)", (locale) => {
-    const { results, studios } = translations[locale].publicHome;
+  it.each(LOCALES)("each result carries its name, what was given and what came back (%s)", (locale) => {
+    const { results } = translations[locale].publicHome;
     for (const { id } of RESULTS) {
-      const { given, got, kind } = results.items[id];
-      expect([studios[id], given, got, kind].every((text) => text.trim().length > 0)).toBe(true);
+      const { name, given, note, kind } = results.items[id];
+      expect([name, given, note, kind].every((text) => text.trim().length > 0)).toBe(true);
     }
   });
 
@@ -64,8 +64,8 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
   it("leaves out a result whose picture is missing", () => {
     const every = PICTURES.map(({ id, credit }) => ({ id, credit, src: `${id}.webp` }));
     const ids = (pictures: typeof every) => shownResults(pictures).map((r) => r.id);
-    expect(ids(every)).toEqual(["image", "video"]);
-    expect(ids(every.filter((p) => p.id !== "alps"))).toEqual(["video"]);
+    expect(ids(every)).toEqual(["terrace", "port", "snow"]);
+    expect(ids(every.filter((p) => p.id !== "old-port"))).toEqual(["terrace", "snow"]);
     expect(ids([])).toEqual([]);
   });
 
@@ -98,7 +98,7 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
     const [entry] = PICTURES.filter(({ id }) => id === "old-port");
     const film = { location: "sites/sovkora/films/nowhere", seconds: 40 };
     for (const missing of [{ large: true }, { phone: true }, { film }]) {
-      expect(sectionPictures("home", "hero", [{ ...entry, ...missing }])).toEqual([]);
+      expect(sectionPictures("home", "hero", [{ ...entry, still: undefined, ...missing }])).toEqual([]);
     }
   });
 
@@ -124,13 +124,28 @@ describe("the showcase of the public home (krizaka-internal#3339)", () => {
   });
 
   it("has every result of the showcase today, each published", () => {
-    expect(shownResults().map((r) => r.id)).toEqual(["image", "video"]);
+    expect(shownResults().map((r) => r.id)).toEqual(["terrace", "port", "snow"]);
+    expect(shownResults().filter(({ output }) => output.credit !== "made-in-sovkora")).toEqual([]);
   });
 
-  it("shows no refused picture: the image result is the Alps at dawn", () => {
-    const { output } = shownResults().find((r) => r.id === "image") ?? {};
-    expect(output?.src).toContain("compare/alps-dawn--");
-    expect(translations.en.publicHome.results.items.image.given).toContain("The Alps at dawn");
+  it("quotes the sentence that was typed, and says in French that it is translated", () => {
+    for (const { id, sentence } of RESULTS) {
+      const { given } = translations.en.publicHome.results.items[id];
+      expect(given).toMatch(/^“.+…”$/);
+      expect(sentence.startsWith(given.slice(1, -2))).toBe(true);
+      expect(translations.fr.publicHome.results.items[id].note).toContain(
+        "Phrase d’origine en anglais, traduite et abrégée.",
+      );
+    }
+  });
+
+  it("shows the old port as one film: the recording of its run, over the image it starts from", () => {
+    const { output } = shownResults().find((r) => r.id === "port") ?? {};
+    expect(output?.src).toContain("/showcase/old-port.");
+    expect(Object.keys(output?.sources ?? {})).toEqual(["webm"]);
+  });
+
+  it("shows no refused picture", () => {
     // What the founder refused on 2026-12-26; the phone's capture had the lamp as its result.
     const refused = /lamp|studio-result|mini-|duck|riad|still-table|arcade|ruelle|nova-ardent/;
     expect(PICTURES.filter(({ id, location }) => refused.test(`${id} ${location}`))).toEqual([]);

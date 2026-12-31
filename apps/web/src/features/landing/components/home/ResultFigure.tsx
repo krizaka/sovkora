@@ -2,40 +2,26 @@
 
 import { useTranslation } from "@/core/context/LocaleContext";
 import { ResultPicture } from "@/features/landing/components/home/ResultPicture";
-import { SoundFilm } from "@/features/landing/components/home/SoundFilm";
 import type { ShownResult } from "@/features/landing/utils/home-results";
 
-const LABEL = "min-w-14 pt-0.5 text-body-sm text-fg-secondary";
-
-/** One result of a Studio: what was given, the result, and its name. */
-export function ResultFigure({ result }: Readonly<{ result: ShownResult }>) {
-  const { t } = useTranslation();
-  const { alt, results, studios } = t.publicHome;
-  const words = results.items[result.id];
+/** One result of a Studio: the sentence given, large, then what came back. */
+export function ResultFigure({ result: { id, output } }: Readonly<{ result: ShownResult }>) {
+  const { given, note } = useTranslation().t.publicHome.results.items[id];
   return (
-    <figure className="m-0 flex flex-col gap-4" data-testid={`result-${result.id}`}>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 lg:min-h-22">
-        <span className={LABEL}>{results.given}</span>
-        <div className="flex flex-col gap-1">
-          <blockquote
-            lang={result.typedIn}
-            className="public-home-given m-0 text-pretty font-display font-semibold text-fg-title"
-          >
-            {words.given}
-          </blockquote>
-          <p className="m-0 text-body-sm text-fg-secondary">{words.note}</p>
-        </div>
+    <figure
+      className="m-0 grid gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-2"
+      data-testid={`result-${id}`}
+    >
+      <blockquote className="public-home-sentence m-0 text-pretty font-display font-semibold text-fg-title lg:self-end">
+        {given}
+      </blockquote>
+      <div
+        className="relative aspect-[10/9] overflow-hidden rounded-xl bg-media sm:aspect-[5/4] lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        data-result-media
+      >
+        <ResultPicture picture={output} />
       </div>
-      {result.sound ? (
-        <SoundFilm film={result.output} title={`${studios[result.id]} · ${alt[result.output.id]}`} />
-      ) : (
-        <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-surface-2">
-          <ResultPicture picture={result.output} />
-        </div>
-      )}
-      <figcaption className="flex items-baseline gap-4 text-body-sm text-fg-secondary">
-        <span className={LABEL}>{results.got}</span> <span>{words.got}</span>
-      </figcaption>
+      <figcaption className="text-pretty text-body-sm text-fg-secondary">{note}</figcaption>
     </figure>
   );
 }

@@ -79,6 +79,21 @@ describe("the whole film (krizaka-internal#8647)", () => {
     },
   );
 
+  it("holds the pictures still behind an open film, and plays them again when it closes", async () => {
+    mockLocale = "fr";
+    openAt(1440);
+    render(<PictureCarousel pictures={pictures} />);
+    const { carousel, film } = translations.fr.publicHome;
+    const loops = () => screen.getByTestId("hero-results").querySelectorAll("video").length;
+    fireEvent.click(screen.getByRole("button", { name: carousel.next }));
+    expect(loops()).toBeGreaterThan(0);
+    fireEvent.click(opener() as HTMLElement);
+    const dialog = await screen.findByRole("dialog");
+    expect(loops()).toBe(0);
+    fireEvent.click(within(dialog).getByRole("button", { name: film.close }));
+    expect(loops()).toBeGreaterThan(0);
+  });
+
   it("offers the film on its own entry only", () => {
     mockLocale = "fr";
     openAt(390);

@@ -15,7 +15,6 @@ export const PICTURE_IDS = [
   "tous-dehors",
   "flamant",
   "cable-car",
-  "alps",
   "cinematic-view",
   "cinematic-export",
 ] as const;
@@ -40,15 +39,20 @@ const picture = z.object({
   location: z.string().min(1),
   /** A recording: `location` is the name its .mp4, .webm and -poster.webp share. */
   loop: z.boolean().optional(),
+  /** A recording published as a .webm alone: the image it starts from, shown before it plays and where it cannot. */
+  still: z.string().min(1).optional(),
   /** A recording also published in 1920 pixels: `<location>-1920` is the name of its three files, for a large screen. */
   large: z.boolean().optional(),
   /** A recording also published upright, in 720 x 900: `<location>-phone` is the name of its three files, for a phone. */
   phone: z.boolean().optional(),
   /**
    * The whole film the recording is taken from, with its sound: `<location>-<language>-9x16-720` for a phone and
-   * `<location>-<language>-horizontal-1280` for a desktop, each an .mp4 and its -poster.webp.
+   * `<location>-<language>-horizontal-1280` for a desktop, each an .mp4 and its -poster.webp. `single`: one upright file, without a
+   * language in its name, for every screen.
    */
-  film: z.object({ location: z.string().min(1), seconds: z.number().positive() }).optional(),
+  film: z
+    .object({ location: z.string().min(1), seconds: z.number().positive(), single: z.boolean().optional() })
+    .optional(),
   /** How long the recording lasts, in seconds: its time on screen when the pictures turn by themselves. */
   seconds: z.number().positive().optional(),
   /** A capture taken in both themes: `location` is the name its -light.jpg and -dark.jpg share. */
@@ -74,17 +78,22 @@ export interface ScreenTake {
   phone: string;
 }
 
-/** A recording: its still and its two files. */
+/** A recording: its still and its files. */
 export interface Recording {
   src: string;
-  sources: { webm: string; mp4: string };
+  sources: { webm: string; mp4?: string };
 }
 
 /** A whole film, in each language and in the shape of each screen. */
 export interface ShownFilm {
   seconds: number;
+  /** Upright on every screen: it has no lying file. */
+  single: boolean;
   takes: Record<Locale, Record<keyof ScreenTake, { src: string; poster: string }>>;
 }
+
+/** The film a picture offers where it turns with others: one made for every screen. A `single` one is offered in the row of films only. */
+export const filmInTurn = ({ film }: ShownPicture): ShownFilm | undefined => (film?.single ? undefined : film);
 
 /** A picture as a page draws it: its still, its recording when it moves (and the large and upright ones), its film, its dark version when it follows the theme. */
 export interface ShownPicture {
@@ -110,8 +119,8 @@ const phoneOf = ({ location }: PictureEntry) => `${location}-phone`;
 
 type FilmEntry = NonNullable<PictureEntry["film"]>;
 const FILM_SHAPE = { wide: "horizontal-1280", phone: "9x16-720" } as const;
-const filmTake = ({ location }: FilmEntry, locale: Locale, screen: keyof ScreenTake) => {
-  const name = `${location}-${locale}-${FILM_SHAPE[screen]}`;
+const filmTake = ({ location, single }: FilmEntry, locale: Locale, screen: keyof ScreenTake) => {
+  const name = single ? `${location}-${FILM_SHAPE.phone}` : `${location}-${locale}-${FILM_SHAPE[screen]}`;
   return { src: `${name}.mp4`, poster: `${name}-poster.webp` };
 };
 const filmFiles = (film: FilmEntry) =>
@@ -124,7 +133,7 @@ function filmOf(film: FilmEntry): ShownFilm {
     return { src: mediaUrl(src), poster: mediaUrl(poster) };
   };
   const takes = (locale: Locale) => ({ wide: take(locale, "wide"), phone: take(locale, "phone") });
-  return { seconds: film.seconds, takes: { fr: takes("fr"), en: takes("en") } };
+  return { seconds: film.seconds, single: Boolean(film.single), takes: { fr: takes("fr"), en: takes("en") } };
 }
 
 const takeOf = (location: string, locale: Locale): ScreenTake => ({
@@ -145,6 +154,9 @@ function filesOf(entry: PictureEntry): string[] {
   if (screens) {
     return Object.values(takeOf(location, "fr"));
   }
+  if (entry.still) {
+    return [entry.still, `${location}.webm`];
+  }
   if (loop) {
     const names = [location, ...(large ? [largeOf(entry)] : []), ...(phone ? [phoneOf(entry)] : [])];
     return [...names.flatMap(loopFiles), ...(film ? filmFiles(film) : [])];
@@ -157,6 +169,9 @@ function shown(entry: PictureEntry): ShownPicture {
   const said = { id, credit, ...(seconds ? { seconds } : {}) };
   if (entry.screens) {
     return { ...said, src: mediaUrl(takeOf(location, "fr").wide), screens: screensOf(location) };
+  }
+  if (entry.still) {
+    return { ...said, src: mediaUrl(entry.still), sources: { webm: mediaUrl(`${location}.webm`) } };
   }
   if (entry.loop) {
     return {

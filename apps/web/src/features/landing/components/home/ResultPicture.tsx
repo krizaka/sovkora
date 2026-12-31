@@ -9,7 +9,7 @@ import { useTranslation } from "@/core/context/LocaleContext";
 /** The part of each picture that stays in view when its frame crops it. */
 const FOCUS: Partial<Record<PictureId, string>> = {
   "cable-car": "object-[46%_50%]",
-  alps: "object-[50%_35%]",
+  "old-port": "object-[30%_50%]",
 };
 
 /**

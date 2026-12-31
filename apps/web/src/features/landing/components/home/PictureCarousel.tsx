@@ -1,26 +1,12 @@
 "use client";
 
-import { type ComponentType, useState, useSyncExternalStore } from "react";
+import { type ComponentType, useState } from "react";
 import { cn } from "@krizaka/ui/cn";
 import { MediaCarousel } from "@krizaka/ui/media-carousel";
-import { sectionPictures, type ShownPicture } from "@/core/clips/pictures";
+import { filmInTurn, sectionPictures, type ShownPicture } from "@/core/clips/pictures";
 import { useTranslation } from "@/core/context/LocaleContext";
 import { FilmButton } from "@/features/landing/components/home/FilmButton";
-
-/** From this width a picture is drawn for a desktop: `40rem`, where the carousel's own frame widens. */
-const WIDE = "(min-width: 40rem)";
-/** From this width a recording is played in 1920 pixels: the one in 1280 looks soft there. */
-const LARGE = "(min-width: 1024px)";
-const subscribeTo = (media: string) => (notify: () => void) => {
-  const query = globalThis.matchMedia(media);
-  query.addEventListener("change", notify);
-  return () => query.removeEventListener("change", notify);
-};
-const [subscribeWide, subscribeLarge] = [subscribeTo(WIDE), subscribeTo(LARGE)];
-/** Neither wide nor large until the browser says so: a phone never asks for the file of a larger screen. */
-const onServer = () => false;
-const useWide = () => useSyncExternalStore(subscribeWide, () => globalThis.matchMedia(WIDE).matches, onServer);
-const useLarge = () => useSyncExternalStore(subscribeLarge, () => globalThis.matchMedia(LARGE).matches, onServer);
+import { useLarge, useWide } from "@/features/landing/utils/screen";
 
 /** What a slide draws at this width. A size has its own id: the clip starts again when the window crosses the limit. */
 function sized({ id, src, sources, large, phone }: ShownPicture, isWide: boolean, isLarge: boolean) {
@@ -51,12 +37,13 @@ export function PictureCarousel({
   const [isWide, isLarge] = [useWide(), useLarge()];
   const frame = isWide ? "wide" : "phone";
   const [active, setActive] = useState(0);
-  // The pictures wait while a film is open: its button would leave with its entry, and the film with it.
+  // Behind an open film the pictures wait, as stills: its button would leave with its entry, and the film with it.
   const [isWatching, setWatching] = useState(false);
   if (pictures.length === 0) {
     return null;
   }
   const picture = pictures[active] ?? pictures[0];
+  const film = filmInTurn(picture);
   const seconds = dwell?.(picture);
   const pace = seconds ? { minDwell: seconds, maxDwell: seconds } : true;
   return (
@@ -74,15 +61,14 @@ export function PictureCarousel({
         return {
           ...slide,
           src: shown.screens?.[locale][frame] ?? slide.src,
+          video: isWatching ? undefined : slide.video,
           alt: alt[shown.id],
           caption: credits[shown.credit],
           duration: shown.seconds,
         };
       })}
     >
-      {picture.film && (
-        <FilmButton film={picture.film} screen={frame} title={alt[picture.id]} onOpenChange={setWatching} />
-      )}
+      {film && <FilmButton film={film} screen={frame} title={alt[picture.id]} onOpenChange={setWatching} />}
       {Beside && <Beside picture={picture} />}
     </MediaCarousel>
   );
