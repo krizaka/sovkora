@@ -6,7 +6,12 @@ Reference packs for the Sovkora Studio marketplace (document validation, media, 
 
 ## What it provides
 
-Reference **packs** for the Sovkora Studio marketplace. A pack is a directory with a `pack.yaml`
+A pack is the **toolbox** of a trade or a need, and a **Studio** is one tool in it: the one a person opens to make one precise
+thing, with its settings, its steps and its result. A pack says what it wants, never which model or provider; the engine runs
+every pack and knows none in particular. So never name a pack « Studio », and add a new pack only for another trade or need: one
+more tool for the same people is a Studio in the pack they have.
+
+Reference **packs** for the Sovkora Studio marketplace. On disk, a pack is a directory with a `pack.yaml`
 manifest validated against [`pack.schema.json`](pack.schema.json): i18n, studios (semver'd blueprint
 DAGs) and, optionally, its own worker.
 

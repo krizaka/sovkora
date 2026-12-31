@@ -86,6 +86,17 @@ test("Quickstart, Concepts and the Studio guide exist and name the next step", (
   for (const f of ["docs/101.md", "docs/CONCEPTS.md", "docs/STUDIO_GUIDE.md"]) assert.ok(/\n## Next/.test(read(f)), `${f} ends on a « Next » section`);
 });
 
+// One meaning for two words (krizaka-internal#8712): a pack is a toolbox, a Studio is one tool in it, and no « cinema pack » exists.
+test("a pack is a toolbox and a Studio is one of its tools, in every page that defines them", () => {
+  const defining = ["docs/CONCEPTS.md", "docs/public/CONCEPTS.md", "docs/GLOSSARY.md", "docs/STUDIO_ARCHITECTURE.md", "packs/README.md"];
+  for (const f of defining) {
+    const md = read(f).replace(/\*\*/g, "").replace(/\s+/g, " ");
+    assert.ok(/\btoolbox of a trade or a need\b/i.test(md), `${f} says a pack is the toolbox of a trade or a need`);
+    assert.ok(/\bone tool (of a pack|in it)\b/i.test(md), `${f} says a Studio is one tool of a pack`);
+    assert.ok(/never which model or provider/.test(md), `${f} says a pack imposes neither model nor provider`);
+  }
+});
+
 // The Mac build is an unsigned test build, not distributed (founder, 2026-10-29): no published doc claims it is signed,
 // notarized or downloadable until it really is (a release signed with the Apple certificate flips this guard).
 test("no published doc claims the Mac build is signed, notarized or ready to download", () => {

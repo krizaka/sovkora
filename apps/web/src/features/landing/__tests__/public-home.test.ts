@@ -24,20 +24,15 @@ const FOLDER: Record<PublicPackId, string> = {
   contributor: "code-contributor",
 };
 
-/** A name as both sides write it: lower case, a plain apostrophe. */
-const plain = (name: string) => name.toLowerCase().replaceAll("\u2019", "'");
+/** A name as both sides write it: lower case, a plain apostrophe, a space for a hyphen. */
+const plain = (name: string) => name.toLowerCase().replaceAll("\u2019", "'").replaceAll("-", " ");
 
 /** Every `label:` of a pack's words, the pack's own first. */
 function labels(id: PublicPackId, locale: string): string[] {
   return readFileSync(join(PACKS, FOLDER[id], "i18n", `${locale}.yaml`), "utf8")
     .split("\n")
     .flatMap((line) => line.split(/^\s+label:\s*/).slice(1))
-    .map((label) =>
-      label
-        .trim()
-        .replaceAll(/^["']|["']$/g, "")
-        .toLowerCase(),
-    );
+    .map((label) => plain(label.trim().replaceAll(/^["']|["']$/g, "")));
 }
 
 describe("the showcase of the public home (krizaka-internal#3339)", () => {

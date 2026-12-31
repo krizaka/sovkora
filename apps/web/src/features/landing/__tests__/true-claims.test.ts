@@ -48,7 +48,28 @@ describe("the public home says only what is true today (krizaka-internal#7446)",
     expect(atWork.lines.filter((line) => /our film|notre film/i.test(line))).toEqual([]);
   });
 
-  it.each(LOCALES)("says the cinematic pack and its export only as what is coming (%s)", (locale) => {
+  it.each(LOCALES)("names the Cinema Studio in the Media pack, never a cinema pack (%s)", (locale) => {
+    const { publicHome } = translations[locale];
+    expect(publicHome.cinematic.title).toBe(
+      { fr: "Le Studio Cinéma, dans le pack Média.", en: "The Cinema Studio, in the Media pack." }[locale],
+    );
+    expect(publicHome.packs.items.media.name).toBe({ fr: "Média", en: "Media" }[locale]);
+    expect(JSON.stringify(publicHome)).not.toMatch(/pack cin[ée]ma|cinema(tic)? pack/i);
+  });
+
+  it.each(LOCALES)("calls no pack a Studio, and says what each word means (%s)", (locale) => {
+    const { packs } = translations[locale].publicHome;
+    const names = Object.values(packs.items).map(({ name }) => name);
+    expect(names.filter((name) => /studio/i.test(name))).toEqual([]);
+    const means = {
+      fr: /^Un pack est la boîte à outils d’un métier ou d’un besoin\. Chaque outil est un Studio/,
+      en: /^A pack is the toolbox of a trade or a need\. Each tool is a Studio/,
+    }[locale];
+    expect(packs.short).toMatch(means);
+    expect(packs.page.lead).toMatch(means);
+  });
+
+  it.each(LOCALES)("says the Cinema Studio and its export only as what is coming (%s)", (locale) => {
     const { publicHome } = translations[locale];
     const { cinematic, credit } = publicHome;
     const soon = { fr: /Il arrive bientôt dans Sovkora\./, en: /Coming soon to Sovkora\./ }[locale];

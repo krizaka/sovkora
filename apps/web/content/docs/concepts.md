@@ -20,9 +20,12 @@ You ask for something. Sovkora does five things, in this order:
 
 ## Packs and Studios
 
-- A **Studio** is a workflow: a few steps (model calls, transforms, human approvals) behind one form.
-- A **pack** is an installable offer that ships Studios. Installing a pack adds Studios, not software.
+- A **pack** is the toolbox of a trade or a need: its Studios and the lists of choices they offer. It says what it wants, never which model or provider.
+- A **Studio** is one tool of a pack, the one you open to make one precise thing. It has settings, steps and a result.
+- The **platform** runs every pack. It picks the model when you chose none, and it knows no pack in particular.
 - A **run** is one execution of a Studio. Every run has an id, a price and a result you can open again.
+
+Example: **Image generation** is a Studio, in the **Media** pack.
 
 ## Jobs
 

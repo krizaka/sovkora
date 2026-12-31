@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button } from "@krizaka/ui/button";
 import { Section, SectionHeading } from "@krizaka/ui/page";
 import { useTranslation } from "@/core/context/LocaleContext";
-import { CinematicPack } from "@/features/landing/components/home/CinematicPack";
+import { CinemaStudio } from "@/features/landing/components/home/CinemaStudio";
 import { ContactButton } from "@/features/landing/components/home/ContactButton";
 import { Everywhere } from "@/features/landing/components/home/Everywhere";
 import { FoldedSection } from "@/features/landing/components/home/FoldedSection";
@@ -64,7 +64,7 @@ export function PublicHome() {
       <HomeHero />
       <OurFilms />
       <Techniques />
-      <CinematicPack />
+      <CinemaStudio />
       <HowItWorks />
       <StudioResults />
       <Everywhere />

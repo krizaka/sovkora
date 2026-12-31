@@ -5,6 +5,9 @@ references → keyframes → shots → cut → voice-over → sound**. Every ste
 the content policy, listed in your run history — and the estimate is shown before anything runs
 (ADR-080).
 
+These Studios are in the **Media pack**: there is no « cinema pack ». One screen for all the steps, the
+**Cinema Studio** of that pack, is not built; today `sovkora cinema` chains the Studios below.
+
 ## Make one
 
 ```bash

@@ -25,10 +25,10 @@ function MockUpScreen({ picture, className }: Readonly<{ picture: ShownPicture; 
 }
 
 /**
- * The cinematic pack, before it exists (krizaka-internal#8613): its sentence, that it comes soon, its mock-up and its export.
+ * The Cinema Studio of the Media pack, before it exists (krizaka-internal#8613): its sentence, that it comes soon, its mock-up and its export.
  * Nothing to press and no date. Without its published pictures there is no section.
  */
-export function CinematicPack({
+export function CinemaStudio({
   views = sectionPictures("home", "cinematic"),
   exports = sectionPictures("home", "cinematic-export"),
 }: Readonly<{ views?: readonly ShownPicture[]; exports?: readonly ShownPicture[] }>) {

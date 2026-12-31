@@ -10,7 +10,7 @@ import { type Localised, localise, w } from "./words";
 const NOT_DISTRIBUTED = { en: "Test build, not distributed yet.", fr: "Version d’essai, pas encore distribuée." };
 
 /**
- * What is coming, and whose film its screens show: said together wherever the mock-up of the pack is drawn (krizaka-internal#8613).
+ * What is coming, and whose film its screens show: said together wherever the mock-up of the Cinema Studio is drawn (krizaka-internal#8613).
  * The film was not made in Sovkora: without the second sentence the mock-up would say it was.
  */
 const COMING = {
@@ -75,12 +75,12 @@ const WORDS = {
       "Trois plans côte à côte : un hibou surveille une femme qui tamponne une page, un canard dessiné sort d’un téléphone en vrai canard, un faucon pose près d’une femme à lunettes de soleil",
     ),
     "cinematic-view": w(
-      "The editing screen of the pack: a woman with pink hair in an alley at night, the list of shots, the light and the timeline",
-      "L’écran de montage du pack : une femme aux cheveux roses dans une ruelle la nuit, la liste des plans, la lumière et la ligne de temps",
+      "The editing screen of the Cinema Studio: a woman with pink hair in an alley at night, the list of shots, the light and the timeline",
+      "L’écran de montage du Studio Cinéma : une femme aux cheveux roses dans une ruelle la nuit, la liste des plans, la lumière et la ligne de temps",
     ),
     "cinematic-export": w(
-      "The export window of the pack: the format, the definition and the frame, with Final Cut Pro picked",
-      "La fenêtre d’export du pack : le format, la définition et le cadre, avec Final Cut Pro choisi",
+      "The export window of the Cinema Studio: the format, the definition and the frame, with Final Cut Pro picked",
+      "La fenêtre d’export du Studio Cinéma : le format, la définition et le cadre, avec Final Cut Pro choisi",
     ),
   },
   loop: {
@@ -172,9 +172,9 @@ const WORDS = {
       },
     },
   },
-  /** The pack that is coming, a mock-up: nothing here may say that it, or its export, can be used today. */
+  /** The Studio that is coming, in the Media pack, a mock-up: nothing here may say that it, or its export, can be used today. */
   cinematic: {
-    title: w("The cinematic pack.", "Le pack cinématique."),
+    title: w("The Cinema Studio, in the Media pack.", "Le Studio Cinéma, dans le pack Média."),
     lead: w(
       "Pick the light, the shot, the cut, and direct a scene shot by shot.",
       "Choisir la lumière, le type de plan, le raccord, et diriger une scène plan par plan.",
@@ -187,10 +187,10 @@ const WORDS = {
   },
   packs: {
     title: w("Packs", "Les packs"),
-    carousel: w("The coming pack and the results of the packs", "Le pack à venir et les résultats des packs"),
+    carousel: w("The coming Studio and the results of the packs", "Le Studio à venir et les résultats des packs"),
     short: w(
-      "A pack gathers the Studios of one trade or need, and you add it in one step.",
-      "Un pack réunit les Studios d’un métier ou d’un besoin, et s’ajoute en une fois.",
+      "A pack is the toolbox of a trade or a need. Each tool is a Studio.",
+      "Un pack est la boîte à outils d’un métier ou d’un besoin. Chaque outil est un Studio.",
     ),
     /** The page of a pack's recorded result; its model and its sentence are data (`utils/pack-results.ts`). */
     result: {
@@ -206,8 +206,8 @@ const WORDS = {
     page: {
       title: w("Packs.", "Les packs."),
       lead: w(
-        "A pack gathers the Studios of one trade or need. You add it in one step.",
-        "Un pack réunit les Studios d’un métier ou d’un besoin. Il s’ajoute en une fois.",
+        "A pack is the toolbox of a trade or a need. Each tool is a Studio, which does one precise job.",
+        "Un pack est la boîte à outils d’un métier ou d’un besoin. Chaque outil est un Studio, qui fait un travail précis.",
       ),
       steps: [
         {
@@ -237,7 +237,7 @@ const WORDS = {
     /** The catalogue's packs, by the id the home gives them (`utils/public-packs.ts`), each with one or two of its Studios. */
     items: {
       media: {
-        name: w("Media Studios", "Studios média"),
+        name: w("Media", "Média"),
         studios: [
           {
             name: w("Image generation", "Génération d’image"),
@@ -311,7 +311,7 @@ const WORDS = {
         ],
       },
       realEstate: {
-        name: w("Real-Estate Studio", "Studio Immobilier"),
+        name: w("Real Estate", "Immobilier"),
         studios: [
           {
             name: w("Real-estate reels", "Reels Immobilier"),
