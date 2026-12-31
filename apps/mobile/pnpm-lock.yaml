@@ -24,8 +24,8 @@ importers:
         specifier: ^0.2.3
         version: 0.2.3(react@19.2.3)
       '@krizaka/charts':
-        specifier: ^1.1.0
-        version: 1.1.0(@krizaka/ui@5.15.0(e70d6126765b539b9f1635b10709e06d))(react-dom@19.3.1(react@19.2.3))(react-native-svg@15.15.4(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3))(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
+        specifier: ^1.1.1
+        version: 1.1.1(@krizaka/ui@5.16.0(e70d6126765b539b9f1635b10709e06d))(react-dom@19.3.1(react@19.2.3))(react-native-svg@15.15.4(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3))(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
       '@krizaka/discovery':
         specifier: ^0.1.4
         version: 0.1.4(react@19.2.3)
@@ -45,11 +45,11 @@ importers:
         specifier: ^0.4.0
         version: 0.4.0(@types/react@19.2.18)(csstype@3.2.3)(react@19.2.3)
       '@krizaka/tokens':
-        specifier: ^5.15.0
-        version: 5.15.0
+        specifier: ^5.16.0
+        version: 5.16.0
       '@krizaka/ui':
-        specifier: ^5.15.0
-        version: 5.15.0(e70d6126765b539b9f1635b10709e06d)
+        specifier: ^5.16.0
+        version: 5.16.0(e70d6126765b539b9f1635b10709e06d)
       '@react-navigation/bottom-tabs':
         specifier: ^7.18.16
         version: 7.21.0(f46a5bd4ded372e9cffd2dcd5c86ec22)
@@ -1015,11 +1015,11 @@ packages:
       react:
         optional: true
 
-  '@krizaka/charts@1.1.0':
-    resolution: {integrity: sha512-sj/A0BLmoIrrFtDu0ReJI1+QvyhnAA3Fmgwrl+xuzWi8AL6pgQi54V1wY7FUmQ/5eES8pRaVkHMYvNKISQQYNA==}
+  '@krizaka/charts@1.1.1':
+    resolution: {integrity: sha512-RCo4YVCBNN72FR36UEeA/A96XEiGSepTukh5oyOM7meWHFWR4Lpaa7nn9Mqf6afpwbT9/vra5139S20GPPtdyg==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@krizaka/ui': ^5.10.0
+      '@krizaka/ui': ^5.16.0
       react: '>=19'
       react-dom: '>=19'
       react-native: '>=0.76'
@@ -1137,18 +1137,18 @@ packages:
       pg:
         optional: true
 
-  '@krizaka/tokens@5.15.0':
-    resolution: {integrity: sha512-n66+/7KWLUXVUsHvpWI8+r5Pb/70JB+7Pb6FVHAO8+JYjW8F87Hpoj+CmfClukyLZzlyVkinm4s905e6Pi1R8g==}
+  '@krizaka/tokens@5.16.0':
+    resolution: {integrity: sha512-cAg3QbI7qmBiDnx7QVcksoPrAaaq1AnsVA3ue8wTCtOJxoNLwIjCI+9d4EiA/Xiu5anbFsMxE8XY/NKcmA1sAA==}
     engines: {node: '>=22'}
 
-  '@krizaka/ui@5.15.0':
-    resolution: {integrity: sha512-b+VD98Y5L/3DlCTtQAYNwT6a0hQsbrCY/3Obx0hsQYjw/dosWfrMKl5/9ht0w8Cz2YbNz0ZWdZsdEiY0W78YCg==}
+  '@krizaka/ui@5.16.0':
+    resolution: {integrity: sha512-uQwUR0Z3phUGzU865TQFdU/szuluYHVcP5Vub27MP018HAToVop6xNqZtw1D2W3M7IT/6Oq/NFmJ5o9SMX6OGw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
       '@krizaka/architecture': '>=0.3.0'
       '@krizaka/query': '>=0.4.0'
-      '@krizaka/tailwind': '>=5.15.0'
+      '@krizaka/tailwind': '>=5.16.0'
       '@maplibre/maplibre-react-native': '>=11'
       '@shopify/flash-list': '>=2'
       expo-camera: '>=16'
@@ -6807,10 +6807,10 @@ snapshots:
     optionalDependencies:
       react: 19.2.3
 
-  '@krizaka/charts@1.1.0(@krizaka/ui@5.15.0(e70d6126765b539b9f1635b10709e06d))(react-dom@19.3.1(react@19.2.3))(react-native-svg@15.15.4(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3))(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)':
+  '@krizaka/charts@1.1.1(@krizaka/ui@5.16.0(e70d6126765b539b9f1635b10709e06d))(react-dom@19.3.1(react@19.2.3))(react-native-svg@15.15.4(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3))(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)':
     dependencies:
       '@krizaka/intl': 0.4.1
-      '@krizaka/ui': 5.15.0(e70d6126765b539b9f1635b10709e06d)
+      '@krizaka/ui': 5.16.0(e70d6126765b539b9f1635b10709e06d)
       d3-geo: 3.1.1
       echarts: 6.1.0
       react: 19.2.3
@@ -6898,15 +6898,15 @@ snapshots:
 
   '@krizaka/realtime@0.2.2': {}
 
-  '@krizaka/tokens@5.15.0': {}
+  '@krizaka/tokens@5.16.0': {}
 
-  '@krizaka/ui@5.15.0(e70d6126765b539b9f1635b10709e06d)':
+  '@krizaka/ui@5.16.0(e70d6126765b539b9f1635b10709e06d)':
     dependencies:
       '@krizaka/icons': 0.12.0(react-native-svg@15.15.4(react-native@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3))(react@19.2.3)
       '@krizaka/intl': 0.4.1
       '@krizaka/organize': 0.6.1
       '@krizaka/pacer': 0.2.2(react@19.2.3)
-      '@krizaka/tokens': 5.15.0
+      '@krizaka/tokens': 5.16.0
       '@protomaps/basemaps': 5.7.2
       '@tanstack/highlight': 1.1.0
       '@tanstack/markdown': 1.0.0(react@19.2.3)
