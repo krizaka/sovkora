@@ -37,6 +37,11 @@
 .public-home-film > button {
   pointer-events: auto;
 }
+/* The play button of a recording the browser would not start: at the centre of the picture. */
+.public-home-play {
+  inset: 0 0 auto;
+  aspect-ratio: var(--picture-ratio);
+}
 /* The window of a film: as large as the screen allows, the whole film and its bar in view. Krizaka UI stops it at 42rem,
    whatever its shape: these rules go when it no longer does. */
 .kz-dialog:has(> [style*="1920 / 804"]) {

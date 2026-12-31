@@ -290,8 +290,8 @@ export function checkMediaPaths(dir) {
 export const HOME_SECTIONS = ["studios", "apps", "at-work", "limits", "contact"];
 /** What its HTML must not carry anywhere, its inline payload included: a link to the code, an e-mail address, the retired name. */
 const NOT_ON_THE_HOME = ["github.com", "mailto:", OLD_MEDIA_NAME];
-/** What its markup must not carry: a block that waits for a script to appear. */
-const HIDDEN_BLOCKS = ["data-reveal", "opacity:0"];
+/** What its markup must not carry: a block already hidden, that waits for a script to appear. `data-reveal` alone hides nothing (UI-013). */
+const HIDDEN_BLOCKS = ["data-unseen", "opacity:0"];
 
 /** The problems of the public home of each language: a section missing from its HTML, or something a visitor must not find there. */
 export function checkHome(dir) {

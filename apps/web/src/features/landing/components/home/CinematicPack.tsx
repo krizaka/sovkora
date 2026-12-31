@@ -41,6 +41,7 @@ export function CinematicPack({
   return (
     <Section
       id="cinematic"
+      reveal="section"
       className="public-home-cinematic"
       title={cinematic.title}
       lead={

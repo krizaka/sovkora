@@ -37,7 +37,7 @@ export function StudioResults({ results = shownResults() }: Readonly<{ results?:
     return null;
   }
   return (
-    <Section id="studios" title={words.title} lead={`${credit["made-in-sovkora"]}.`}>
+    <Section id="studios" reveal="section" title={words.title} lead={`${credit["made-in-sovkora"]}.`}>
       {/* @ephemeral: the result looked at in the home's illustration, not a view of the page someone links to */}
       <Tabs.Root defaultValue={results[0].id}>
         <div ref={panels}>

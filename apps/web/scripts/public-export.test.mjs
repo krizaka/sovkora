@@ -262,18 +262,28 @@ describe("checkRoutes", () => {
       assert.deepEqual(checkHome(dir), ["/fr missing section: limits"]);
     });
 
+    it("refuses a home whose HTML hides a block, and accepts one that will arrive", () => {
+      homes('<section data-reveal="section"><h2>Hello</h2></section>');
+      assert.deepEqual(checkHome(dir), []);
+      homes('<section data-reveal="section" data-unseen=""><h2>Hello</h2></section>');
+      assert.deepEqual(
+        checkHome(dir),
+        PUBLIC_LOCALES.map((locale) => `/${locale} not allowed: data-unseen`),
+      );
+    });
+
     it("fails on a block that waits for a script, a link to the code, an e-mail address and the retired name", () => {
       homes("");
       const name = "Ora" + "zaka";
       put(
         "en",
-        `<html>${sections}<div data-reveal="" style="opacity:0"></div><a href="https://github.com/x">x</a><a href="mailto:x">x</a>${name}</html>`,
+        `<html>${sections}<div data-unseen="" style="opacity:0"></div><a href="https://github.com/x">x</a><a href="mailto:x">x</a>${name}</html>`,
       );
       assert.deepEqual(checkHome(dir), [
         "/en not allowed: github.com",
         "/en not allowed: mailto:",
         `/en not allowed: ${name.toLowerCase()}`,
-        "/en not allowed: data-reveal",
+        "/en not allowed: data-unseen",
         "/en not allowed: opacity:0",
       ]);
     });

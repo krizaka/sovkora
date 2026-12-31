@@ -53,12 +53,12 @@ describe("the public home (krizaka-internal#3339)", () => {
     expect(within(screen.getByTestId("hero-results")).getAllByRole("img")).toHaveLength(1);
   });
 
-  it("draws every section at once, none waiting for a scroll", () => {
+  it("draws every section at once, none hidden before the script runs", () => {
     const { container } = show(<PublicHome />);
     for (const id of ["studios", "apps", "at-work", "limits", "contact"]) {
       expect(container.querySelector(`#${id}`)).toBeInTheDocument();
     }
-    expect(container.querySelector("[data-reveal]")).toBeNull();
+    expect(container.querySelector("[data-unseen]")).toBeNull();
   });
 
   it("shows the result picked in the list, with the sentence given", () => {
