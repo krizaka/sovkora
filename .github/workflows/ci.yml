@@ -27,23 +27,23 @@ concurrency:
 jobs:
   # ── what changed ────────────────────────────────────────────────────────────────────────────────────────────────
   java-changes:
-    uses: krizaka/.github/.github/workflows/changes.yml@d917d05a492b99e8125098316cd5ee00021960a1 # main
+    uses: krizaka/.github/.github/workflows/changes.yml@d2c26eb377c259ec6157b978319cffd0d65dbc5d # main
     with:
       full-on-default-push: true # main is always analysed in full: Sonar reads the classes and coverage of every part (krizaka-internal#4650)
       # packs/ too: the studio's bundle tests read the shipped packs.
       relevant: '^(pom\.xml|\.mvn/|mvnw(\.cmd)?$|build/|contracts/|engine/|services/|e2e/|packs/|infra/(initdb|migrations|users|brokers-infra|docker-compose)|modules\.json$|scripts/(ci-plan|check-skipped-tests|check-krizaka-versions)\.mjs$|scripts/lib/(skipped-tests|krizaka-versions)\.mjs$|scripts/skipped-tests-allowlist\.json$|\.github/workflows/ci\.yml$)'
   web-changes:
-    uses: krizaka/.github/.github/workflows/changes.yml@d917d05a492b99e8125098316cd5ee00021960a1 # main
+    uses: krizaka/.github/.github/workflows/changes.yml@d2c26eb377c259ec6157b978319cffd0d65dbc5d # main
     with:
       full-on-default-push: true # main is always analysed in full: Sonar reads the classes and coverage of every part (krizaka-internal#4650)
       relevant: '^(apps/web/|packs/|docs/|pnpm-workspace\.yaml$|\.github/workflows/ci\.yml$)'
   mobile-changes:
-    uses: krizaka/.github/.github/workflows/changes.yml@d917d05a492b99e8125098316cd5ee00021960a1 # main
+    uses: krizaka/.github/.github/workflows/changes.yml@d2c26eb377c259ec6157b978319cffd0d65dbc5d # main
     with:
       full-on-default-push: true # main is always analysed in full: Sonar reads the classes and coverage of every part (krizaka-internal#4650)
       relevant: '^(apps/mobile/|pnpm-workspace\.yaml$|\.github/workflows/ci\.yml$)'
   cli-changes:
-    uses: krizaka/.github/.github/workflows/changes.yml@d917d05a492b99e8125098316cd5ee00021960a1 # main
+    uses: krizaka/.github/.github/workflows/changes.yml@d2c26eb377c259ec6157b978319cffd0d65dbc5d # main
     with:
       full-on-default-push: true # main is always analysed in full: Sonar reads the classes and coverage of every part (krizaka-internal#4650)
       relevant: '^(apps/cli/|packs/pack\.schema\.json$|pnpm-workspace\.yaml$|\.github/workflows/ci\.yml$)'
@@ -67,7 +67,7 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
       - name: The com.krizaka versions are published
@@ -148,7 +148,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
       - run: npm install -g pnpm@12.10.1
@@ -184,7 +184,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
       - run: npm install -g pnpm@12.10.1
@@ -218,7 +218,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
       - run: npm install -g pnpm@12.10.1
@@ -244,7 +244,7 @@ jobs:
     name: Media worker
     permissions:
       contents: read
-    uses: krizaka/.github/.github/workflows/python-ci.yml@d917d05a492b99e8125098316cd5ee00021960a1 # main
+    uses: krizaka/.github/.github/workflows/python-ci.yml@d2c26eb377c259ec6157b978319cffd0d65dbc5d # main
     with:
       relevant: '^(workers/media/|scripts/gpu-pod-broker\.py$|apps/cli/src/services/image-model-recipes\.json$|\.github/workflows/ci\.yml$)'
       working-directory: workers/media
@@ -270,7 +270,7 @@ jobs:
     name: Document-reader worker
     permissions:
       contents: read
-    uses: krizaka/.github/.github/workflows/python-ci.yml@d917d05a492b99e8125098316cd5ee00021960a1 # main
+    uses: krizaka/.github/.github/workflows/python-ci.yml@d2c26eb377c259ec6157b978319cffd0d65dbc5d # main
     with:
       relevant: '^(workers/reader/|\.github/workflows/ci\.yml$)'
       working-directory: workers/reader
@@ -299,7 +299,7 @@ jobs:
         with:
           fetch-depth: 0 # golden exceptions are compared with the immutable base of the pull request
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           package-manager-cache: false
           node-version: "22"
@@ -353,7 +353,7 @@ jobs:
             tests: test_rules.py test_faces.py test_worker.py
     permissions:
       contents: read
-    uses: krizaka/.github/.github/workflows/python-ci.yml@d917d05a492b99e8125098316cd5ee00021960a1 # main
+    uses: krizaka/.github/.github/workflows/python-ci.yml@d2c26eb377c259ec6157b978319cffd0d65dbc5d # main
     with:
       relevant: '^(packs/|\.github/workflows/ci\.yml$)'
       working-directory: packs/${{ matrix.worker }}
@@ -428,11 +428,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
       - name: Repository layout
-        uses: krizaka/.github/actions/repo-layout@d917d05a492b99e8125098316cd5ee00021960a1 # main
+        uses: krizaka/.github/actions/repo-layout@d2c26eb377c259ec6157b978319cffd0d65dbc5d # main
       # The tests and the generated docs read krizaka-java at the release sovkora-parent imports (billing migrations, building blocks).
       - name: krizaka-java at the release sovkora-parent imports (a tag of a public repository, no credential)
         run: |
@@ -509,7 +509,7 @@ jobs:
           fetch-depth: 0 # blame and new-code detection need the history
           persist-credentials: false
       # The scanner resolves each app's tsconfig.json (an `extends` of a package, a path alias): the dependencies must be installed.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
       - run: npm install -g pnpm@12.10.1
@@ -519,7 +519,7 @@ jobs:
         with:
           pattern: coverage-*
           merge-multiple: true
-      - uses: krizaka/.github/actions/sonar-scan@d917d05a492b99e8125098316cd5ee00021960a1 # main
+      - uses: krizaka/.github/actions/sonar-scan@d2c26eb377c259ec6157b978319cffd0d65dbc5d # main
         with:
           token: ${{ secrets.SONAR_TOKEN }}
           args: -Dsonar.qualitygate.wait=true
@@ -560,7 +560,7 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           echo "CI failed on main at ${SHA:0:7}: ${RUN_URL}" > "$RUNNER_TEMP/body.md"
-      - uses: krizaka/.github/actions/alert-issue@d917d05a492b99e8125098316cd5ee00021960a1 # main
+      - uses: krizaka/.github/actions/alert-issue@d2c26eb377c259ec6157b978319cffd0d65dbc5d # main
         with:
           app-id: ${{ vars.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
