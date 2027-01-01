@@ -78,7 +78,7 @@
         <!-- Spring Boot AMQP (RabbitMQ) — async indexing consumer -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-amqp</artifactId>
+            <artifactId>spring-boot-starter-rabbitmq</artifactId>
         </dependency>
 
         <!-- JDBC (own database — JdbcTemplate over sovkora_tools_rag_source + processed_messages) -->

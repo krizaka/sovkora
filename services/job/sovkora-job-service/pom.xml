@@ -138,7 +138,7 @@
         <!-- RabbitMQ AMQP — consumes jobs.media/jobs.text, emits job.{id}.done|error -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-amqp</artifactId>
+            <artifactId>spring-boot-starter-rabbitmq</artifactId>
         </dependency>
 
         <!-- Distributed tracing (OTLP/HTTP → Jaeger); AMQP observation propagates traceparent. -->

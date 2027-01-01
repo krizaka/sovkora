@@ -39,7 +39,7 @@
 - No shell scripts for setup or operations; the `sovkora` CLI is the orchestrator ([ERR-125]).
 - Declared, not inferred: a component that needs a fact about another's work reads a declared marker or typed field and fails closed without it; never deduce it from a name or a shape (docs/agents.md §12).
 - Repairing an inert control is a change: trace its never-run branch before making it reachable (kill-switch ADR-062: it refuses the turn, never bypasses the pipeline).
-- Secrets: two distinct token keys, no default in any `application*.yml` ([CFG-002]); Spring Boot stays on the pinned `4.0.x` line and BOM-managed versions are never bumped one by one; never `npm audit fix --force`.
+- Secrets: two distinct token keys, no default in any `application*.yml` ([CFG-002]); Spring Boot is the line `krizaka-parent` carries (4.2 today), and BOM-managed versions are never bumped one by one; never `npm audit fix --force`.
 - Generated docs (`docs/_generated`) are never hand-edited; rerun the generator after a change to an interface, a config key, an `initdb` SQL or an env variable.
 - Anti-slop:
   - No defensive null on `@NullMarked` code (NullAway); a new package is `@NullMarked`.

@@ -3,6 +3,12 @@ package com.krizaka.sovkora.engine.persistence.architecture;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.krizaka.sovkora.test.support.architecture.GovernanceSubjects;
+import com.krizaka.test.architecture.CodeRules;
+import com.krizaka.test.architecture.KrizakaArchitecture;
+import com.krizaka.test.architecture.ReuseRules;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.syntax.ArchRuleDefinition;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
@@ -46,5 +52,27 @@ class GovernanceSubjectsTest {
   @DisplayName("[GOV-006] every governance rule is non-vacuous by construction")
   void everyRuleIsNonVacuous() {
     assertDoesNotThrow(GovernanceSubjects::assertEveryRuleIsNonVacuous);
+  }
+
+  @Test
+  @DisplayName("[GOV-006] only the shared standard may let a rule select nothing")
+  void onlyTheSharedStandardMaySelectNothing() {
+    var standard =
+        new ClassFileImporter()
+            .importClasses(KrizakaArchitecture.class, ReuseRules.class, CodeRules.class);
+    var local = new ClassFileImporter().importClasses(ARuleThatSelectsNothing.class);
+
+    assertDoesNotThrow(() -> GovernanceSubjects.assertNoEmptySelection(standard));
+    AssertionFailedError refused =
+        assertThrows(
+            AssertionFailedError.class, () -> GovernanceSubjects.assertNoEmptySelection(local));
+    assertTrue(refused.getMessage().contains("ARuleThatSelectsNothing.rule"), refused.getMessage());
+  }
+
+  /** The violation, planted: a rule of our own that would pass over nothing. */
+  private static final class ARuleThatSelectsNothing {
+    static ArchRule rule() {
+      return ArchRuleDefinition.classes().should().bePublic().allowEmptyShould(true);
+    }
   }
 }

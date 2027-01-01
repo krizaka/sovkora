@@ -79,9 +79,10 @@ public final class GovernanceSubjects {
    *
    * <p>Each public {@code assert*} must reach — directly or through the helpers it calls — either
    * an ArchUnit rule's {@code check}/{@code evaluate}, whose {@code failOnEmptyShould} refuses an
-   * empty selection, or {@link #require}. And nothing may call {@code allowEmptyShould}, which is
-   * how that ArchUnit guard was switched off on thirteen rules before this existed. Its population
-   * is the rule entry points of {@code com.krizaka.sovkora.test.support.architecture}.
+   * empty selection, or {@link #require}. And nothing may call {@code allowEmptyShould}, save the
+   * shared standard (see {@link #assertNoEmptySelection}): that is how the ArchUnit guard was
+   * switched off on thirteen rules before this existed. Its population is the rule entry points of
+   * {@code com.krizaka.sovkora.test.support.architecture}.
    */
   public static void assertEveryRuleIsNonVacuous() {
     JavaClasses rules =
@@ -108,23 +109,38 @@ public final class GovernanceSubjects {
                 + " GovernanceSubjects.require, or express the rule as an ArchUnit rule");
       }
     }
-    for (JavaClass type : rules) {
-      for (JavaCodeUnit unit : type.getCodeUnits()) {
-        for (JavaMethodCall call : unit.getMethodCallsFromSelf()) {
-          if ("allowEmptyShould".equals(call.getName())) {
-            violations.add(
-                type.getSimpleName()
-                    + "."
-                    + unit.getName()
-                    + " calls allowEmptyShould, which lets an ArchUnit rule pass having selected"
-                    + " nothing — the guard this rule exists to keep on");
-          }
-        }
-      }
-    }
     if (!violations.isEmpty()) {
       fail(
           "[GOV-006] governance rules that can pass over nothing:\n  "
+              + String.join("\n  ", violations));
+    }
+    assertNoEmptySelection(rules);
+  }
+
+  /**
+   * [GOV-006] Asserts no class lets an ArchUnit rule pass having selected nothing.
+   *
+   * <p>The one exception is the standard of krizaka-java ({@code KrizakaArchitecture}) and the
+   * rules of its library, each by name: a module of records has no field to judge, and the standard
+   * itself refuses a module where no class was imported. A name that is not in the list fails, in
+   * the library too, until someone has read why it may select nothing.
+   *
+   * @param classes the classes that hold architecture rules
+   */
+  public static void assertNoEmptySelection(JavaClasses classes) {
+    List<String> violations =
+        require("GOV-006", "classes that hold architecture rules", classes.stream().toList())
+            .stream()
+            .flatMap(type -> type.getCodeUnits().stream())
+            .filter(GovernanceSubjects::allowsAnEmptySelection)
+            .filter(unit -> !STANDARD_MAY_SELECT_NOTHING.contains(nameOf(unit)))
+            .map(GovernanceSubjects::nameOf)
+            .sorted()
+            .toList();
+    if (!violations.isEmpty()) {
+      fail(
+          "[GOV-006] these call allowEmptyShould, which lets an ArchUnit rule pass having selected"
+              + " nothing — the guard this rule exists to keep on:\n  "
               + String.join("\n  ", violations));
     }
   }
@@ -133,6 +149,28 @@ public final class GovernanceSubjects {
 
   /** The generic rules Sovkora delegates to (krizaka-test-support) are held to the same bar. */
   private static final String KRIZAKA_RULES_PACKAGE = "com.krizaka.test.architecture";
+
+  /** What of krizaka-java's standard may select nothing, by class and method. */
+  private static final Set<String> STANDARD_MAY_SELECT_NOTHING =
+      Set.of(
+          KRIZAKA_RULES_PACKAGE + ".KrizakaArchitecture.assertStandard",
+          KRIZAKA_RULES_PACKAGE + ".KrizakaArchitecture.standardRules",
+          KRIZAKA_RULES_PACKAGE + ".ReuseRules.noLocalCopyOfLibraryTypeRule",
+          KRIZAKA_RULES_PACKAGE + ".ReuseRules.noBypassOfFacadeRule",
+          KRIZAKA_RULES_PACKAGE + ".CodeRules.noRawHttpClientInAdaptersRule",
+          KRIZAKA_RULES_PACKAGE + ".CodeRules.httpExchangeInterfacesPackagePrivateRule",
+          // Offered beside the standard, not built by it; no module of Sovkora calls them.
+          KRIZAKA_RULES_PACKAGE + ".CodeRules.httpExchangeSignaturesHaveNoDomainTypeRule",
+          KRIZAKA_RULES_PACKAGE + ".CodeRules.featuresExposeOnlyTheirConfigurationRule");
+
+  private static boolean allowsAnEmptySelection(JavaCodeUnit unit) {
+    return unit.getMethodCallsFromSelf().stream()
+        .anyMatch(call -> "allowEmptyShould".equals(call.getName()));
+  }
+
+  private static String nameOf(JavaCodeUnit unit) {
+    return unit.getOwner().getName() + "." + unit.getName();
+  }
 
   private static boolean reachesAGuard(JavaCodeUnit unit, Set<String> visited) {
     if (!visited.add(unit.getFullName())) {

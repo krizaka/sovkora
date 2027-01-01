@@ -11,7 +11,7 @@
     <parent>
         <groupId>com.krizaka</groupId>
         <artifactId>krizaka-parent</artifactId>
-        <version>0.12.0</version>
+        <version>0.20.0</version>
         <relativePath/>
     </parent>
 
@@ -70,11 +70,9 @@
         <krizaka.security.jackson3.version>3.3.0</krizaka.security.jackson3.version>
         <krizaka.security.jackson2.version>2.23.0</krizaka.security.jackson2.version>
         <krizaka.security.amqp-client.version>5.38.0</krizaka.security.amqp-client.version>
-        <krizaka.security.opentelemetry.version>1.68.0</krizaka.security.opentelemetry.version>
-        <krizaka.security.tomcat.version>11.0.29</krizaka.security.tomcat.version>
         <!-- The Krizaka artifacts (build, platform kit, users, notifications, billing) Sovkora
              is built on — one version, imported through krizaka-bom below. -->
-        <krizaka.version>0.12.0</krizaka.version>
+        <krizaka.version>0.20.0</krizaka.version>
 
         <!-- ADR-029 N1/N2: the product of every module's coordinates (the enforcer rules below). -->
         <krizaka.product>sovkora</krizaka.product>
@@ -145,31 +143,9 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
-                <groupId>io.opentelemetry</groupId>
-                <artifactId>opentelemetry-bom</artifactId>
-                <version>${krizaka.security.opentelemetry.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
                 <groupId>com.rabbitmq</groupId>
                 <artifactId>amqp-client</artifactId>
                 <version>${krizaka.security.amqp-client.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.tomcat.embed</groupId>
-                <artifactId>tomcat-embed-core</artifactId>
-                <version>${krizaka.security.tomcat.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.tomcat.embed</groupId>
-                <artifactId>tomcat-embed-el</artifactId>
-                <version>${krizaka.security.tomcat.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.tomcat.embed</groupId>
-                <artifactId>tomcat-embed-websocket</artifactId>
-                <version>${krizaka.security.tomcat.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>

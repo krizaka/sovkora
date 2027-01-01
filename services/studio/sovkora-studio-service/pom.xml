@@ -124,7 +124,7 @@
              The exchanges ARE the API — this service never calls the job service over HTTP. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-amqp</artifactId>
+            <artifactId>spring-boot-starter-rabbitmq</artifactId>
         </dependency>
 
         <!-- JDBC over the service's OWN database. Deliberately NOT spring-boot-starter-data-jpa:
