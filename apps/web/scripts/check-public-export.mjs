@@ -5,8 +5,11 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { auditHtml, auditLlms, auditRobots } from "./check-seo-family.mjs";
 import { checkInternalLinks } from "./public-links.mjs";
+import { PUBLIC_ORIGIN } from "./public-root.mjs";
 import { PUBLIC_LOCALES, PUBLIC_ROUTES, routeOf, secondVersions } from "./public-routes.mjs";
+import { SEO_FILES, pageFile, publicUrl, sitemapUrls } from "./public-seo.mjs";
 
 /**
  * HTML that is not a route: the static host's 404 page of each language (Next writes it twice), and the two root files of
@@ -316,6 +319,61 @@ function without(html, tag) {
   return [first, ...rest.map((part) => part.slice(Math.max(part.indexOf(`</${tag}>`), 0)))].join("");
 }
 
+/** The sitemap lists the exported pages, all of them and nothing else. */
+function checkSitemap(xml) {
+  const listed = sitemapUrls(xml);
+  const expected = PUBLIC_ROUTES.map(publicUrl);
+  return [
+    ...expected.filter((url) => !listed.includes(url)).map((url) => `sitemap.xml: ${url} is not listed`),
+    ...listed.filter((url) => !expected.includes(url)).map((url) => `sitemap.xml: ${url} is not an exported page`),
+  ];
+}
+
+/** The pictures a page names for a shared link (`og:image`). */
+const shareImagesOf = (html) =>
+  html
+    .split('<meta property="og:image" content="')
+    .slice(1)
+    .map((rest) => rest.slice(0, Math.max(rest.indexOf('"'), 0)));
+
+/** A picture of the public site that the export holds: any other address shows nothing on a shared link. */
+const isHeld = (dir, src) => src.startsWith(`${PUBLIC_ORIGIN}/`) && existsSync(join(dir, new URL(src).pathname));
+
+/** What one exported page owes a search engine: the family's rules, and a share picture the export holds. */
+function checkSeoPage(dir, route) {
+  const file = pageFile(dir, route);
+  if (!existsSync(file)) {
+    return [];
+  }
+  const html = readFileSync(file, "utf8");
+  return [
+    ...auditHtml(html, `${route}/`, { host: PUBLIC_ORIGIN }).map((problem) => `${route}: ${problem}`),
+    ...shareImagesOf(html)
+      .filter((src) => !isHeld(dir, src))
+      .map((src) => `${route}: og:image is not a file of the export: ${src}`),
+  ];
+}
+
+/**
+ * The family's daily SEO check, run on the built export before it is served (krizaka-internal#7443): the three files at the root, then every page.
+ * The sitemap is held to the exact list of pages; the family's own sitemap rule still asks for a date we do not have (krizaka-internal#8585).
+ */
+export function checkSeoFamily(dir) {
+  const read = (name) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : undefined);
+  const audits = {
+    "robots.txt": (text) => auditRobots(text, { host: PUBLIC_ORIGIN }),
+    "sitemap.xml": checkSitemap,
+    "llms.txt": (text) => auditLlms(text, { host: PUBLIC_ORIGIN }),
+  };
+  return [
+    ...SEO_FILES.flatMap((name) => {
+      const text = read(name);
+      return text === undefined ? [`missing file at the root of the export: ${name}`] : audits[name](text);
+    }),
+    ...PUBLIC_ROUTES.flatMap((route) => checkSeoPage(dir, route)),
+  ];
+}
+
 /** The export folder named on the command line, bounded to the app: a path that leaves it is refused, never read. */
 export function exportDirOf(arg, appDir) {
   const dir = resolve(appDir, arg ?? "out-public");
@@ -362,6 +420,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ...checkHome(dir),
     ...checkCreditAmounts(dir),
     ...checkMediaPaths(dir),
+    ...checkSeoFamily(dir),
   ];
   if (problems.length) {
     console.error(problems.map((p) => `✗ ${p}`).join("\n"));

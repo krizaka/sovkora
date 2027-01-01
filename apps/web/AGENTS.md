@@ -73,6 +73,10 @@ dev.sovkora.com is **not indexed** (it is a `dev.*` address); `dev.*` and `admin
 `noindex` in the pages when the deployment's own address (`APP_PUBLIC_URL`) is `dev.*` or `APP_SEARCH_INDEXING=off`
 (`src/core/config/indexing.ts`, `src/proxy.ts`). The post-deploy SEO check runs with `--index off` (`web-live.yml`). What would be indexed on a production host is described in `src/app/_seo/seo.ts`: origin, crawlers, JSON-LD, `llms.txt`/`llms-full.txt` rendered from the synced docs; `src/app/robots.ts`, `sitemap.ts`, `opengraph-image.tsx`). The language is chosen in the page (one URL per page), so there is no hreflang. The sign-in proxy (`src/proxy.ts`) must keep those files public. Tests: `src/__tests__/seo.test.ts`.
 
+www.sovkora.com is the public export, **indexed**. `scripts/public-seo.mjs` writes its `robots.txt`, `sitemap.xml` and `llms.txt` at the root, from
+the exported pages; each page's canonical and its `og.png` carry the language (`publicSiteMetadata`). `pnpm check:public` (`checkSeoFamily`) refuses an
+export that the daily check would refuse.
+
 ## Before you open or update a pull request (coding agents)
 
 These are the defects code review found most often on 2026-10-23. Check them yourself before you open or update a pull request:

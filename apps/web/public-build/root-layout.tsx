@@ -5,7 +5,7 @@ import "@krizaka/ui/blocks.css";
 import { ThemeScript } from "@krizaka/ui/theme";
 import { cn } from "@krizaka/ui/cn";
 import { siteJsonLd, WWW_URL } from "@/app/_seo/seo";
-import { siteMetadata } from "@/app/_seo/site-metadata";
+import { publicSiteMetadata } from "@/app/_seo/site-metadata";
 import { BUILD_LOCALE } from "@public-build/build-locale";
 import { PublicProviders } from "@public-build/Providers";
 
@@ -24,7 +24,7 @@ const productDisplay = localFont({
 });
 
 /** The title, description and Open Graph in the build's language; the export is the public site, so it is open to search engines. */
-export const metadata: Metadata = siteMetadata(BUILD_LOCALE, true);
+export const metadata: Metadata = publicSiteMetadata(BUILD_LOCALE);
 
 /** The root layout of the export: the dev app's (`app/layout.tsx`) without the request's headers, the session or the backend. */
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

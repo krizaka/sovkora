@@ -15,6 +15,7 @@ import {
 } from "./public-routes.mjs";
 import { checkRoutes } from "./check-public-export.mjs";
 import { writeRootPages } from "./public-root.mjs";
+import { writeSeoFiles } from "./public-seo.mjs";
 
 const WEB = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const STAGES = join(WEB, ".public-build");
@@ -103,6 +104,7 @@ for (const locale of PUBLIC_LOCALES) {
 cpSync(join(WEB, "public"), OUT, { recursive: true });
 // `/` is a page of the export (the English home itself) and the host's 404 page is the export's own: App Platform routes by prefix only.
 writeRootPages(OUT);
+writeSeoFiles(OUT);
 const problems = checkRoutes(OUT);
 if (problems.length) {
   console.error(problems.map((p) => `✗ ${p}`).join("\n"));
