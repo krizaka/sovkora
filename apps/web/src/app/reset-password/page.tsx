@@ -52,7 +52,14 @@ function NewPasswordForm({ token, onChanged }: Readonly<{ token: string; onChang
 
   return (
     <>
-      {error && <Alert tone="danger">{error}</Alert>}
+      {error && (
+        <Alert tone="danger">
+          {error}{" "}
+          <Link href="/forgot-password" className={linkClass}>
+            {t.auth.resetAskAgain}
+          </Link>
+        </Alert>
+      )}
       <form.Form className="flex flex-col gap-4">
         <InputField
           name="password"

@@ -24,6 +24,7 @@ import { runProgress } from "./translations.runProgress";
 import { control } from "./translations.control";
 import { catalogue, plan } from "./translations.catalogue";
 import { consent } from "./translations.consent";
+import { resetPassword } from "./translations.resetPassword";
 import { THEME_MODE } from "@/core/constants/http.constants";
 import { DEFAULT_BRAND, withBrand } from "@/core/brand/brand";
 export type { Locale, TranslationDictionary };
@@ -622,14 +623,7 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
       forgotSuccessDetail: "If you don't see it, check your spam folder.",
       forgotSubmit: "Send Reset Link",
       forgotPasswordLink: "Forgot password?",
-      resetTitle: "Choose a new password",
-      resetSubtitle: "A long phrase is easier to remember and harder to guess.",
-      resetPasswordLabel: "New password",
-      resetSubmit: "Save the new password",
-      resetError: "The password was not changed. Please try again in a moment.",
-      resetSuccess: "Your password is changed.",
-      resetNoToken: "This link is incomplete. Open the one in the e-mail again, or ask for a new one.",
-      resetAskAgain: "Ask for a new link",
+      ...resetPassword.en,
       backToLogin: "Back to Login",
       legalPrivacy: "Privacy Policy",
       legalTerms: "Terms of Service",
@@ -1570,14 +1564,7 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
       forgotSuccessDetail: "Si vous ne le voyez pas, vérifiez votre dossier spam.",
       forgotSubmit: "Envoyer le lien",
       forgotPasswordLink: "Mot de passe oublié ?",
-      resetTitle: "Choisissez un nouveau mot de passe",
-      resetSubtitle: "Une longue phrase se retient mieux et se devine moins.",
-      resetPasswordLabel: "Nouveau mot de passe",
-      resetSubmit: "Enregistrer le nouveau mot de passe",
-      resetError: "Le mot de passe n'a pas été changé. Réessayez dans un moment.",
-      resetSuccess: "Votre mot de passe est changé.",
-      resetNoToken: "Ce lien est incomplet. Rouvrez celui de l'e-mail, ou demandez-en un nouveau.",
-      resetAskAgain: "Demander un nouveau lien",
+      ...resetPassword.fr,
       backToLogin: "Retour à la connexion",
       legalPrivacy: "Politique de confidentialité",
       legalTerms: "Conditions d'utilisation",

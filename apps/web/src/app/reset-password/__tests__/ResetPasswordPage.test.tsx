@@ -62,6 +62,7 @@ describe("ResetPasswordPage", () => {
     mockFetch.mockResolvedValue({ ok: false, status: 400, json: () => Promise.resolve({ error: "Too common" }) });
     send(PHRASE, PHRASE);
     expect(await screen.findByText("Too common")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: auth.resetAskAgain })).toHaveAttribute("href", "/forgot-password");
     await waitFor(() => expect(screen.getByRole("button", { name: auth.resetSubmit })).toBeEnabled());
   });
 
