@@ -45,12 +45,10 @@ describe("the public export's footer (content/public-footer.json)", () => {
 
   it("says the legal line from @krizaka/org, with no version, and the product's status once", () => {
     const footer = publicFooter("en", words("en"));
-    expect(footer.legal).toMatchObject({
-      legalName: org.company.legalName,
-      city: org.company.city,
-      showVersion: false,
-    });
-    expect(footer.legal.neq).toBeUndefined();
+    for (const { legal } of [footer, publicFooter("fr", words("fr"))]) {
+      expect(legal).toMatchObject({ legalName: org.company.legalName, city: org.company.city, showVersion: false });
+      expect(legal.neq).toBeUndefined();
+    }
     expect(footer.legal.links).toEqual([{ label: "Privacy", href: "/privacy" }]);
     expect(footer.columns[0].status).toBe(org.products.find((p) => p.id === "sovkora")?.status);
     expect(footer.columns.slice(1).every((c) => c.status === undefined)).toBe(true);
