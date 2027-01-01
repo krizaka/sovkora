@@ -69,7 +69,7 @@ type FooterLink = SiteFooterConfig["columns"][number]["links"][number];
 
 /**
  * The footer of the public export, in one language: the columns with only the links to pages the export holds (no download,
- * no terms, no sign-in), the product's status said once on its column, then one legal line — the publisher's legal name, NEQ
+ * no terms, no sign-in), the product's status said once on its column, then one legal line — the publisher's legal name
  * and city from @krizaka/org, never typed — without a version, and the org's socials.
  */
 export function publicFooter(
@@ -98,7 +98,6 @@ export function publicFooter(
       .filter((c) => c.links.length > 0),
     legal: {
       legalName: company.legalName,
-      neq: company.neq,
       city: company.city,
       showVersion: footer.legal.showVersion,
       links: footer.legal.links.filter(shown).map(toLink),
