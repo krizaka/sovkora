@@ -15,7 +15,7 @@ describe("the privacy policy names the person in charge (Law 25)", () => {
     });
 
     it(`${locale}: the policy is dated after the June 2026 text`, () => {
-      expect(PRIVACY_CONTENT[locale].lastUpdated).toMatch(/December 30, 2026|30 décembre 2026/);
+      expect(PRIVACY_CONTENT[locale].lastUpdated).toMatch(/January 1, 2027|1er janvier 2027/);
     });
   }
 });
