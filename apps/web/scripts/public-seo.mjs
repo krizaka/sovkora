@@ -66,9 +66,10 @@ export function llmsTxt(out) {
   if (!site?.publisher?.url) {
     throw new Error("llms.txt: the home names no publisher");
   }
-  const pages = PUBLIC_ROUTES.map(
-    (route) => `- [${between(page(route), "<title>", "</title>", `title on ${route}`)}](${publicUrl(route)})`,
-  );
+  const pages = PUBLIC_ROUTES.map((route) => {
+    const title = between(page(route), "<title>", "</title>", `title on ${route}`);
+    return `- [${title}](${publicUrl(route)})`;
+  });
   return [
     `# ${site.name}`,
     "",
