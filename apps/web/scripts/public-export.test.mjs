@@ -26,10 +26,12 @@ import {
   checkPricingLinks,
   checkRetiredClaims,
   checkRoutes,
+  checkSeoFamily,
   exportDirOf,
   guardArgs,
   routeOf,
 } from "./check-public-export.mjs";
+import { publicUrl, writeSeoFiles } from "./public-seo.mjs";
 
 const org = await import("@krizaka/org");
 const APP = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -403,5 +405,71 @@ describe("the shared export guard", () => {
   it("is green on a clean export", () => {
     writeFileSync(join(inside, "fr/index.html"), "<html><p>Hello</p></html>");
     assert.equal(guard(inside).status, 0);
+  });
+});
+
+/** The family's daily SEO check, on the built export (krizaka-internal#7443). */
+describe("checkSeoFamily", () => {
+  const WWW = "https://www.sovkora.com";
+  const ORG = { "@id": "https://www.krizaka.com/#organization", name: "Krizaka", url: "https://www.krizaka.com" };
+  const LD = JSON.stringify({ "@graph": [{ "@type": "WebSite", name: "Sovkora", publisher: ORG }] });
+  const seoPage = (route, { canonical = publicUrl(route), image = `${WWW}/${route.split("/")[1]}/og.png` } = {}) =>
+    [
+      "<html><head><title>Sovkora</title>",
+      '<meta name="description" content="A Studio does one job: an image, a video, a checked contract."/>',
+      `<link rel="canonical" href="${canonical}"/>`,
+      '<meta property="og:title" content="Sovkora"/><meta property="og:description" content="Sovkora"/>',
+      image ? `<meta property="og:image" content="${image}"/>` : "",
+      `<meta name="twitter:card" content="summary_large_image"/><script type="application/ld+json">${LD}</script>`,
+      "</head></html>",
+    ].join("");
+  let dir;
+  const put = (route, options) => {
+    mkdirSync(join(dir, route), { recursive: true });
+    writeFileSync(join(dir, route, "index.html"), seoPage(route, options));
+  };
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "public-export-seo-"));
+    PUBLIC_ROUTES.forEach((route) => put(route));
+    PUBLIC_LOCALES.forEach((locale) => writeFileSync(join(dir, locale, "og.png"), "png"));
+    writeSeoFiles(dir);
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("checkSeoFamily names each crawl file missing at the root", () => {
+    for (const name of ["robots.txt", "sitemap.xml", "llms.txt"]) {
+      rmSync(join(dir, name));
+    }
+    assert.deepEqual(checkSeoFamily(dir), [
+      "missing file at the root of the export: robots.txt",
+      "missing file at the root of the export: sitemap.xml",
+      "missing file at the root of the export: llms.txt",
+    ]);
+  });
+
+  it("checkSeoFamily refuses a sitemap that misses a page or lists another one", () => {
+    const sitemap = readFileSync(join(dir, "sitemap.xml"), "utf8");
+    writeFileSync(join(dir, "sitemap.xml"), sitemap.replace(`${WWW}/fr/docs/<`, `${WWW}/docs/<`));
+    assert.deepEqual(checkSeoFamily(dir), [
+      `sitemap.xml: ${WWW}/fr/docs/ is not listed`,
+      `sitemap.xml: ${WWW}/docs/ is not an exported page`,
+    ]);
+  });
+
+  it("checkSeoFamily refuses a canonical that drops the language", () => {
+    put("/fr/docs", { canonical: `${WWW}/docs/` });
+    assert.deepEqual(checkSeoFamily(dir), [`/fr/docs: canonical ${WWW}/docs/ is not ${WWW}/fr/docs/`]);
+  });
+
+  it("checkSeoFamily refuses a page without a share image the export holds", () => {
+    assert.deepEqual(checkSeoFamily(dir), []);
+    put("/fr/docs", { image: "" });
+    put("/en/docs", { image: `${WWW}/og.png` });
+    put("/en/privacy", { image: "https://dev.sovkora.com/en/og.png" });
+    assert.deepEqual(checkSeoFamily(dir), [
+      "/fr/docs: og:image missing",
+      `/en/docs: og:image is not a file of the export: ${WWW}/og.png`,
+      "/en/privacy: og:image is not a file of the export: https://dev.sovkora.com/en/og.png",
+    ]);
   });
 });

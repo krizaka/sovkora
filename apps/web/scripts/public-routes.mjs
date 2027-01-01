@@ -52,6 +52,8 @@ export const STAGED_FILES = [
   { at: join("docs", "[slug]", "page.tsx"), from: join("src", "app", "docs", "[slug]", "page.tsx") },
   { at: join("privacy", "page.tsx"), from: join("src", "app", "privacy", "page.tsx") },
   { at: join("privacy", "layout.tsx"), from: join("src", "app", "privacy", "layout.tsx") },
+  // The picture of a shared link, drawn at build: the one route handler of the export (krizaka-internal#7443).
+  { at: join("og.png", "route.tsx"), from: join("public-build", "og-image.tsx") },
 ];
 
 /** The staged pages that are not the dev app's own file at the same address: a second version of a public page, which nothing keeps true. */
