@@ -609,6 +609,14 @@ export interface TranslationDictionary {
     forgotSuccessDetail: string;
     forgotSubmit: string;
     forgotPasswordLink: string;
+    resetTitle: string;
+    resetSubtitle: string;
+    resetPasswordLabel: string;
+    resetSubmit: string;
+    resetError: string;
+    resetSuccess: string;
+    resetNoToken: string;
+    resetAskAgain: string;
     backToLogin: string;
     legalPrivacy: string;
     legalTerms: string;

@@ -46,20 +46,24 @@ describe("ForgotPasswordPage", () => {
     expect(screen.getByRole("button", { name: "Send link" })).toBeEnabled();
   });
 
-  it("posts the address and confirms", async () => {
+  it("posts the address to the route that needs no session and confirms", async () => {
     mockFetch.mockResolvedValue({ ok: true });
     render(<ForgotPasswordPage />);
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "a@b.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Send link" }));
     expect(await screen.findByText("Check your inbox")).toBeInTheDocument();
     expect(mockFetch).toHaveBeenCalledWith(
-      "/api/v1/auth/forgot",
+      "/api/auth/forgot",
       expect.objectContaining({ method: "POST", body: JSON.stringify({ email: "a@b.com" }) }),
     );
   });
 
   it("shows the server's refusal", async () => {
-    mockFetch.mockResolvedValue({ ok: false, text: () => Promise.resolve("Too many tries") });
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: () => Promise.resolve({ error: "Too many tries" }),
+    });
     render(<ForgotPasswordPage />);
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "a@b.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Send link" }));

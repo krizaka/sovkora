@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { InputField } from "@/features/auth/components/InputField";
 import { AuthScreen } from "@/features/auth/components/AuthScreen";
 import { AuthGate } from "@/features/auth/components/AuthGate";
+import { AuthApi } from "@/services/auth.api";
 
 /** The address a reset link is sent to. */
 const forgotForm = createKrizakaForm({
@@ -18,7 +19,7 @@ const forgotForm = createKrizakaForm({
   defaultValues: { email: "" },
 });
 
-/** The password reset screen, on the entry template. Calls POST /api/v1/auth/forgot. */
+/** The password reset screen, on the entry template. Calls POST /api/auth/forgot, which needs no session. */
 function ForgotPasswordPageContent() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
@@ -34,19 +35,14 @@ function ForgotPasswordPageContent() {
       setError("");
       setSuccess(false);
       try {
-        const res = await fetch("/api/v1/auth/forgot", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
-        });
-        if (res.ok) {
+        const { accepted, refusal } = await AuthApi.forgotPassword(email);
+        if (accepted) {
           setSuccess(true);
         } else {
-          const data = await res.text();
-          setError(data || t.auth.forgotError || "Failed to send reset email.");
+          setError(refusal ?? t.auth.forgotError);
         }
       } catch {
-        setError(t.auth.forgotError || "An unexpected error occurred.");
+        setError(t.auth.forgotError);
       }
     },
   });

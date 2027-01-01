@@ -69,6 +69,7 @@ export const PRIVATE_PATHS = [
   "/register",
   "/verify",
   "/forgot-password",
+  "/reset-password",
 ];
 
 /** Every public page, in the order of the sitemap. */

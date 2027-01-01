@@ -24,6 +24,7 @@ import { runProgress } from "./translations.runProgress";
 import { control } from "./translations.control";
 import { catalogue, plan } from "./translations.catalogue";
 import { consent } from "./translations.consent";
+import { resetPassword } from "./translations.resetPassword";
 import { THEME_MODE } from "@/core/constants/http.constants";
 import { DEFAULT_BRAND, withBrand } from "@/core/brand/brand";
 export type { Locale, TranslationDictionary };
@@ -622,6 +623,7 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
       forgotSuccessDetail: "If you don't see it, check your spam folder.",
       forgotSubmit: "Send Reset Link",
       forgotPasswordLink: "Forgot password?",
+      ...resetPassword.en,
       backToLogin: "Back to Login",
       legalPrivacy: "Privacy Policy",
       legalTerms: "Terms of Service",
@@ -1562,6 +1564,7 @@ const rawTranslations: Record<Locale, TranslationDictionary> = {
       forgotSuccessDetail: "Si vous ne le voyez pas, vérifiez votre dossier spam.",
       forgotSubmit: "Envoyer le lien",
       forgotPasswordLink: "Mot de passe oublié ?",
+      ...resetPassword.fr,
       backToLogin: "Retour à la connexion",
       legalPrivacy: "Politique de confidentialité",
       legalTerms: "Conditions d'utilisation",
