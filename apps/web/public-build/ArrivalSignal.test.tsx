@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 import { render } from "@testing-library/react";
 
-import { ArrivalSignal } from "../../public-build/ArrivalSignal";
+import { ArrivalSignal } from "./ArrivalSignal";
 
 const mockSignal = jest.fn();
 // virtual: the package exposes its entries under the `import` condition only, which Jest's resolver does not read
