@@ -10,6 +10,10 @@
 export const PUBLIC_PREFIXES = [
   "/login",
   "/register",
+  // Opened without a session, from the sign-in page or from an e-mail.
+  "/forgot-password",
+  "/reset-password",
+  "/verify",
   "/api/", // All API routes (auth, BFF proxy, etc.)
   "/.well-known/", // Universal links / App Links files (app-links.json)
   "/_next/", // Next.js internals (static, image, RSC payloads, HMR)
@@ -36,14 +40,12 @@ export const APP_SEGMENTS = [
   "automation",
   "chat",
   "dashboard",
-  "forgot-password",
   "interceptions",
   "jobs",
   "packs",
   "settings",
   "studios",
   "usage",
-  "verify",
 ] as const;
 
 /** Is this the address of a page of the signed-in app? Anything else that is not public does not exist. */

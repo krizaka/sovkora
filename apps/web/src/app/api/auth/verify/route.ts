@@ -6,27 +6,8 @@
  * endpoint). Replaces the former GraphQL `verifyEmail` mutation (REST-only consolidation).
  */
 
-import { NextResponse } from "next/server";
-import { upstreamFailure } from "@/core/server/bff-boundary";
+import { relayWithoutSession } from "@/core/server/auth-relay";
 
-const ROUTER_URL = process.env.ROUTER_URL || process.env.GATEWAY_URL || "http://localhost:8080";
-
-export async function POST(req: Request) {
-  try {
-    const body = await req.text();
-    const response = await fetch(`${ROUTER_URL}/api/v1/auth/verify`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body,
-    });
-    const text = await response.text();
-    return new NextResponse(text || null, {
-      status: response.status,
-      headers: {
-        "Content-Type": response.headers.get("content-type") || "application/json",
-      },
-    });
-  } catch (error: unknown) {
-    return upstreamFailure("POST /api/v1/auth/verify", error);
-  }
+export function POST(req: Request) {
+  return relayWithoutSession(req, "/api/v1/auth/verify");
 }

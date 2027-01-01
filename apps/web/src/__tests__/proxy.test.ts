@@ -37,6 +37,14 @@ describe("proxy with the entry points closed (default)", () => {
       expect(`${path} ${String(call(path).headers.get("x-middleware-next"))}`).toBe(`${path} 1`);
   });
 
+  it("answers 404 on /api/auth/forgot while the entry points are closed", () => {
+    expect(call("/api/auth/forgot").status).toBe(404);
+  });
+
+  it("answers 404 on /api/auth/reset while the entry points are closed", () => {
+    expect(call("/api/auth/reset").status).toBe(404);
+  });
+
   it("sends a protected page to /login (the closed notice)", () => {
     const res = call("/jobs");
     expect(res.status).toBe(307);
@@ -105,6 +113,26 @@ describe("proxy with sign-in open", () => {
       }
     },
   );
+});
+
+describe("the account pages a person opens without a session (krizaka-internal#4144, #7885)", () => {
+  const expectOpen = (path: string) => {
+    const closedThenOpen: Record<string, string>[] = [{}, { AUTH_LOGIN_ENABLED: "true" }];
+    for (const env of closedThenOpen) {
+      const res = call(path, env);
+      expect(res.headers.get("location")).toBeNull();
+      expect(res.headers.get("x-middleware-next")).toBe("1");
+    }
+  };
+
+  it("lets a signed-out visitor reach the account pages /forgot-password and /verify", () => {
+    expectOpen("/forgot-password");
+    expectOpen("/verify?token=t");
+  });
+
+  it("lets a signed-out visitor open the reset link's page /reset-password", () => {
+    expectOpen("/reset-password?token=t");
+  });
 });
 
 describe("an address that does not exist (krizaka/orazaka#443)", () => {
