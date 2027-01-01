@@ -65,7 +65,7 @@ const PRIVACY_WORDS = {
     "What Sovkora keeps on your machine, and what leaves it when you connect a provider.",
     "Ce que Sovkora garde sur votre machine, et ce qui en sort quand vous branchez un fournisseur.",
   ),
-  lastUpdated: w("Last updated: December 30, 2026", "Dernière mise à jour : 30 décembre 2026"),
+  lastUpdated: w("Last updated: January 1, 2027", "Dernière mise à jour : 1er janvier 2027"),
   intro: w(
     "Sovkora is designed with a strict local-first architecture. We believe that your private intelligence should remain completely yours. This Privacy Policy details how data is managed within the Sovkora client interface.",
     "Sovkora est conçu avec une architecture locale stricte. Nous croyons que votre intelligence privée doit rester entièrement vôtre. Cette politique détaille comment les données sont gérées dans l'interface client de Sovkora.",
@@ -109,8 +109,15 @@ const PRIVACY_WORDS = {
     siteVisits: {
       title: w("6. Visits to this website", "6. Les visites de ce site"),
       text: w(
-        "On www.sovkora.com, we count arrivals to know how many people come and from which network, LinkedIn for example. When you arrive, your browser sends us the name of the previous site and the label of the link you followed. We keep only a total per day and per network: no cookie, no identifier, no IP address and no page you read. Cloudflare runs this counter: like any request, the signal reaches it with your IP address, used for a moment to block abuse and never saved by us, and it may be processed outside Québec. The totals are then sent to Grafana Cloud, in Canada.",
-        "Sur www.sovkora.com, nous comptons les arrivées pour savoir combien de personnes viennent, et de quel réseau, LinkedIn par exemple. À votre arrivée, votre navigateur nous envoie le nom du site précédent et l'étiquette du lien que vous avez suivi. Nous ne gardons qu'un total par jour et par réseau : aucun témoin (cookie), aucun identifiant, aucune adresse IP et aucune page lue. Cloudflare fait fonctionner ce compteur : comme toute requête, le signal lui parvient avec votre adresse IP, utilisée un instant pour bloquer les abus et jamais enregistrée par nous, et il peut être traité hors du Québec. Les totaux sont ensuite envoyés à Grafana Cloud, au Canada.",
+        "We count the arrivals on www.sovkora.com to know how many people come, from which network (LinkedIn, for example), from which country and on which type of device. When you arrive, your browser sends us the name of the previous site, the label of the link you followed, and whether this is your first visit of the day or of the month. To know that, it keeps the date of your last visit, which is not sent to us. We keep only totals per day, separate from one another: no identifier, no IP address and no page you read. Cloudflare runs this counter: like any request, the signal reaches it with your IP address, used for a moment to find the country and block abuse, never saved by us, and it may be processed outside Québec. The totals are then sent to Grafana Cloud, in Canada. To not be counted, open www.sovkora.com/en/?visits=off: your browser remembers that choice.",
+        "Nous comptons les arrivées sur www.sovkora.com pour savoir combien de personnes viennent, de quel réseau (LinkedIn, par exemple), de quel pays et sur quel type d’appareil. À votre arrivée, votre navigateur nous envoie le nom du site précédent, l’étiquette du lien suivi, et si c’est votre première visite du jour ou du mois. Pour le savoir, il garde la date de votre dernière visite, qui ne nous est pas envoyée. Nous ne gardons que des totaux par jour, séparés les uns des autres : aucun identifiant, aucune adresse IP et aucune page lue. Cloudflare fait fonctionner ce compteur : comme toute requête, le signal lui parvient avec votre adresse IP, utilisée un instant pour trouver le pays et bloquer les abus, jamais enregistrée par nous, et il peut être traité hors du Québec. Les totaux sont ensuite envoyés à Grafana Cloud, au Canada. Pour ne pas être compté, ouvrez www.sovkora.com/fr/?visits=off : votre navigateur retient ce choix.",
+      ),
+    },
+    siteCookie: {
+      title: w("7. Security cookie", "7. Témoin de sécurité"),
+      text: w(
+        "One security cookie, __cf_bm, is set by Cloudflare, which carries this website’s traffic, to protect it against bots; it expires after 30 minutes of inactivity. It serves neither to count visits nor for advertising.",
+        "Un témoin de sécurité (cookie), __cf_bm, est déposé par Cloudflare, par qui passe le trafic de ce site, pour le protéger contre les robots ; il expire après 30 minutes d’inactivité. Il ne sert ni à compter les visites, ni à la publicité.",
       ),
     },
   },
