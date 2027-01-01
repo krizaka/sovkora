@@ -11,10 +11,12 @@
 
 import type { Account, NextAuthOptions, User } from "next-auth";
 import type { JWT } from "next-auth/jwt";
+import { headers } from "next/headers";
 import GithubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { buildOAuthExchangeBody, isOAuthProvider } from "@/core/auth/oauth-exchange";
+import { namingVisitor } from "@/core/server/visitor-address";
 import { githubConfigured, googleConfigured, providerOffered, parseFlag } from "@/core/config/auth-flags";
 
 const signup = parseFlag(process.env.AUTH_SIGNUP_ENABLED);
@@ -44,7 +46,7 @@ async function provisionOAuthUser(jwt: JWT, account: Account, user: User): Promi
     const gatewayUrl = process.env.ROUTER_URL || process.env.GATEWAY_URL || "http://localhost:8080";
     const response = await fetch(`${gatewayUrl}/api/v1/auth/oauth`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...namingVisitor(await headers()) },
       body: JSON.stringify(exchange),
     });
     if (!response.ok) {
@@ -87,9 +89,7 @@ export const authOptions: NextAuthOptions = {
         try {
           const res = await fetch(`${gatewayUrl}/api/v1/auth/login`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
+            headers: { "Content-Type": "application/json", ...namingVisitor(await headers()) },
             body: JSON.stringify({
               email: credentials.email,
               password: credentials.password,

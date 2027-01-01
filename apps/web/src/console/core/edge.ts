@@ -11,7 +11,8 @@ import type { NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/console/core/auth/session-cookie";
 import { readAuthFlags } from "@/console/core/config/auth-flags";
 import { gate } from "@/console/core/config/gate";
-import { clientIp, ipAllowed, parseAllowList } from "@/console/core/config/ip-allow";
+import { ipAllowed, parseAllowList } from "@/console/core/config/ip-allow";
+import { clientIp } from "@/core/server/visitor-address";
 
 const NOINDEX = "noindex, nofollow";
 

@@ -15,8 +15,10 @@
 
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import { headers } from "next/headers";
 import { SESSION_COOKIE } from "@/console/core/auth/session-cookie";
 import { consoleAuthKey } from "@/console/core/auth/session-key";
+import { namingVisitor } from "@/core/server/visitor-address";
 
 const ADMIN_AUTHORITY = "ROLE_ADMIN";
 
@@ -38,7 +40,7 @@ export const authOptions: NextAuthOptions = {
         try {
           const res = await fetch(`${edgeUrl}/api/v1/auth/login`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", ...namingVisitor(await headers()) },
             body: JSON.stringify({
               email: credentials.email,
               password: credentials.password,

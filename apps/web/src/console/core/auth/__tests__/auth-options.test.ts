@@ -3,6 +3,8 @@
 // so no screen of it — Law → Proposals included — is reachable by a member. The services refuse them (403) as well.
 import { authOptions } from "@/console/core/auth/auth-options";
 
+jest.mock("next/headers", () => ({ headers: async () => new Headers() }));
+
 type Authorize = (credentials: Record<string, string> | undefined, request: unknown) => Promise<unknown>;
 const authorize = (authOptions.providers[0] as unknown as { options: { authorize: Authorize } }).options.authorize;
 
