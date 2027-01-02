@@ -1,13 +1,21 @@
 package com.krizaka.sovkora.conversation.architecture;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.*;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.krizaka.sovkora.conversation.architecture.fixture.PlantedClass;
+import com.krizaka.sovkora.test.support.architecture.GovernanceSubjects;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchRule;
+import java.io.IOException;
+import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 
@@ -58,7 +66,7 @@ class RouterBoundaryTest {
         .resideInAPackage("com.krizaka.sovkora.conversation..")
         .should()
         .dependOnClassesThat()
-        .resideInAPackage("org.springframework.ai..")
+        .resideInAPackage(GovernanceSubjects.target("Section 1.A", "org.springframework.ai.."))
         .because(
             "Spring AI types must remain encapsulated inside sovkora-engine-core."
                 + " Router interacts only through AiClient facade [Section 1.A, ADR-005]")
@@ -87,7 +95,7 @@ class RouterBoundaryTest {
         .resideInAPackage("com.krizaka.sovkora.conversation.domain.model..")
         .should()
         .dependOnClassesThat()
-        .resideInAPackage("com.krizaka.users.domain..")
+        .resideInAPackage(GovernanceSubjects.target("ERR-106", "com.krizaka.users.domain.."))
         .because(
             "DTO layer must be domain-blind — domain-to-DTO mapping happens at factory boundary [ERR-106]")
         .check(routerClasses);
@@ -96,14 +104,35 @@ class RouterBoundaryTest {
   @Test
   @DisplayName("[ERR-102] Router endpoints must not import identity entities")
   void routerEndpointsDoNotLeakEntities() {
-    noClasses()
+    endpointsKnowTheContractOnly().check(routerClasses);
+  }
+
+  private static ArchRule endpointsKnowTheContractOnly() {
+    return noClasses()
         .that()
         .resideInAPackage("com.krizaka.sovkora.conversation.infrastructure.adapter..")
         .should()
-        .dependOnClassesThat()
-        .resideInAPackage("com.krizaka.users.infrastructure.persistence.entity..")
+        .dependOnClassesThat(IdentityContract.beyond("ERR-102"))
         .because(
-            "Endpoints must interact with identity only through service interfaces and DTOs [ERR-102]")
-        .check(routerClasses);
+            "Endpoints must interact with identity only through service interfaces and DTOs [ERR-102]");
+  }
+
+  @Test
+  @DisplayName("[ERR-102] fails on a planted import of an identity entity")
+  void theEntityRuleCatchesAPlantedImport(@TempDir Path refused, @TempDir Path allowed)
+      throws IOException {
+    String planted = "com.krizaka.sovkora.conversation.infrastructure.adapter.PlantedEndpoint";
+    String beyond =
+        "com.krizaka.users.persistence.infrastructure.adapter.persistence.entity.ApiKeyEntity";
+
+    JavaClasses breach = PlantedClass.dependingOn(refused, planted, beyond);
+    JavaClasses contract =
+        PlantedClass.dependingOn(allowed, planted, "com.krizaka.users.domain.model.User");
+
+    assertThatThrownBy(() -> endpointsKnowTheContractOnly().check(breach))
+        .isInstanceOf(AssertionError.class)
+        .hasMessageContaining(planted)
+        .hasMessageContaining(beyond);
+    assertThatCode(() -> endpointsKnowTheContractOnly().check(contract)).doesNotThrowAnyException();
   }
 }

@@ -3,10 +3,15 @@ package com.krizaka.sovkora.engine.persistence.architecture;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.krizaka.sovkora.test.support.architecture.GovernanceSubjects;
+import com.krizaka.sovkora.test.support.architecture.Workspace;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.opentest4j.AssertionFailedError;
 
 /**
@@ -46,5 +51,57 @@ class GovernanceSubjectsTest {
   @DisplayName("[GOV-006] every governance rule is non-vacuous by construction")
   void everyRuleIsNonVacuous() {
     assertDoesNotThrow(GovernanceSubjects::assertEveryRuleIsNonVacuous);
+  }
+
+  @Test
+  @DisplayName("[GOV-006] a target that matches nothing fails, naming the rule and the target")
+  void aTargetThatMatchesNothingFails() {
+    String goneClass = "com.krizaka.users.service.IdentityService";
+    String gonePackage = "org.springframework.data.renamed..";
+
+    for (String gone : List.of(goneClass, gonePackage)) {
+      AssertionFailedError failure =
+          assertThrows(
+              AssertionFailedError.class, () -> GovernanceSubjects.target("ERR-102", gone));
+      assertTrue(failure.getMessage().contains("[ERR-102] forbids " + gone), failure.getMessage());
+    }
+    for (String present :
+        List.of("org.springframework.data..", "java.util.logging..", "java.util.List")) {
+      assertEquals(present, GovernanceSubjects.target("ERR-102", present));
+    }
+  }
+
+  @Test
+  @DisplayName("[GOV-006] no rule of a module may select nothing or forbid what does not exist")
+  void noModuleRuleMaySelectNothing(@TempDir Path repository) throws IOException {
+    Path rules = Files.createDirectories(repository.resolve("engine/planted/src/test/java"));
+    Files.writeString(
+        rules.resolve("PlantedRulesTest.java"),
+        """
+        import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+        class PlantedRulesTest {
+          void rules() {
+            // a comment that says allowEmptyShould is not a call
+            noClasses().should().dependOnClassesThat().resideInAPackage("com.renamed..");
+            noClasses().should().dependOnClassesThat()
+                .resideInAPackage(GovernanceSubjects.target("X-1", "com.guarded.."));
+            classes().should().bePublic().allowEmptyShould(true);
+          }
+        }
+        """);
+
+    AssertionFailedError failure =
+        assertThrows(
+            AssertionFailedError.class,
+            () -> GovernanceSubjects.assertEveryModuleRuleIsNonVacuous(repository));
+
+    String file = "engine/planted/src/test/java/PlantedRulesTest.java";
+    assertTrue(failure.getMessage().contains(file + " calls allowEmptyShould"));
+    assertTrue(failure.getMessage().contains(file + " forbids com.renamed.., which matches"));
+    assertFalse(failure.getMessage().contains("com.guarded"), failure.getMessage());
+
+    Path root = Workspace.root(Path.of(System.getProperty("user.dir")), "GOV-006");
+    assertDoesNotThrow(() -> GovernanceSubjects.assertEveryModuleRuleIsNonVacuous(root));
   }
 }

@@ -2,7 +2,10 @@ package com.krizaka.sovkora.conversation.architecture;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.krizaka.sovkora.conversation.architecture.fixture.PlantedClass;
 import com.krizaka.test.architecture.FrozenRules;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -13,10 +16,13 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.conditions.ArchConditions;
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Enforces engine isolation, Spring AI model injection boundaries, and router routing architecture.
@@ -52,17 +58,37 @@ class EngineArchitectureTest {
   @Test
   @DisplayName("Custom security filters do not re-implement token decoding or authority checks")
   void customSecurityFiltersDoNotReimplementTokenDecodingOrAuthorityChecks() {
-    noClasses()
+    filtersKnowTheContractOnly().check(allAppClasses);
+  }
+
+  private static ArchRule filtersKnowTheContractOnly() {
+    return noClasses()
         .that()
         .resideInAPackage("com.krizaka.sovkora.conversation..")
         .and()
         .haveSimpleNameEndingWith("Filter")
         .should()
-        .dependOnClassesThat()
-        .haveFullyQualifiedName("com.krizaka.users.service.IdentityService")
+        .dependOnClassesThat(IdentityContract.beyond("security filters"))
         .because(
-            "Custom security filters must not bypass official Spring Security token decoding or authority checks")
-        .check(allAppClasses);
+            "Custom security filters must not bypass official Spring Security token decoding or authority checks");
+  }
+
+  @Test
+  @DisplayName("The filter rule fails on a planted dependency on the identity service")
+  void theFilterRuleCatchesAPlantedDependency(@TempDir Path refused, @TempDir Path allowed)
+      throws IOException {
+    String planted = "com.krizaka.sovkora.conversation.infrastructure.config.filter.PlantedFilter";
+    String beyond = "com.krizaka.users.domain.ports.inbound.IdentityService";
+
+    JavaClasses breach = PlantedClass.dependingOn(refused, planted, beyond);
+    JavaClasses contract =
+        PlantedClass.dependingOn(allowed, planted, "com.krizaka.users.domain.model.User");
+
+    assertThatThrownBy(() -> filtersKnowTheContractOnly().check(breach))
+        .isInstanceOf(AssertionError.class)
+        .hasMessageContaining(planted)
+        .hasMessageContaining(beyond);
+    assertThatCode(() -> filtersKnowTheContractOnly().check(contract)).doesNotThrowAnyException();
   }
 
   @Test
