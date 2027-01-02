@@ -105,6 +105,22 @@ class GovernanceSubjectsTest {
         Files.createDirectories(repository.resolve("engine/planted/src/main/java/a/persistence"))
             .resolve("Row.java"),
         "package a.persistence;");
+    // CI clones krizaka-java inside the repository: its rules and its packages are not ours.
+    Path clone = repository.resolve(".krizaka-java/lib");
+    Files.writeString(
+        Files.createDirectories(clone.resolve("src/main/java/com/renamed")).resolve("Row.java"),
+        "package com.renamed;");
+    Files.writeString(
+        Files.createDirectories(clone.resolve("src/test/java")).resolve("ClonedRulesTest.java"),
+        """
+        import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+        class ClonedRulesTest {
+          void rules() {
+            noClasses().should().dependOnClassesThat().resideInAPackage("com.cloned..");
+          }
+        }
+        """);
 
     AssertionFailedError failure =
         assertThrows(
@@ -118,6 +134,7 @@ class GovernanceSubjectsTest {
     }
     assertFalse(failure.getMessage().contains("..persistence.."), failure.getMessage());
     assertFalse(failure.getMessage().contains("com.guarded"), failure.getMessage());
+    assertFalse(failure.getMessage().contains("com.cloned"), failure.getMessage());
 
     Path root = Workspace.root(Path.of(System.getProperty("user.dir")), "GOV-006");
     assertDoesNotThrow(() -> GovernanceSubjects.assertEveryModuleRuleIsNonVacuous(root));

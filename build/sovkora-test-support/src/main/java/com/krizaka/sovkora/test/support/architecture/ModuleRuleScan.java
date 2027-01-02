@@ -61,7 +61,7 @@ final class ModuleRuleScan {
    * The test sources that write ArchUnit rules; {@code e2e/} is never run by CI and is left out.
    */
   static List<Path> ruleFiles(Path repositoryRoot) {
-    return RepositoryTree.files(repositoryRoot).stream()
+    return ownFiles(repositoryRoot)
         .filter(file -> file.toString().endsWith(".java"))
         .filter(file -> slashed(repositoryRoot.relativize(file)).contains("src/test/java/"))
         .filter(file -> !slashed(repositoryRoot.relativize(file)).startsWith("e2e/"))
@@ -142,9 +142,18 @@ final class ModuleRuleScan {
         .collect(Collectors.toSet());
   }
 
+  /**
+   * The files of this repository's modules. A hidden folder at the root holds none: CI clones
+   * krizaka-java into one, whose rules are not ours and whose packages would hide a dead target.
+   */
+  private static Stream<Path> ownFiles(Path repositoryRoot) {
+    return RepositoryTree.files(repositoryRoot).stream()
+        .filter(file -> !slashed(repositoryRoot.relativize(file)).startsWith("."));
+  }
+
   private static List<String> ownTypes(Path repositoryRoot) {
     String sources = "src/main/java/";
-    return RepositoryTree.files(repositoryRoot).stream()
+    return ownFiles(repositoryRoot)
         .map(file -> slashed(repositoryRoot.relativize(file)))
         .filter(file -> file.contains(sources) && file.endsWith(".java"))
         .map(file -> file.substring(file.indexOf(sources) + sources.length(), file.length() - 5))
