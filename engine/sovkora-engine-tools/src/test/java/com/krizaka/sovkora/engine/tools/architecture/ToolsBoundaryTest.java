@@ -3,6 +3,7 @@ package com.krizaka.sovkora.engine.tools.architecture;
 import static com.krizaka.sovkora.test.support.TestConstants.*;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.*;
 
+import com.krizaka.sovkora.test.support.architecture.GovernanceSubjects;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -73,12 +74,11 @@ class ToolsBoundaryTest {
   @DisplayName(
       "[ERR-109] Persistence components must reside strictly under infrastructure.adapter.persistence package hierarchy")
   void persistenceComponentsPackageHygiene() {
-    classes()
+    noClasses()
         .that()
-        .implement(jakarta.persistence.AttributeConverter.class)
+        .resideOutsideOfPackage("..infrastructure.adapter.persistence.converter..")
         .should()
-        .resideInAPackage("..infrastructure.adapter.persistence.converter..")
-        .allowEmptyShould(true)
+        .implement(jakarta.persistence.AttributeConverter.class)
         .because(
             "JPA AttributeConverters must live in the infrastructure.adapter.persistence.converter package")
         .check(toolsClasses);
@@ -129,7 +129,7 @@ class ToolsBoundaryTest {
             "com.krizaka.sovkora.engine.tools.infrastructure.config..")
         .should()
         .dependOnClassesThat()
-        .resideInAPackage("com.krizaka.billing..")
+        .resideInAPackage(GovernanceSubjects.target("BILL-001", "com.krizaka.billing.."))
         .because(
             "a service meters a call through its port (ResearchMeter, CheckMeter); only their"
                 + " credit-hold adapters speak the billing contract, so no call is held, settled"

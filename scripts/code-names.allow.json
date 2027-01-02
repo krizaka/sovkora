@@ -16,6 +16,11 @@
       "row": "K2"
     },
     {
+      "glob": "build/sovkora-test-support/src/main/java/com/krizaka/sovkora/test/support/architecture/ModuleRuleScan.java",
+      "reason": "The guard of the architecture rules lists the two products the core may never depend on.",
+      "row": "K5"
+    },
+    {
       "glob": "scripts/check-code-names.mjs",
       "reason": "The guard names the retired names it looks for.",
       "row": "K5"

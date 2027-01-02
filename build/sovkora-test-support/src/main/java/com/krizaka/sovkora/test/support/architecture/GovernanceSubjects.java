@@ -10,6 +10,7 @@ import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchRule;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -126,6 +127,49 @@ public final class GovernanceSubjects {
       fail(
           "[GOV-006] governance rules that can pass over nothing:\n  "
               + String.join("\n  ", violations));
+    }
+  }
+
+  /**
+   * The same guard for what a rule forbids: fails when the package or the class named by the target
+   * is not on the test classpath, and returns the target so the call can wrap it.
+   *
+   * <p>{@code failOnEmptyShould} proves that a rule selected classes, never that its target exists:
+   * a ban on a package that was renamed is green for ever.
+   *
+   * @param rule the rule's identifier, e.g. {@code ERR-102}
+   * @param target a package with what is under it ({@code com.example..}), or a full class name
+   * @return {@code target}
+   */
+  public static String target(String rule, String target) {
+    if (!ModuleRuleScan.isOnTheClasspath(target)) {
+      fail(
+          "["
+              + rule
+              + "] forbids "
+              + target
+              + ", which matches nothing on the test classpath: the rule can never fail. Name where"
+              + " it is today (GOV-006).");
+    }
+    return target;
+  }
+
+  /**
+   * [GOV-006] The rules the modules write in their own tests are held to the same bar: none calls
+   * {@code allowEmptyShould}, and each package or class a rule forbids by a literal exists.
+   *
+   * @param repositoryRoot the repository root, from {@link Workspace}
+   */
+  public static void assertEveryModuleRuleIsNonVacuous(Path repositoryRoot) {
+    List<Path> ruleFiles =
+        require(
+            "GOV-006",
+            "module tests that write ArchUnit rules",
+            ModuleRuleScan.ruleFiles(repositoryRoot));
+    List<String> problems = ModuleRuleScan.problems(repositoryRoot, ruleFiles);
+    if (!problems.isEmpty()) {
+      fail(
+          "[GOV-006] module rules that can pass over nothing:\n  " + String.join("\n  ", problems));
     }
   }
 

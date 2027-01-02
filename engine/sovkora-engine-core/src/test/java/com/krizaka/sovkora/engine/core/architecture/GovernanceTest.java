@@ -397,41 +397,10 @@ class GovernanceTest {
         .check(coreClasses);
   }
 
-  @Test
-  @DisplayName("[ERR-105] *Impl classes must be package-private (not public)")
-  void implClassesMustBePackagePrivate() {
-    classes()
-        .that()
-        .resideInAPackage(PKG_CORE)
-        .and()
-        .haveSimpleNameEndingWith("Impl")
-        .should()
-        .notBePublic()
-        .because(
-            "Implementation classes (*Impl) must be package-private."
-                + " Cross-module interaction happens through interfaces only [ERR-105].")
-        .allowEmptyShould(true)
-        .check(coreClasses);
-  }
-
-  @Test
-  @DisplayName("[ERR-107] Mapper classes must be final with only static methods")
-  void mappersAreStaticUtilities() {
-    classes()
-        .that()
-        .resideInAPackage(PKG_CORE)
-        .and()
-        .haveSimpleNameEndingWith("Mapper")
-        .should()
-        .haveModifier(com.tngtech.archunit.core.domain.JavaModifier.FINAL)
-        .because(
-            "Mapper classes must be final static utility classes."
-                + " Field-by-field mapping in controllers/services is banned [ERR-107].")
-        // The core holds no mapper since JsonChunkMapper moved to the Spring AI adapter (#120):
-        // the rule stays for the next one, and the adapter's own test below keeps it non-vacuous.
-        .allowEmptyShould(true)
-        .check(coreClasses);
-  }
+  // GOV-006: [ERR-105] *Impl and [ERR-107] *Mapper are not checked here. The core has neither, so
+  // both selected nothing. They run where such classes are: PersistenceBoundaryTest (*Impl) and the
+  // Spring AI adapter's MapperRuleTest. Neither reads the core: the day it gets such a class, its
+  // rule comes back here.
 
   @Test
   @DisplayName("[ERR-113] No Environment injection in production beans")
@@ -445,26 +414,12 @@ class GovernanceTest {
   @Test
   @DisplayName("[GOV-005] No @Autowired field injection — constructor DI only")
   void noFieldInjection() {
-    fields()
+    noFields()
         .that()
         .areDeclaredInClassesThat()
         .resideInAPackage(PKG_CORE)
-        .and()
-        .areAnnotatedWith(org.springframework.beans.factory.annotation.Autowired.class)
-        .should(
-            new ArchCondition<JavaField>("not exist (field injection is banned)") {
-              @Override
-              public void check(JavaField field, ConditionEvents events) {
-                events.add(
-                    SimpleConditionEvent.violated(
-                        field,
-                        String.format(
-                            "Field <%s> in <%s> uses @Autowired field injection."
-                                + " Use constructor injection instead [GOV-005].",
-                            field.getName(), field.getOwner().getName())));
-              }
-            })
-        .allowEmptyShould(true)
+        .should()
+        .beAnnotatedWith(org.springframework.beans.factory.annotation.Autowired.class)
         .because(
             "Constructor injection is mandatory. @Autowired field injection is banned [GOV-005].")
         .check(coreClasses);
@@ -525,30 +480,12 @@ class GovernanceTest {
   @Test
   @DisplayName("[ERR-122+] No concrete PromptContextInterceptor implementations in core")
   void noConcreteInterceptorImplementationsInCore() {
-    classes()
+    noClasses()
         .that()
         .resideInAPackage(PKG_CORE)
-        .and()
+        .should()
         .implement(
             com.krizaka.sovkora.engine.core.application.interceptor.PromptContextInterceptor.class)
-        .should(
-            new ArchCondition<com.tngtech.archunit.core.domain.JavaClass>(
-                "not exist — zero concrete interceptors permitted in core") {
-              @Override
-              public void check(
-                  com.tngtech.archunit.core.domain.JavaClass javaClass, ConditionEvents events) {
-                events.add(
-                    SimpleConditionEvent.violated(
-                        javaClass,
-                        String.format(
-                            "Architecture Violation [ERR-122]: Class '%s' implements"
-                                + " PromptContextInterceptor inside sovkora-engine-core."
-                                + " Concrete interceptors must reside in"
-                                + " sovkora-interceptor-* submodules.",
-                            javaClass.getFullName())));
-              }
-            })
-        .allowEmptyShould(true)
         .because(
             "sovkora-engine-core is a pure domain hexagon. Zero concrete PromptContextInterceptor"
                 + " implementations are permitted [ERR-122, §1.4]."

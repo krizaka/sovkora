@@ -73,6 +73,7 @@ build fails when it is violated. Treat an empty cell as a defect, not as a gap.
 
 | Rule | Enforced by | Summary |
 |:---|:---|:---|
+| `assertEveryModuleRuleIsNonVacuous` | `GovernanceSubjectsTest` | [GOV-006] The rules the modules write in their own tests are held to the same bar: none calls allowEmptyShould, and each package or class a rule forbids by a literal exists. |
 | `assertEveryRuleIsNonVacuous` | **none** | [GOV-006] Asserts every governance rule in this package is non-vacuous by construction. |
 
 ## LaneCoherenceRules
