@@ -74,29 +74,29 @@ const PRIVACY_WORDS = {
     online: {
       title: w("1. Sovkora online", "1. Sovkora en ligne"),
       text: w(
-        "Your account, your conversations, your settings and your jobs are kept on our servers, at DigitalOcean, in Toronto. The files of your jobs are kept at Bunny, a storage service, in the United States. Ordinary jobs and their files are deleted after 30 days.",
-        "Votre compte, vos conversations, vos réglages et vos tâches sont gardés sur nos serveurs, chez DigitalOcean, à Toronto. Les fichiers de vos tâches sont gardés chez Bunny, un service de stockage, aux États-Unis. Les tâches ordinaires et leurs fichiers sont effacés après 30 jours.",
+        "Your account, your conversations, your settings and your jobs are kept on our servers, at DigitalOcean, in Toronto. The files you send and those your jobs produce are kept at Bunny, a storage service, in the United States. These files and finished jobs are deleted after 30 days. The details of a Studio run are kept for up to 90 days.",
+        "Votre compte, vos conversations, vos réglages et vos tâches sont gardés sur nos serveurs, chez DigitalOcean, à Toronto. Les fichiers que vous envoyez et ceux que vos tâches produisent sont gardés chez Bunny, un service de stockage, aux États-Unis. Ces fichiers et les tâches terminées sont effacés après 30 jours. Le détail d'une exécution de Studio est gardé jusqu'à 90 jours.",
       ),
     },
     installed: {
       title: w("2. Sovkora on your own machine", "2. Sovkora installé chez vous"),
       text: w(
-        "Your conversations, your settings, your files and your access keys stay on your machine. They are not sent to Krizaka. You choose the folders Sovkora can use.",
-        "Vos conversations, vos réglages, vos fichiers et vos clés d'accès restent sur votre machine. Ils ne sont pas envoyés à Krizaka. Vous choisissez les dossiers auxquels Sovkora a accès.",
+        "Your conversations, your settings, your files and your access keys stay on your machine, except what you send to a provider you connect. They are not sent to Krizaka. You choose the folders Sovkora can use.",
+        "Vos conversations, vos réglages, vos fichiers et vos clés d'accès restent sur votre machine, sauf ce que vous envoyez à un fournisseur que vous branchez. Ils ne sont pas envoyés à Krizaka. Vous choisissez les dossiers auxquels Sovkora a accès.",
       ),
     },
     models: {
       title: w("3. AI models", "3. Les modèles d'IA"),
       text: w(
-        "When a model is hosted, your request goes to the provider that runs it, and it may be processed outside Québec and outside Canada. Online, that provider is DigitalOcean today. If you connect another provider yourself, such as OpenAI, Anthropic or Google, your request is sent to it and its terms apply.",
-        "Quand un modèle est hébergé, votre demande part chez le fournisseur qui le fait tourner, et elle peut être traitée hors du Québec et hors du Canada. En ligne, ce fournisseur est aujourd'hui DigitalOcean. Si vous branchez vous-même un autre fournisseur, comme OpenAI, Anthropic ou Google, votre demande lui est envoyée et ses conditions s'appliquent.",
+        "When a model is hosted, your request goes to the provider that runs it, and it may be processed outside Québec and outside Canada. Online, that provider is DigitalOcean today. For an image or a video, it can also be a machine rented from RunPod, or our own. If you connect another provider yourself, such as OpenAI, Anthropic or Google, your request is sent to it and its terms apply.",
+        "Quand un modèle est hébergé, votre demande part chez le fournisseur qui le fait tourner, et elle peut être traitée hors du Québec et hors du Canada. En ligne, ce fournisseur est aujourd'hui DigitalOcean. Pour une image ou une vidéo, ce peut aussi être une machine louée chez RunPod, ou la nôtre. Si vous branchez vous-même un autre fournisseur, comme OpenAI, Anthropic ou Google, votre demande lui est envoyée et ses conditions s'appliquent.",
       ),
     },
     measures: {
       title: w("4. What we measure", "4. Ce que nous mesurons"),
       text: w(
-        "Sovkora contains no advertising tracker. For each job, it records the model, the place, the duration, the cost and, if it fails, the cause. Online, we use this information to run the service and limit spending.",
-        "Sovkora ne contient aucun traceur publicitaire. Pour chaque tâche, il note le modèle, le lieu, la durée, le coût et, en cas d'échec, la cause. En ligne, nous utilisons ces informations pour faire fonctionner le service et limiter les dépenses.",
+        "Sovkora contains no advertising tracker. For each job, it records the model and the duration and, when they are known, the place, the cost and the cause of a failure. Online, we use this information to run the service and limit spending.",
+        "Sovkora ne contient aucun traceur publicitaire. Pour chaque tâche, il note le modèle et la durée et, quand ils sont connus, le lieu, le coût et la cause d'un échec. En ligne, nous utilisons ces informations pour faire fonctionner le service et limiter les dépenses.",
       ),
     },
     personInCharge: {
