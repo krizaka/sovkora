@@ -83,12 +83,13 @@ class EngineArchitectureTest {
     JavaClasses breach = PlantedClass.dependingOn(refused, planted, beyond);
     JavaClasses contract =
         PlantedClass.dependingOn(allowed, planted, "com.krizaka.users.domain.model.User");
+    ArchRule rule = filtersKnowTheContractOnly();
 
-    assertThatThrownBy(() -> filtersKnowTheContractOnly().check(breach))
+    assertThatThrownBy(() -> rule.check(breach))
         .isInstanceOf(AssertionError.class)
         .hasMessageContaining(planted)
         .hasMessageContaining(beyond);
-    assertThatCode(() -> filtersKnowTheContractOnly().check(contract)).doesNotThrowAnyException();
+    assertThatCode(() -> rule.check(contract)).doesNotThrowAnyException();
   }
 
   @Test
