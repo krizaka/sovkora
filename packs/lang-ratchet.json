@@ -39,7 +39,7 @@
   "ruff:SIM115": 32,
   "ruff:SIM117": 1,
   "ruff:SIM905": 4,
-  "ruff:T201": 95,
+  "ruff:T201": 87,
   "ruff:TRY301": 1,
   "ruff:UP017": 1,
   "ruff:UP031": 1,
