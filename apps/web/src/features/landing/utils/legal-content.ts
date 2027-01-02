@@ -62,41 +62,41 @@ export const TERMS_CONTENT = legal(TERMS_WORDS);
 const PRIVACY_WORDS = {
   title: w("Privacy policy", "Politique de confidentialité"),
   subtitle: w(
-    "What Sovkora keeps on your machine, and what leaves it when you connect a provider.",
-    "Ce que Sovkora garde sur votre machine, et ce qui en sort quand vous branchez un fournisseur.",
+    "What Sovkora keeps, where, and what goes to a provider.",
+    "Ce que Sovkora garde, où, et ce qui part chez un fournisseur.",
   ),
   lastUpdated: w("Last updated: January 1, 2027", "Dernière mise à jour : 1er janvier 2027"),
   intro: w(
-    "Sovkora is designed with a strict local-first architecture. We believe that your private intelligence should remain completely yours. This Privacy Policy details how data is managed within the Sovkora client interface.",
-    "Sovkora est conçu avec une architecture locale stricte. Nous croyons que votre intelligence privée doit rester entièrement vôtre. Cette politique détaille comment les données sont gérées dans l'interface client de Sovkora.",
+    "There are two ways to use Sovkora: online, on our servers, or installed on your own machine. What is kept, and where, is not the same in the two cases. Today, online sign-up is closed and the app to install is not distributed yet.",
+    "Sovkora s'utilise de deux façons : en ligne, sur nos serveurs, ou installé sur votre propre machine. Ce qui est gardé, et où, n'est pas pareil dans les deux cas. Aujourd'hui, les inscriptions en ligne sont fermées et l'application à installer n'est pas encore distribuée.",
   ),
   sections: {
-    localData: {
-      title: w("1. Your data stays on your machine", "1. Vos données restent sur votre machine"),
+    online: {
+      title: w("1. Sovkora online", "1. Sovkora en ligne"),
       text: w(
-        "All database tables, chat history, system settings, model configuration states, and credentials are saved locally on your hardware. We do not collect, monitor, or sync your private data to any remote cloud servers.",
-        "Toutes les tables de base de données, l'historique des discussions, les paramètres système, les configurations de modèle et vos clés d'API sont enregistrés localement sur votre matériel. Nous ne collectons ni ne synchronisons vos données privées sur aucun serveur distant.",
+        "Your account, your conversations, your settings and your jobs are kept on our servers, at DigitalOcean, in Toronto. The files of your jobs are kept at Bunny, a storage service, in the United States. Ordinary jobs and their files are deleted after 30 days.",
+        "Votre compte, vos conversations, vos réglages et vos tâches sont gardés sur nos serveurs, chez DigitalOcean, à Toronto. Les fichiers de vos tâches sont gardés chez Bunny, un service de stockage, aux États-Unis. Les tâches ordinaires et leurs fichiers sont effacés après 30 jours.",
       ),
     },
-    noTracking: {
-      title: w("2. No tracking", "2. Aucun suivi"),
+    installed: {
+      title: w("2. Sovkora on your own machine", "2. Sovkora installé chez vous"),
       text: w(
-        "There are no trackers, telemetry trackers, or third-party usage analytics built into Sovkora. All application code runs sandboxed, and we do not track which models you execute, what code you compile, or what prompts you write.",
-        "Il n'y a aucun tracker, outil de télémétrie ou analyse d'utilisation tiers dans Sovkora. Tout le code de l'application s'exécute dans un bac à sable local, et nous ne suivons pas les modèles que vous utilisez, le code que vous compilez ou les invites que vous saisissez.",
+        "Your conversations, your settings, your files and your access keys stay on your machine. They are not sent to Krizaka. You choose the folders Sovkora can use.",
+        "Vos conversations, vos réglages, vos fichiers et vos clés d'accès restent sur votre machine. Ils ne sont pas envoyés à Krizaka. Vous choisissez les dossiers auxquels Sovkora a accès.",
       ),
     },
-    cloudProviders: {
-      title: w("3. Cloud providers you turn on", "3. Les fournisseurs cloud que vous activez"),
+    models: {
+      title: w("3. AI models", "3. Les modèles d'IA"),
       text: w(
-        "If you explicitly configure and enable commercial cloud providers (such as OpenAI, Anthropic, or Gemini) in your local system settings, queries are sent directly to their endpoints. This usage is governed by their respective privacy terms. Sovkora does not intercept or log these requests.",
-        "Si vous configurez et activez explicitement des fournisseurs de cloud commerciaux (tels qu'OpenAI, Anthropic ou Gemini), les requêtes sont envoyées directement à leurs serveurs. Cet usage est régi par leurs conditions de confidentialité respectives. Sovkora n'intercepte ni n'enregistre ces requêtes.",
+        "When a model is hosted, your request goes to the provider that runs it, and it may be processed outside Québec and outside Canada. Online, that provider is DigitalOcean today. If you connect another provider yourself, such as OpenAI, Anthropic or Google, your request is sent to it and its terms apply.",
+        "Quand un modèle est hébergé, votre demande part chez le fournisseur qui le fait tourner, et elle peut être traitée hors du Québec et hors du Canada. En ligne, ce fournisseur est aujourd'hui DigitalOcean. Si vous branchez vous-même un autre fournisseur, comme OpenAI, Anthropic ou Google, votre demande lui est envoyée et ses conditions s'appliquent.",
       ),
     },
-    workspaceFiles: {
-      title: w("4. Files in your workspace", "4. Les fichiers de votre espace de travail"),
+    measures: {
+      title: w("4. What we measure", "4. Ce que nous mesurons"),
       text: w(
-        "Sovkora may read or write workspace files when executing coding tasks or tool workflows. All operations are performed locally using your terminal permissions and remain restricted to the paths you authorize.",
-        "Sovkora peut lire ou écrire des fichiers dans votre espace de travail pour exécuter des tâches de code ou des flux de travail. Toutes les opérations s'effectuent localement en utilisant vos autorisations de terminal.",
+        "Sovkora contains no advertising tracker. For each job, it records the model, the place, the duration, the cost and, if it fails, the cause. Online, we use this information to run the service and limit spending.",
+        "Sovkora ne contient aucun traceur publicitaire. Pour chaque tâche, il note le modèle, le lieu, la durée, le coût et, en cas d'échec, la cause. En ligne, nous utilisons ces informations pour faire fonctionner le service et limiter les dépenses.",
       ),
     },
     personInCharge: {
