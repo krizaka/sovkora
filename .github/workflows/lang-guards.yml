@@ -19,7 +19,7 @@ jobs:
   rust:
     permissions:
       contents: read
-    uses: krizaka/.github/.github/workflows/rust-quality.yml@d917d05a492b99e8125098316cd5ee00021960a1 # main
+    uses: krizaka/.github/.github/workflows/rust-quality.yml@1b2124d2a6a7f7e454d40ef3611443564493f849 # main
     with:
       working-directory: apps/desktop/src-tauri
       runs-on: macos-latest
@@ -30,7 +30,7 @@ jobs:
   rust-crates:
     permissions:
       contents: read
-    uses: krizaka/.github/.github/workflows/rust-quality.yml@d917d05a492b99e8125098316cd5ee00021960a1 # main
+    uses: krizaka/.github/.github/workflows/rust-quality.yml@1b2124d2a6a7f7e454d40ef3611443564493f849 # main
     with:
       working-directory: crates
       runs-on: macos-latest
@@ -39,7 +39,7 @@ jobs:
   python-media:
     permissions:
       contents: read
-    uses: krizaka/.github/.github/workflows/python-quality.yml@d917d05a492b99e8125098316cd5ee00021960a1 # main
+    uses: krizaka/.github/.github/workflows/python-quality.yml@1b2124d2a6a7f7e454d40ef3611443564493f849 # main
     with:
       working-directory: workers/media
       paths: "."
@@ -48,7 +48,7 @@ jobs:
   python-packs:
     permissions:
       contents: read
-    uses: krizaka/.github/.github/workflows/python-quality.yml@d917d05a492b99e8125098316cd5ee00021960a1 # main
+    uses: krizaka/.github/.github/workflows/python-quality.yml@1b2124d2a6a7f7e454d40ef3611443564493f849 # main
     with:
       working-directory: packs
       paths: "."
