@@ -81,15 +81,30 @@ class GovernanceSubjectsTest {
         import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
         class PlantedRulesTest {
+          static final String GONE = "com.constant..";
+
+          @DisplayName("a string that opens a comment: (*Request/*Response)")
           void rules() {
+            noClasses().should().dependOnClassesThat().resideInAPackage(GONE);
+            noClasses().should().dependOnClassesThat().resideInAPackage("java.util..")
+                .orShould().dependOnClassesThat().resideInAPackage("com.second..");
+            noClasses().should().dependOnClassesThat().resideInAPackage("..persistence..");
             // a comment that says allowEmptyShould is not a call
             noClasses().should().dependOnClassesThat().resideInAPackage("com.renamed..");
             noClasses().should().dependOnClassesThat()
                 .resideInAPackage(GovernanceSubjects.target("X-1", "com.guarded.."));
             classes().should().bePublic().allowEmptyShould(true);
           }
+
+          /** What closes the comment the string seemed to open. */
+          void last() {}
         }
         """);
+
+    Files.writeString(
+        Files.createDirectories(repository.resolve("engine/planted/src/main/java/a/persistence"))
+            .resolve("Row.java"),
+        "package a.persistence;");
 
     AssertionFailedError failure =
         assertThrows(
@@ -98,7 +113,10 @@ class GovernanceSubjectsTest {
 
     String file = "engine/planted/src/test/java/PlantedRulesTest.java";
     assertTrue(failure.getMessage().contains(file + " calls allowEmptyShould"));
-    assertTrue(failure.getMessage().contains(file + " forbids com.renamed.., which matches"));
+    for (String gone : List.of("com.renamed..", "com.constant..", "com.second..")) {
+      assertTrue(failure.getMessage().contains(file + " forbids " + gone + ", which matches"));
+    }
+    assertFalse(failure.getMessage().contains("..persistence.."), failure.getMessage());
     assertFalse(failure.getMessage().contains("com.guarded"), failure.getMessage());
 
     Path root = Workspace.root(Path.of(System.getProperty("user.dir")), "GOV-006");

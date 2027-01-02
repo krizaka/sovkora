@@ -399,7 +399,8 @@ class GovernanceTest {
 
   // GOV-006: [ERR-105] *Impl and [ERR-107] *Mapper are not checked here. The core has neither, so
   // both selected nothing. They run where such classes are: PersistenceBoundaryTest (*Impl) and the
-  // Spring AI adapter's MapperRuleTest.
+  // Spring AI adapter's MapperRuleTest. Neither reads the core: the day it gets such a class, its
+  // rule comes back here.
 
   @Test
   @DisplayName("[ERR-113] No Environment injection in production beans")

@@ -1,5 +1,6 @@
 package com.krizaka.sovkora.test.support.architecture;
 
+import com.tngtech.archunit.core.domain.PackageMatcher;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -10,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -26,20 +26,6 @@ import java.util.stream.Stream;
  */
 final class ModuleRuleScan {
 
-  private static final Pattern COMMENT = Pattern.compile("(?s:/\\*.*?\\*/)|(?m:^\\s*//.*$)");
-
-  /** {@code dependOnClassesThat().<selector>(<arguments>)}, its guarded arguments removed first. */
-  private static final Pattern TARGET =
-      Pattern.compile(
-          "(?:dependOnClassesThat|accessClassesThat)\\(\\)\\s*"
-              + "\\.(?:resideInAPackage|resideInAnyPackage|haveFullyQualifiedName|haveSimpleName)"
-              + "\\(([^)]*)\\)");
-
-  private static final Pattern ARCHUNIT_IMPORT =
-      Pattern.compile("(?m)^import (static )?com\\.tngtech\\.archunit\\.");
-  private static final Pattern GUARDED_TARGET = Pattern.compile("\\btarget\\([^)]*\\)");
-  private static final Pattern LITERAL = Pattern.compile("\"([^\"]+)\"");
-
   private static final String PROVIDER_MODEL =
       "a provider's model of Spring AI: the engine speaks to the interfaces only";
 
@@ -54,17 +40,20 @@ final class ModuleRuleScan {
    * module may never start to depend on. Each has its reason; a typing error has none.
    */
   private static final Map<String, String> ABSENT_ON_PURPOSE =
-      Map.of(
-          "EngineModelRegistry", "deleted: the engine gets its models by injection",
-          "OpenAiChatModel", PROVIDER_MODEL,
-          "OllamaChatModel", PROVIDER_MODEL,
-          "OpenAiImageModel", PROVIDER_MODEL,
-          "com.krizaka.users..", "the identity library: no module of the engine or the edge has it",
-          "com.krizaka.sovkora.pack..", NO_SUCH_PACKAGE_YET,
-          "com.krizaka.sovkora.packs..", NO_SUCH_PACKAGE_YET,
-          "com.krizaka.sovkora.studios..", NO_SUCH_PACKAGE_YET,
-          "com.krizaka.yomizaka..", PRODUCT,
-          "com.krizaka.akinaza..", PRODUCT);
+      Map.ofEntries(
+          Map.entry("EngineModelRegistry", "deleted: the engine gets its models by injection"),
+          Map.entry("OpenAiChatModel", PROVIDER_MODEL),
+          Map.entry("OllamaChatModel", PROVIDER_MODEL),
+          Map.entry("OpenAiImageModel", PROVIDER_MODEL),
+          Map.entry(
+              "com.krizaka.users..",
+              "the identity library: no module of the engine or the edge has it"),
+          Map.entry("jakarta.servlet..", "the servlet API: the engine has no web layer"),
+          Map.entry("com.krizaka.sovkora.pack..", NO_SUCH_PACKAGE_YET),
+          Map.entry("com.krizaka.sovkora.packs..", NO_SUCH_PACKAGE_YET),
+          Map.entry("com.krizaka.sovkora.studios..", NO_SUCH_PACKAGE_YET),
+          Map.entry("com.krizaka.yomizaka..", PRODUCT),
+          Map.entry("com.krizaka.akinaza..", PRODUCT));
 
   private ModuleRuleScan() {}
 
@@ -76,7 +65,8 @@ final class ModuleRuleScan {
         .filter(file -> file.toString().endsWith(".java"))
         .filter(file -> slashed(repositoryRoot.relativize(file)).contains("src/test/java/"))
         .filter(file -> !slashed(repositoryRoot.relativize(file)).startsWith("e2e/"))
-        .filter(file -> ARCHUNIT_IMPORT.matcher(read(file)).find())
+        .filter(file -> read(file).contains("com.tngtech.archunit."))
+        .filter(file -> JavaRuleSource.parse(file).importsArchUnit())
         .toList();
   }
 
@@ -86,16 +76,16 @@ final class ModuleRuleScan {
     Set<String> ownClasses = ownClasses(repositoryRoot);
     List<String> problems = new ArrayList<>();
     for (Path file : ruleFiles) {
-      String source = COMMENT.matcher(read(file)).replaceAll("");
+      JavaRuleSource source = JavaRuleSource.parse(file);
       String name = slashed(repositoryRoot.relativize(file));
-      if (source.contains("allowEmptyShould")) {
+      if (source.callsAllowEmptyShould()) {
         problems.add(
             name + " calls allowEmptyShould, which lets a rule pass having selected nothing");
       }
-      literalTargets(source).stream()
+      source.forbiddenTargets().stream()
           .filter(target -> !ABSENT_ON_PURPOSE.containsKey(target))
-          .filter(target -> !ownPackages.contains(packageOf(target)))
           .filter(target -> !ownClasses.contains(target))
+          .filter(target -> !matchesAPackage(target, ownPackages))
           .filter(target -> !isOnTheClasspath(target))
           .forEach(target -> problems.add(name + " forbids " + target + ", which matches nothing"));
     }
@@ -115,13 +105,9 @@ final class ModuleRuleScan {
     return found.get();
   }
 
-  private static List<String> literalTargets(String source) {
-    List<String> targets = new ArrayList<>();
-    Matcher rule = TARGET.matcher(GUARDED_TARGET.matcher(source).replaceAll("guarded"));
-    while (rule.find()) {
-      LITERAL.matcher(rule.group(1)).results().forEach(literal -> targets.add(literal.group(1)));
-    }
-    return targets;
+  private static boolean matchesAPackage(String target, Set<String> packages) {
+    return packages.contains(packageOf(target))
+        || packages.stream().anyMatch(PackageMatcher.of(target)::matches);
   }
 
   private static String packageOf(String target) {

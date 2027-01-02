@@ -12,7 +12,9 @@ import com.tngtech.archunit.core.domain.JavaClass;
  *
  * <p>The identity library itself is not on the classpath, so a rule that names one of its packages
  * cannot be checked and was wrong for months. The rules refuse everything beyond the contract
- * instead: the entities and the services of the library are refused wherever they move.
+ * instead: the entities and the services of the library are refused wherever they move. Its HTTP
+ * client ({@code com.krizaka.users.client}) is refused too, on purpose: the service reaches it
+ * through the ports of the contract.
  */
 final class IdentityContract {
 
